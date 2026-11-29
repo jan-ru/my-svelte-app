@@ -4,6 +4,25 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+## [2026.11.29] — 2026-11-29
+
+5 merged PRs (#189, #192 to #195). The through-line is **a home page that says what it shows, and a menu from broad to narrow**: the Multiples selection appears as chips with a chart or table view, the menubar starts with Explore, and every sign-in asks which Google account to use.
+
+### Multiples
+
+- The chosen multiples, regions and industries appear as chips above the chart (#194, closes #191), in the cached anonymous view too, so it says what it shows.
+- A *Chart | Table* switch shows the same figures as one table per panel, each value with its number of firms. A value from fewer than 10 firms is marked `*`. The chart's *Show data* table shows the number of firms as well. There is no CSV download.
+- The choice is `v=table` in the URL (the chart is the default and leaves it out). The switch is two links, so it works without JavaScript. `v` is the home page's only public query parameter: it is in `ISR_ALLOW_QUERY`, so the cache holds a chart and a table copy. The docs say so (#195).
+
+### Navigation and login
+
+- The menubar reads Explore · Multiples · Financials · Valuation, from broad to narrow (#192, closes #190). Multiples stays the home page. About moves to the right beside Log in / Log out, and an admin gets Settings as a gear icon there. The About page's cards follow the same order.
+- Sign in with Google shows Google's account chooser every time (`prompt=select_account`, #189), so signing out and in again is visible, and an admin can switch accounts to test someone else's access.
+
+### Development
+
+- `.gitattributes` keeps text files LF in every working copy (#193). On Windows with `core.autocrlf=true`, four tests that read committed files and `prettier --check` failed locally while CI passed. An existing Windows clone needs its files checked out again once.
+
 ## [2026.11.27] — 2026-11-27
 
 3 merged PRs (#185 to #187). The through-line is **who may use which page, and an About page that maps the site**: signed-in people now get the pages an admin grants them, edited on an admin-only Settings page, and About is redesigned on Horizon cards.
