@@ -17,7 +17,7 @@ What runs automatically, grouped by the stage it belongs to. Each GitHub workflo
 | | Overview PDF preview | `release-assets.yml`, `build` job | PR that touches the overview's inputs | No |
 | | `metrics.json` for jan-ru/system-health | `ci.yml`, `metrics` job | Every push to `main`, after `test` and `lighthouse` | n/a |
 | **Scheduled** (runs on a clock, not on a change) | NYU data check | `check-data.yml` | Monthly on the 1st at 06:00 UTC, or by hand | n/a |
-| | Dependency updates (npm and GitHub Actions) | `dependabot.yml` | Weekly, Mondays | n/a |
+| | Dependency updates (npm and GitHub Actions) | `dependabot.yml` | 1st and 15th, 05:00 UTC; security updates independently | n/a |
 
 ## The merge gate
 

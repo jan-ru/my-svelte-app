@@ -1,10 +1,12 @@
 version: 2
+# Version updates run on the 1st and 15th at 05:00 UTC, like finance-tools.
+# Security updates are independent of this schedule.
 updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "cron"
+      cronjob: "0 5 1,15 * *"
     ignore:
       # Stay on the Node 24 (LTS) type definitions until the Node pin in package.json and CI is moved on purpose.
       - dependency-name: "@types/node"
@@ -17,5 +19,5 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "cron"
+      cronjob: "0 5 1,15 * *"
