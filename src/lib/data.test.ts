@@ -11,17 +11,21 @@ describe('companies.json', () => {
 		expect(people.companies.length).toBeGreaterThan(40_000);
 	});
 
+	// Checked with plain code and one expect at the end: an expect per field of ~48,000 rows took over a second (#215),
+	// and the list shows every bad row at once instead of stopping at the first.
 	it('has well-formed rows with indices that exist', () => {
-		for (const [name, ticker, sic, industry, country, region, sector, subGroup] of people.companies) {
-			expect(name).not.toBe('');
-			expect(typeof ticker).toBe('string');
-			expect(sic).toMatch(/^(\d{4})?$/);
-			expect(people.industries[industry]).toBeDefined();
-			expect(people.countries[country]).toBeDefined();
-			expect(people.groups[region]).toBeDefined();
-			expect(people.sectors[sector]).toBeDefined();
-			expect(people.subGroups[subGroup]).toBeDefined();
-		}
+		const bad = people.companies.filter(
+			([name, ticker, sic, industry, country, region, sector, subGroup]) =>
+				name === '' ||
+				typeof ticker !== 'string' ||
+				!/^(\d{4})?$/.test(sic) ||
+				people.industries[industry] === undefined ||
+				people.countries[country] === undefined ||
+				people.groups[region] === undefined ||
+				people.sectors[sector] === undefined ||
+				people.subGroups[subGroup] === undefined
+		);
+		expect(bad).toEqual([]);
 	});
 
 	it('has no duplicate dictionary entries', () => {
