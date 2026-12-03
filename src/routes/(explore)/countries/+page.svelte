@@ -12,6 +12,7 @@
 	import { formatCount, formatPercent, formatUsd, formatUsdCompact, USD_COMPACT_NOTE } from '#lib/size/size';
 	import { MORE_ID } from '#lib/size/bands';
 	import { sizeHref, toggle } from '#lib/size/nav';
+	import { STALE_YEARS } from '#lib/size/view';
 
 	let { data }: PageProps = $props();
 
@@ -75,9 +76,7 @@
 <main>
 	<h1>Countries</h1>
 	<p class="note">
-		How large each country is as a share of the global total. Measure: <strong>{measureTitle}</strong>.
-		{#if gdp}GDP is the World Bank's gross domestic product in current US$.{:else}Companies are the companies in the NYU
-			Stern list, not an economic size.{/if}
+		Each country's share of the global total, by <strong>{measureTitle}</strong>.
 	</p>
 
 	<details class="explain">
@@ -107,14 +106,35 @@
 	<h2>
 		{band.count > 1 ? `Countries ranked ${band.first} to ${band.last}` : 'All countries'} by {measureTitle}
 	</h2>
-	<BandNav {band} total={view.tiles.length} noun="countries" href={bandHref} />
+	<p class="note coverage">
+		Area shows {measureTitle}.
+		{#if gdp}
+			Percentages are of world GDP ({formatUsd(view.total)}, World Bank); the {view.coverage.count} countries shown add up
+			to {formatPercent(view.coverage.percent)} of it, the rest is countries with no companies in the NYU list. {USD_COMPACT_NOTE}
+		{:else}
+			Percentages are of all {formatCount(view.total)} companies in the NYU Stern list, in {view.coverage.count} countries.
+		{/if}
+	</p>
+	<div class="map-bar">
+		<ul class="legend" role="list" aria-label="Regions">
+			{#each view.legend as l (l.region)}
+				<li>
+					<span class="swatch" aria-hidden="true" style="background: {l.fill}"></span>{l.region}
+					<span class="value">{gdp ? formatUsdCompact(l.value) : formatCount(l.value)}</span>
+				</li>
+			{/each}
+		</ul>
+		<BandNav {band} total={view.tiles.length} noun="countries" href={bandHref} />
+	</div>
 	<Treemap
+		height={300}
+		tileShare
+		caption={false}
 		items={tiles}
 		all={view.tiles}
 		selected={data.nav.countries}
 		{format}
 		tileFormat={gdp ? formatUsdCompact : format}
-		note={gdp ? USD_COMPACT_NOTE : ''}
 		measureLabel={view.measureLabel}
 		total={view.total}
 	/>
@@ -129,7 +149,17 @@
 		</p>
 	{/if}
 
-	<h2>{data.nav.countries.length > 0 ? 'Selected countries' : 'Largest countries'} versus global</h2>
+	{#if view.stale.length > 0}
+		<p class="note">
+			A year after a name is the year of its latest World Bank value, shown when it is {STALE_YEARS} or more years older than
+			the newest: {view.stale.map((s) => `${s.country} ${String(s.year)}`).join(', ')}.
+		</p>
+	{/if}
+
+	<h2>
+		{data.nav.countries.length > 0 ? 'Selected countries' : `Largest ${String(view.shares.items.length)} countries`} versus
+		global
+	</h2>
 	<ShareBars shares={view.shares} {format} measureLabel={view.measureLabel} />
 
 	{#if data.macro.length > 0}
@@ -198,6 +228,38 @@
 	}
 	.explain summary {
 		cursor: pointer;
+	}
+	.coverage {
+		font-size: var(--text-sm);
+		margin-bottom: var(--space-2);
+	}
+	.map-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2) var(--space-4);
+	}
+	.legend {
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-4);
+		margin: var(--space-2) 0;
+		padding: 0;
+		font-size: var(--text-sm);
+	}
+	.legend .value {
+		color: var(--text-secondary);
+	}
+	.swatch {
+		display: inline-block;
+		width: 0.8rem;
+		height: 0.8rem;
+		margin-right: var(--space-1);
+		border: 1px solid var(--border-strong);
+		border-radius: 2px;
+		vertical-align: middle;
 	}
 	.summary {
 		margin: var(--space-4) 0 0;

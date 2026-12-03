@@ -45,7 +45,7 @@
 				>
 			{/each}
 		</div>
-		{#if nav.measure === 'gdp'}<span class="hint">GDP is per country, so it cannot be split by industry.</span>{/if}
+		{#if nav.measure === 'gdp'}<span class="hint">No industry split for GDP.</span>{/if}
 	</div>
 {/if}
 

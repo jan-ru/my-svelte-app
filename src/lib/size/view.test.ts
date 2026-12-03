@@ -54,6 +54,27 @@ describe('countriesView', () => {
 		expect(v.cross).toBeNull();
 		expect(v.gdpNote).toBeNull();
 	});
+	it('colours countries by region, with a legend, and says how much of the total the countries cover', () => {
+		const v = countriesView(data, gdp, nav());
+		expect(v.legend.map((l) => [l.region, l.value])).toEqual([
+			['Developed Europe', 3],
+			['Japan', 3]
+		]);
+		expect(new Set(v.tiles.map((t) => t.fill)).size).toBe(2);
+		expect(v.coverage).toEqual({ count: 3, percent: 100 });
+		expect(v.stale).toEqual([]);
+	});
+	it('marks a dated GDP value with its year and covers part of world GDP', () => {
+		const old: GdpData = {
+			...gdp,
+			countries: { ...gdp.countries, NLD: { name: 'Netherlands', value: 100, year: 2019 } }
+		};
+		const v = countriesView(data, old, nav({ measure: 'gdp' }));
+		expect(v.stale).toEqual([{ country: 'Netherlands', year: 2019 }]);
+		expect(v.tiles.map((t) => t.label)).toEqual(['Japan', 'Netherlands (2019)']);
+		expect(v.tiles.map((t) => t.id)).toEqual(['Japan', 'Netherlands']);
+		expect(v.coverage).toEqual({ count: 2, percent: 40 });
+	});
 	it('shows only the selected countries against the global total, with a rest of world', () => {
 		const v = countriesView(data, gdp, nav({ countries: ['Japan'] }));
 		expect(v.shares.items).toHaveLength(1);

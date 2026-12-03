@@ -489,8 +489,13 @@ describe('Treemap with a band', () => {
 		const body = html(Treemap, props);
 		expect(body).toContain('href="/countries?band=2"');
 		expect(body).toContain('role="group"');
-		expect(text(body)).toContain('The grey tile is 2 smaller countries: click it to see them.');
-		expect(text(body)).not.toContain('Click a tile to select it');
+		expect(text(body)).toContain('Grey: 2 smaller countries, click to see them.');
+		expect(text(body)).not.toContain('Click a tile to select');
+	});
+	it('adds the share to a tile that has room for it, and only the value where it does not', () => {
+		const body = html(Treemap, { ...props, tileShare: true, height: 300 });
+		expect(text(body)).toContain('300 · 59%');
+		expect(body).toContain('viewBox="0 0 720 300"');
 	});
 	it('lists every item in the data table, the band\'s and the smaller ones, but not the "more" tile', () => {
 		const table = dataTable(html(Treemap, props));
