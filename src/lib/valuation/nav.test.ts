@@ -22,6 +22,8 @@ describe('parseValuationNav', () => {
 			peers: [],
 			multiples: DEFAULT_MULTIPLES,
 			region: DEFAULT_REGION,
+			countries: [],
+			setName: '',
 			industry: null,
 			overrides: {}
 		});
@@ -39,6 +41,8 @@ describe('parseValuationNav', () => {
 			peers: ['BESI.AS', 'NVDA'],
 			multiples: ['ev_ebitda', 'pe_forward'],
 			region: 'europe',
+			countries: [],
+			setName: '',
 			industry: 'Semiconductor',
 			overrides: {},
 			source: 'yahoo'
@@ -67,9 +71,29 @@ describe('parseValuationNav', () => {
 			peers: [],
 			multiples: DEFAULT_MULTIPLES,
 			region: DEFAULT_REGION,
+			countries: [],
+			setName: '',
 			industry: null,
 			overrides: {}
 		});
+	});
+});
+
+describe('custom country set', () => {
+	const COUNTRIES = ['Netherlands', 'Germany', 'Belgium'];
+	it('keeps known countries only, sorted and without duplicates, with the name', () => {
+		const nav = parseValuationNav(
+			sp('cs=Netherlands&cs=Mars&cs=Germany&cs=Netherlands&csname=  Branch countries  '),
+			[],
+			COUNTRIES
+		);
+		expect(nav.countries).toEqual(['Germany', 'Netherlands']);
+		expect(nav.setName).toBe('Branch countries');
+	});
+	it('drops the name without countries, and round-trips through the URL', () => {
+		expect(parseValuationNav(sp('csname=Lonely'), [], COUNTRIES).setName).toBe('');
+		const nav = parseValuationNav(sp('symbol=ABN.AS&m=ps&cs=Belgium&cs=Netherlands&csname=Benelux'), [], COUNTRIES);
+		expect(parseValuationNav(new URL(valuationHref(nav), 'http://x.test').searchParams, [], COUNTRIES)).toEqual(nav);
 	});
 });
 
