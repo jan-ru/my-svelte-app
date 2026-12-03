@@ -37,7 +37,11 @@ The `/companies` page lists the companies behind an industry. Filter by Damodara
 
 ## Public and logged-in
 
-Anonymous visitors see the default view of Multiples, Countries, Industries, Companies (the first 20 companies), Find industry and About, cached for a day. They cannot use filters, search or paging; the URL parameters are ignored, except `band`, which zooms the Countries and Industries treemaps, and `v`, which switches Multiples between charts and tables. Signing in with Google unlocks interactive versions of every page. `/financials` is unchanged. `robots.txt` disallows crawlers.
+Anonymous visitors see the default view of Multiples, Countries, Industries, Companies (the first 20 companies), Find industry and About, cached for a day. They cannot use filters, search or paging; the URL parameters are ignored, except `band`, which zooms the Countries and Industries treemaps, `v`, which switches Multiples between charts and tables, and `dir`, which picks the tab on Find industry. Signing in with Google unlocks the interactive versions of the pages you may use (ADR-015): administrators (`ADMIN_EMAILS`) may use every page, everyone else the pages `PAGE_ACCESS` grants them, and no page when it names none. A signed-in visitor on a page they may not use sees it as an anonymous visitor would; `/financials` and Valuation tell them to ask an administrator. `robots.txt` disallows crawlers.
+
+## Settings
+
+`/settings` is for administrators only: anyone else gets a 404, and the gear icon that links to it appears only for them. It shows a table of the administrators and everyone else on `ALLOWED_EMAILS`, with a checkbox per page plus *All pages*. Administrators always have every page, so their row cannot be changed, and an administrator who is missing from `ALLOWED_EMAILS` is flagged because they cannot sign in. The page stores nothing: *Create value* writes the new `PAGE_ACCESS` value to copy into the host's environment (Vercel, Cloudflare or the VPS), followed by a redeploy. The variables are described in [configuration.md](configuration.md).
 
 ## Look and navigation
 
