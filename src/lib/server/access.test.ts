@@ -40,6 +40,7 @@ describe('isrConfig', () => {
 			'q',
 			'code',
 			'industry',
+			'dir',
 			'sic',
 			'country',
 			'region',

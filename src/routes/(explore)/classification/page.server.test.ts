@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { load } from './+page.server';
 
-type Data = { q: string; industry: string; trace: unknown; reverse: unknown };
+type Data = { q: string; industry: string; dir: string; trace: unknown; reverse: unknown };
 const run = async (query: string, interactive: boolean) =>
 	(await load({
 		url: new URL(`http://x.test/classification${query}`),
@@ -16,6 +16,12 @@ describe('classification loader', () => {
 		expect(asked.q).toBe('');
 		expect(asked.industry).toBe('');
 		expect(asked.trace).toBeNull();
+	});
+	it('opens the reverse tab for anyone who asks, and for a logged-in industry lookup', async () => {
+		expect((await run('', false)).dir).toBe('forward');
+		expect((await run('?dir=reverse', false)).dir).toBe('reverse');
+		expect((await run('?dir=other', false)).dir).toBe('forward');
+		expect((await run('?industry=Software%20(Internet)', true)).dir).toBe('reverse');
 	});
 	it('searches for logged-in requests', async () => {
 		expect((await run('?q=bank', true)).q).toBe('bank');

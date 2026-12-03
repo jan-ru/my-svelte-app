@@ -357,6 +357,29 @@ describe('classification views', () => {
 		expect(body).toContain('href="/companies?sic=6021"');
 		expect(body).toContain(`href="/?i=${encodeURIComponent('Banks (Regional)')}"`);
 		expect(body).toContain('12.5%');
+		expect(text(body)).toContain('SIC: 1');
+		expect(text(body)).toContain('Best match 12.5% · weak match');
+		expect(body).toMatch(/<input type="checkbox" name="i" value="Banks \(Regional\)" checked/);
+		expect(body).toContain('<form method="get" action="/">');
+	});
+
+	it('folds tiny and lower-ranked industries behind "Show all"', () => {
+		const m = (industry: string, companies: number, share: number) => ({ industry, companies, share });
+		const empty: readonly { code: string; title: string }[] = [];
+		const trace: Trace = {
+			start: { code: '5829', title: 'Other software publishing' },
+			nace21: empty,
+			nace2: empty,
+			isic4: empty,
+			isic31: empty,
+			naics: empty,
+			sic: empty,
+			damodaran: [m('Software', 852, 0.9), m('Brokerage', 0.6, 0.0004)]
+		};
+		const body = text(html(CrosswalkTrace, { trace }));
+		expect(body).toContain('clear match');
+		expect(body).toContain('Show all (1 more)');
+		expect(body).toContain('0.6 · &lt;0.1%');
 	});
 
 	it('says when no companies share the SIC codes', () => {

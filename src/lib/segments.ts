@@ -47,3 +47,12 @@ export function detailSegments(nav: Nav, symbol: string): readonly Segment[] {
 		current: current === d.id
 	}));
 }
+
+/** The two tabs of /classification; the forward tab keeps the search. */
+export function directionSegments(dir: 'forward' | 'reverse', q: string): readonly Segment[] {
+	const forward = q === '' ? '/classification' : `/classification?q=${encodeURIComponent(q)}`;
+	return [
+		{ label: 'SBI → Damodaran', href: forward, current: dir === 'forward' },
+		{ label: 'Damodaran → SBI', href: '/classification?dir=reverse', current: dir === 'reverse' }
+	];
+}
