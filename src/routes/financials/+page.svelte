@@ -14,6 +14,7 @@
 	import SideMenu from '#lib/components/SideMenu.svelte';
 	import SupplyChainView from '#lib/components/SupplyChainView.svelte';
 	import { effectivePeriod, offeredSources, resolveSource, sourceLabel } from '#lib/source';
+	import { companyHeading } from '#lib/company-heading';
 	import { companyMenu } from '#lib/company-menu';
 	import { STATEMENTS, navHref } from '#lib/financials-nav';
 	import { detailSegments, periodSegments, sourceSegments } from '#lib/segments';
@@ -25,12 +26,14 @@
 	const source = $derived(resolveSource(nav.source, data.symbol));
 	const period = $derived(effectivePeriod(source, nav.period));
 	const offered = $derived(offeredSources(data.symbol));
-	// The ticker becomes the page heading once a company is shown.
-	const heading = $derived('symbol' in view && view.symbol ? view.symbol : 'Company financials');
+	// Once a company is shown the heading is its name, exchange and ticker, and the tab title the ticker alone.
+	const symbol = $derived('symbol' in view && view.symbol ? view.symbol : '');
+	const heading = $derived(symbol ? companyHeading(symbol, data.identity) : 'Company financials');
+	const title = $derived(symbol || 'Company financials');
 </script>
 
 <svelte:head>
-	<title>{heading} – Fetch valuation multiples</title>
+	<title>{title} – Fetch valuation multiples</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

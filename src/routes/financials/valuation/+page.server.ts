@@ -15,7 +15,12 @@ import { loadValuation } from '#lib/server/valuation';
 import { MAX_UPLOAD_BYTES, readTemplate, uploadTooLarge } from '#lib/server/valuation-template';
 import { encodeCompany, MAX_ENCODED } from '#lib/valuation/company';
 import { parseValuationNav, valuationHref } from '#lib/valuation/nav';
+import companies from '#lib/data/companies.json';
+import type { CompanyData } from '#lib/companies';
+import { countrySetView } from '#lib/valuation/country-set';
 import type { Actions, PageServerLoad } from './$types';
+
+const companyData: CompanyData = companies;
 
 export const load: PageServerLoad = async ({ locals, url, setHeaders, cookies }) => {
 	setHeaders({ 'cache-control': 'private, no-store' });
@@ -29,7 +34,14 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders, cookies })
 				return [];
 			})
 		: [];
-	const nav = parseValuationNav(url.searchParams, industries);
+	const nav = parseValuationNav(url.searchParams, industries, companyData.countries);
+	const view = await loadValuation({
+		authed: locals.authed,
+		nav,
+		rawSymbol: url.searchParams.get('symbol'),
+		apiKey: FMP_API_KEY,
+		eulerpoolKey: EULERPOOL_API_KEY
+	});
 	return {
 		configured:
 			signInConfig({
@@ -41,13 +53,10 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders, cookies })
 		denied: locals.denied,
 		nav,
 		industries,
-		view: await loadValuation({
-			authed: locals.authed,
-			nav,
-			rawSymbol: url.searchParams.get('symbol'),
-			apiKey: FMP_API_KEY,
-			eulerpoolKey: EULERPOOL_API_KEY
-		})
+		// the country list for the custom set and what the set covers; only for someone who can use the page
+		countries: locals.authed ? companyData.countries.toSorted((a, b) => a.localeCompare(b)) : [],
+		countrySet: locals.authed ? countrySetView(companyData, nav, view.state === 'ready' ? view.country : null) : null,
+		view
 	};
 };
 

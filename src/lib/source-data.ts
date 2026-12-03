@@ -20,7 +20,10 @@ export interface Statement {
 
 export interface Profile {
 	readonly name: string | null;
+	/** The exchange as the source names it in full, for the Company tab ("NASDAQ Global Select"). */
 	readonly exchange: string | null;
+	/** The exchange's short name, for the heading ("NYSE", "NasdaqGS", "Amsterdam"); null when the source has none. */
+	readonly exchangeShort: string | null;
 	readonly sector: string | null;
 	readonly industry: string | null;
 	readonly country: string | null;

@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import real from '../data/companies.json';
 import type { CompanyData } from '../companies';
 import {
+	REGION_FILLS,
+	REGION_STRONG,
+	regionFill,
+	regionOf,
 	COUNTRY_FILL,
 	SECTOR_FILLS,
 	SECTOR_STRONG,
@@ -17,7 +21,7 @@ import {
 	shareOfGlobal,
 	topIds
 } from './size';
-import { at } from '#lib/at';
+import { at, get } from '#lib/at';
 
 const data: CompanyData = {
 	generated: '2026-10-25',
@@ -115,6 +119,32 @@ describe('sector colours', () => {
 	});
 	it('has a strong colour for every real sector', () => {
 		for (const s of real.sectors) expect(SECTOR_STRONG).toHaveProperty(s);
+	});
+});
+
+describe('region colours', () => {
+	const luminance = (hex: string) => {
+		const [r = 0, g = 0, b = 0] = [1, 3, 5]
+			.map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+			.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	};
+	const data: CompanyData = real;
+	it('maps every country of the real file to a region that has a colour', () => {
+		const regions = regionOf(data);
+		for (const country of data.countries) expect(REGION_FILLS).toHaveProperty(get(regions, country));
+		expect(new Set(Object.values(REGION_FILLS)).size).toBe(data.groups.length);
+	});
+	it('keeps the dark label text readable on every region fill, and the strong colours well apart', () => {
+		for (const fill of Object.values(REGION_FILLS))
+			expect((luminance(fill) + 0.05) / (luminance('#1D2D3E') + 0.05)).toBeGreaterThanOrEqual(4.5);
+		const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+		const colours = Object.values(REGION_STRONG);
+		colours.forEach((c, i) => {
+			for (const o of colours.slice(i + 1))
+				expect(Math.hypot(...rgb(c).map((v, k) => v - at(rgb(o), k)))).toBeGreaterThanOrEqual(45);
+		});
+		expect(regionFill('Nowhere')).toMatch(/^#/);
 	});
 });
 

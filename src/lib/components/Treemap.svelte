@@ -13,7 +13,9 @@
 		note = '',
 		groups,
 		measureLabel,
-		total
+		total,
+		height = 420,
+		caption = true
 	}: {
 		items: TreemapItem[];
 		/** Every item, for the data table, when `items` is one band of them; the "more" tile is never listed. */
@@ -29,10 +31,14 @@
 		measureLabel: string;
 		/** The global total the percentages in the table refer to. */
 		total: number;
+		/** The height of the 720-wide drawing: lower makes a wider map that fits on one screen beside the page header. */
+		height?: number;
+		/** Show the caption above the map; turn it off when the page already says what area and percentages mean. */
+		caption?: boolean;
 	} = $props();
 
 	const W = 720;
-	const H = 420;
+	const H = $derived(height);
 	const HEADER = 18;
 	const layout = $derived(
 		groups
@@ -79,9 +85,8 @@
 		activeItem
 			? `${activeItem.label}${groupLabel(activeItem.id) ? ` (${groupLabel(activeItem.id)})` : ''}: ${format(activeItem.value)} ${activeItem.value === 1 && measureLabel === 'companies' ? 'company' : measureLabel} (${percent(activeItem.value)} of global)`
 			: (selectable
-					? 'Click a tile to select it, or a selected tile to remove it. Hover or focus a tile for its name and share.'
-					: 'Hover over, focus or tap a tile for its name and share.') +
-					(more ? ` The grey tile is ${more.label}: click it to see them.` : '')
+					? 'Click a tile to select or remove it; hover for its name and share.'
+					: 'Hover or tap a tile for its name and share.') + (more ? ` Grey: ${more.label}, click to see them.` : '')
 	);
 	const LINE = 12;
 	const columns = $derived([
@@ -147,7 +152,9 @@
 {/snippet}
 
 <figure>
-	<figcaption>Area shows {measureLabel}. Percentages are of the global total.{note ? ` ${note}` : ''}</figcaption>
+	{#if caption}
+		<figcaption>Area shows {measureLabel}. Percentages are of the global total.{note ? ` ${note}` : ''}</figcaption>
+	{/if}
 	<svg viewBox="0 0 {W} {H}" role={linked ? 'group' : 'img'} aria-label={summary}>
 		{#each layout.groups as g (g.id)}
 			{@const meta = groupById.get(g.id)}

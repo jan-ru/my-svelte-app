@@ -5,6 +5,7 @@ import { MAX_SELECTION, MULTIPLES, REGIONS } from '../catalog';
 import { parseSource, type Source } from '../source';
 import { parseSymbol } from '../symbol';
 import { decodeCompany, encodeCompany } from './company';
+import { normaliseCountries, normaliseSetName } from './country-set';
 import type { Band, CompanyFigures } from './data';
 
 export const VALUATION_PATH = '/financials/valuation';
@@ -23,7 +24,12 @@ export interface ValuationNav {
 	readonly peers: readonly string[];
 	/** Multiple ids from `MULTIPLES`, in catalog order. */
 	readonly multiples: readonly string[];
+	/** The Damodaran region: the sector row's figures, and the country set unless custom countries are picked. */
 	readonly region: string;
+	/** A custom country set (`cs`, company-list names, alphabetical); empty means the region is the set. */
+	readonly countries: readonly string[];
+	/** The custom set's name (`csname`), such as "Branch countries"; '' when none. */
+	readonly setName: string;
 	/** A Damodaran industry name, or null for no sector benchmark. */
 	readonly industry: string | null;
 	/** Manual bands by multiple id (`lo.<id>` and `hi.<id>` in the query), only for selected multiples. */
@@ -64,19 +70,29 @@ function readOverrides(sp: URLSearchParams, multiples: readonly string[]): Recor
 	);
 }
 
-/** Parse the query. `industries` is the known Damodaran list; an industry outside it is dropped. */
-export function parseValuationNav(sp: URLSearchParams, industries: readonly string[] = []): ValuationNav {
+/**
+ * Parse the query. `industries` is the known Damodaran list and `countries` the company list's countries; a name
+ * outside them is dropped.
+ */
+export function parseValuationNav(
+	sp: URLSearchParams,
+	industries: readonly string[] = [],
+	countries: readonly string[] = []
+): ValuationNav {
 	const symbol = parseSymbol(sp.get('symbol')) ?? '';
 	const region = sp.get('region') ?? '';
 	const industry = sp.get('industry') ?? '';
 	const source = parseSource(sp.get('source'));
 	const multiples = readMultiples(sp);
+	const set = normaliseCountries(sp.getAll('cs'), countries);
 	return {
 		symbol,
 		company: decodeCompany(sp.get('co')),
 		peers: readPeers(sp, symbol),
 		multiples,
 		region: REGIONS.some((r) => r.id === region) ? region : DEFAULT_REGION,
+		countries: set,
+		setName: set.length > 0 ? normaliseSetName(sp.get('csname')) : '',
 		industry: industry.length <= MAX_NAME_LENGTH && industries.includes(industry) ? industry : null,
 		overrides: readOverrides(sp, multiples),
 		...(source ? { source } : {})
@@ -92,6 +108,8 @@ export function valuationHref(nav: ValuationNav): string {
 	if (nav.multiples.length === 0) sp.append('m', '');
 	for (const m of nav.multiples) sp.append('m', m);
 	sp.set('region', nav.region);
+	for (const c of nav.countries) sp.append('cs', c);
+	if (nav.countries.length > 0 && nav.setName) sp.set('csname', nav.setName);
 	if (nav.industry) sp.set('industry', nav.industry);
 	for (const [id, band] of Object.entries(nav.overrides)) {
 		sp.set(`lo.${id}`, String(band.low));

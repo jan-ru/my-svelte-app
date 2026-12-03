@@ -164,6 +164,29 @@ export const SECTOR_FILLS: Record<string, string> = Object.fromEntries(
 	Object.entries(SECTOR_STRONG).map(([k, v]) => [k, tint(v, 0.62)])
 );
 export const COUNTRY_FILL = '#B3D6FF';
+
+/**
+ * One strong colour per Damodaran region, for the countries treemap legend; tiles use the light `REGION_FILLS`. The
+ * hues are far from each other (a test checks the distance) and the legend names each region, so colour is never the
+ * only cue.
+ */
+export const REGION_STRONG: Record<string, string> = {
+	'United States': '#5B9BD5',
+	'Developed Europe': '#3DB38A',
+	Japan: '#E8706C',
+	'Australia, NZ and Canada': '#F5A04A',
+	'Emerging Markets': '#C58FD6'
+};
+export const REGION_FILLS: Record<string, string> = Object.fromEntries(
+	Object.entries(REGION_STRONG).map(([k, v]) => [k, tint(v, 0.62)])
+);
+export const regionStrong = (region: string): string => REGION_STRONG[region] ?? SECTOR_FALLBACK;
+export const regionFill = (region: string): string => REGION_FILLS[region] ?? COUNTRY_FILL;
+
+/** The Damodaran region of each country (every company of a country is in the same region). */
+export function regionOf(data: CompanyData): Record<string, string> {
+	return Object.fromEntries(data.companies.map((c) => [at(data.countries, c[4]), at(data.groups, c[5])]));
+}
 export const sectorFill = (sector: string): string => SECTOR_FILLS[sector] ?? tint(SECTOR_FALLBACK, 0.62);
 
 export const formatCount = (n: number): string => n.toLocaleString('en');

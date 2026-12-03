@@ -1,5 +1,6 @@
 // src/lib/server/financials.ts
 import { parseSymbol } from '../symbol';
+import { identityOf, type Identity } from '../company-heading';
 import { condenseBalance } from '../condensed';
 import { buildTable, formatEstimate, formatRatio } from '../statements';
 import type { StatementTable } from '../statements';
@@ -246,7 +247,8 @@ const TAB_LOADERS: Record<Tab, TabLoader> = {
 	company: loadProfile
 };
 
-export async function loadFinancials(input: {
+/** What `loadFinancials` and `loadIdentity` are given. */
+export interface FinancialsInput {
 	authed: boolean;
 	nav: Nav;
 	rawSymbol: string | null;
@@ -257,22 +259,46 @@ export async function loadFinancials(input: {
 	fmp?: Partial<SourceFetchers>;
 	yahoo?: Partial<SourceFetchers>;
 	eulerpool?: Partial<SourceFetchers>;
-}): Promise<FinancialsView> {
-	if (!input.authed) return { state: 'locked' };
+}
+
+/** The context for one request, or the view to show instead when there is nothing to fetch. */
+function contextOf(input: FinancialsInput): { ctx: TabContext } | { view: FinancialsView } {
+	if (!input.authed) return { view: { state: 'locked' } };
 	// no ticker to look up yet: say so before talking about keys, which depend on the ticker's source
-	if (!input.rawSymbol?.trim()) return { state: 'idle' };
+	if (!input.rawSymbol?.trim()) return { view: { state: 'idle' } };
 	const symbol = parseSymbol(input.rawSymbol);
-	if (!symbol) return { state: 'invalid' };
+	if (!symbol) return { view: { state: 'invalid' } };
 	const source = resolveSource(input.nav.source, symbol);
 	// FMP and Eulerpool need a key; Yahoo works without one
 	const apiKey = keyOf(source, { fmp: input.apiKey, eulerpool: input.eulerpoolKey });
-	if (sourceKeyName(source) !== null && !apiKey) return { state: 'unconfigured' };
+	if (sourceKeyName(source) !== null && !apiKey) return { view: { state: 'unconfigured' } };
+	return {
+		ctx: {
+			symbol,
+			apiKey,
+			source,
+			fetchers: fetchersOf(source, { fmp: input.fmp, yahoo: input.yahoo, eulerpool: input.eulerpool }),
+			nav: input.nav
+		}
+	};
+}
 
-	return TAB_LOADERS[input.nav.tab]({
-		symbol,
-		apiKey,
-		source,
-		fetchers: fetchersOf(source, { fmp: input.fmp, yahoo: input.yahoo, eulerpool: input.eulerpool }),
-		nav: input.nav
-	});
+export async function loadFinancials(input: FinancialsInput): Promise<FinancialsView> {
+	const c = contextOf(input);
+	return 'view' in c ? c.view : TAB_LOADERS[input.nav.tab](c.ctx);
+}
+
+/**
+ * The company's name and exchange for the page heading, from the profile of the same source the view uses (the
+ * profile is cached for a day, so every tab can ask). Null when there is nothing to look up or the profile fails:
+ * the heading then shows the ticker alone. A failure is not logged here; the Company tab logs its own.
+ */
+export async function loadIdentity(input: FinancialsInput): Promise<Identity | null> {
+	const c = contextOf(input);
+	if ('view' in c) return null;
+	try {
+		return identityOf(await c.ctx.fetchers.profile(c.ctx.symbol, c.ctx.apiKey));
+	} catch {
+		return null;
+	}
 }

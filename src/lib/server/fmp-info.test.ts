@@ -20,6 +20,7 @@ const raw = {
 	symbol: 'AAPL',
 	companyName: ' Apple Inc. ',
 	exchangeFullName: 'NASDAQ Global Select',
+	exchange: 'NASDAQ',
 	sector: 'Technology',
 	industry: 'Consumer Electronics',
 	country: 'US',
@@ -40,6 +41,7 @@ describe('parseProfile', () => {
 		expect(parseProfile([raw])).toEqual({
 			name: 'Apple Inc.',
 			exchange: 'NASDAQ Global Select',
+			exchangeShort: 'NASDAQ',
 			sector: 'Technology',
 			industry: 'Consumer Electronics',
 			country: 'US',

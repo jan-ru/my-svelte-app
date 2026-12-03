@@ -1,11 +1,14 @@
 import { get } from '../at';
 import type { CompanyData } from '../companies';
-import { gdpValues, gdpYearRange, type GdpData } from '../gdp';
+import { gdpOf, gdpValues, gdpYearRange, type GdpData } from '../gdp';
 import {
 	COUNTRY_FILL,
 	crossCell,
 	countBy,
 	dominantSector,
+	regionFill,
+	regionOf,
+	regionStrong,
 	sectorFill,
 	sectorStrong,
 	shareOfGlobal,
@@ -19,6 +22,9 @@ import type { TreemapItem } from './treemap';
 
 /** How many items the bars show when nothing is selected. */
 export const TOP_N = 10;
+
+/** A GDP value is marked as dated when its year is this many years or more before the newest year in the data. */
+export const STALE_YEARS = 3;
 
 export interface CountriesView {
 	readonly measureLabel: string;
@@ -38,6 +44,12 @@ export interface CountriesView {
 	readonly cross: CrossCell | null;
 	/** What the GDP numbers are; null for the company measure. */
 	readonly gdpNote: string | null;
+	/** The Damodaran regions of the countries in `tiles`, with their strong colour and total: the treemap legend. */
+	readonly legend: readonly { readonly region: string; readonly fill: string; readonly value: number }[];
+	/** How many countries `tiles` holds and what share of `total` they add up to (the rest is countries not in the list). */
+	readonly coverage: { readonly count: number; readonly percent: number };
+	/** Countries whose latest GDP is dated (see `STALE_YEARS`), with the year; empty for the company measure. */
+	readonly stale: readonly { readonly country: string; readonly year: number }[];
 }
 
 /** One country and one industry together, when exactly one of each is selected. */
@@ -80,7 +92,16 @@ export function countriesView(data: CompanyData, gdp: GdpData, nav: SizeNav): Co
 			(missing.length > 0 ? ` No GDP for: ${missing.join(', ')}.` : '')
 		: null;
 
-	const tiles = tilesOf(values, () => COUNTRY_FILL);
+	const region = regionOf(data);
+	const stale = gdpMeasure ? staleGdp(gdp, Object.keys(values), to) : [];
+	const staleYear = new Map(stale.map((s) => [s.country, s.year]));
+	const tiles = tilesOf(values, (country) => (region[country] ? regionFill(region[country]) : COUNTRY_FILL)).map(
+		(t) => {
+			const year = staleYear.get(t.id);
+			return year === undefined ? t : { ...t, label: `${t.label} (${String(year)})` };
+		}
+	);
+	const covered = tiles.reduce((sum, t) => sum + t.value, 0);
 	return {
 		measureLabel: gdpMeasure ? 'GDP' : 'companies',
 		total,
@@ -90,8 +111,36 @@ export function countriesView(data: CompanyData, gdp: GdpData, nav: SizeNav): Co
 		breakdown,
 		breakdownTotal: data.companies.length,
 		cross,
-		gdpNote
+		gdpNote,
+		legend: regionLegend(tiles, region),
+		coverage: { count: tiles.length, percent: total > 0 ? (100 * covered) / total : 0 },
+		stale
 	};
+}
+
+/** The regions present in `tiles`, largest total first. */
+function regionLegend(
+	tiles: readonly TreemapItem[],
+	region: Readonly<Record<string, string>>
+): CountriesView['legend'] {
+	const totals = new Map<string, number>();
+	for (const t of tiles) {
+		const r = region[t.id];
+		if (r !== undefined) totals.set(r, (totals.get(r) ?? 0) + t.value);
+	}
+	return [...totals]
+		.map(([name, value]) => ({ region: name, fill: regionStrong(name), value }))
+		.sort((a, b) => b.value - a.value || a.region.localeCompare(b.region));
+}
+
+/** Countries whose latest GDP year is `STALE_YEARS` or more before `newest`, oldest first. */
+function staleGdp(gdp: GdpData, countries: readonly string[], newest: number): CountriesView['stale'] {
+	return countries
+		.flatMap((country) => {
+			const year = gdpOf(gdp, country)?.year;
+			return year !== undefined && newest - year >= STALE_YEARS ? [{ country, year }] : [];
+		})
+		.sort((a, b) => a.year - b.year || a.country.localeCompare(b.country));
 }
 
 export interface IndustriesView {

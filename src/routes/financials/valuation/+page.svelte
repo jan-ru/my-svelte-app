@@ -1,11 +1,14 @@
 <!-- src/routes/financials/valuation/+page.svelte -->
 <script lang="ts">
+	import { MAX_SET_NAME, regionLabel } from '#lib/valuation/country-set';
+	import { plural } from '#lib/plural';
 	import Callout from '#lib/components/Callout.svelte';
 	import { page } from '$app/state';
 	import { MAX_SELECTION, MULTIPLES, REGIONS } from '#lib/catalog';
 	import BandOverrides from '#lib/components/BandOverrides.svelte';
 	import SideLayout from '#lib/components/SideLayout.svelte';
 	import SideMenu from '#lib/components/SideMenu.svelte';
+	import { companyHeading } from '#lib/company-heading';
 	import { companyMenu } from '#lib/company-menu';
 	import CompanyFigures from '#lib/components/CompanyFigures.svelte';
 	import FootballField from '#lib/components/FootballField.svelte';
@@ -23,19 +26,28 @@
 	let { data, form }: PageProps = $props();
 	const view = $derived(data.view);
 	const nav = $derived(data.nav);
+	// the heading names the company with its exchange and ticker; the tab title keeps the ticker (or name) short
 	const heading = $derived(
-		view.state === 'ready' && view.company ? `${view.company.name} valuation` : 'Valuation versus peers'
+		view.state === 'ready' && view.identity
+			? `${companyHeading(view.symbol, view.identity)} valuation`
+			: 'Valuation versus peers'
+	);
+	const title = $derived(
+		view.state === 'ready' && view.identity
+			? `${view.symbol || view.identity.name} valuation`
+			: 'Valuation versus peers'
 	);
 	const field = $derived(view.state === 'ready' && view.result ? fieldModel(view.result) : null);
 	const uploadActionHref = $derived(uploadAction(nav));
 	const clearHref = $derived(valuationHref({ ...nav, company: null }));
-	const sectorLabel = $derived(
-		nav.industry ? `${nav.industry}, ${REGIONS.find((r) => r.id === nav.region)?.label}` : null
-	);
+	// the sector row is always Damodaran's published figure for the region, also when a custom country set is picked
+	const sectorLabel = $derived(nav.industry ? `${nav.industry}, ${regionLabel(nav.region)} (Damodaran)` : null);
+	const set = $derived(data.countrySet);
+	const regionOnlyHref = $derived(valuationHref({ ...nav, countries: [], setName: '' }));
 </script>
 
 <svelte:head>
-	<title>{heading} – Fetch valuation multiples</title>
+	<title>{title} – Fetch valuation multiples</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -84,7 +96,7 @@
 							autocomplete="off"
 						/>
 					{/if}
-					<label for="region">Region</label>
+					<label for="region">Damodaran region</label>
 					<select id="region" name="region">
 						{#each REGIONS as r (r.id)}<option value={r.id} selected={r.id === nav.region}>{r.label}</option>{/each}
 					</select>
@@ -95,6 +107,27 @@
 							>{/each}
 					</select>
 				</div>
+				<details class="custom-set" open={nav.countries.length > 0}>
+					<summary>
+						Custom countries{nav.countries.length > 0 ? ` (${String(nav.countries.length)})` : ''}
+						<span class="count">instead of the region, for example where the company has branches</span>
+					</summary>
+					<div class="row">
+						<label for="cs">Countries</label>
+						<select id="cs" name="cs" multiple size="6">
+							{#each data.countries as c (c)}<option value={c} selected={nav.countries.includes(c)}>{c}</option>{/each}
+						</select>
+						<label for="csname">Name</label>
+						<input
+							id="csname"
+							name="csname"
+							value={nav.setName}
+							placeholder="e.g. Branch countries"
+							maxlength={MAX_SET_NAME}
+						/>
+						{#if nav.countries.length > 0}<a href={regionOnlyHref}>Use the region instead</a>{/if}
+					</div>
+				</details>
 				<fieldset class="multiples">
 					<legend>Multiples <span class="count">{nav.multiples.length} of {MAX_SELECTION}</span></legend>
 					<input type="hidden" name="m" value="" />
@@ -150,6 +183,27 @@
 						)}.{/if}
 					Peers with a dot in the ticker come from Yahoo Finance.
 				</p>
+				{#if set}
+					<p class="country-set">
+						<strong>Country set:</strong>
+						{set.label}{set.custom ? ` (${set.countries.join(', ')})` : ''}.
+						{#if set.company}{view.symbol || 'The company'} is in {set.company.country}, Damodaran region {regionLabel(
+								set.company.region
+							)}.{/if}
+						{#if nav.industry}{nav.industry}: {set.counts.inSet.toLocaleString('en')}
+							{plural(set.counts.inSet, 'company', 'companies')} in this set{set.custom
+								? `, ${set.counts.inRegion.toLocaleString('en')} in ${regionLabel(nav.region)}`
+								: ''}.{:else}{set.counts.inSet.toLocaleString('en')}
+							{plural(set.counts.inSet, 'company', 'companies')} in this set.{/if}
+					</p>
+					{#if set.custom}
+						<p class="meta">
+							Damodaran publishes multiples per region only, so the sector row stays Damodaran's published {regionLabel(
+								nav.region
+							)} figure. The custom set is counted, not turned into a multiple.
+						</p>
+					{/if}
+				{/if}
 				{#if view.sectorMessage}<Callout variant="negative">{view.sectorMessage}</Callout>{/if}
 				{#if view.message}
 					<Callout variant="negative">{view.message}</Callout>
@@ -180,6 +234,18 @@
 	}
 	.meta {
 		font-size: var(--text-sm);
+	}
+	.custom-set {
+		margin: var(--space-3) 0;
+	}
+	.custom-set summary {
+		cursor: pointer;
+	}
+	.custom-set select {
+		min-width: 14rem;
+	}
+	.country-set {
+		margin: var(--space-2) 0;
 	}
 	.controls {
 		margin: var(--space-4) 0;
