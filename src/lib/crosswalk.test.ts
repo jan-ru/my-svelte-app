@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { formatShare, searchSbi, trace, type Crosswalk } from './crosswalk';
+import {
+	chainSummary,
+	confidence,
+	formatCompanies,
+	formatShare,
+	matchRank,
+	searchSbi,
+	splitMatches,
+	trace,
+	type Crosswalk,
+	type Match
+} from './crosswalk';
 
 const data: Crosswalk = {
 	generated: '2026-10-25',
@@ -146,5 +157,65 @@ describe('formatShare', () => {
 	it('shows a share as a percentage with one decimal', () => {
 		expect(formatShare(0.125)).toBe('12.5%');
 		expect(formatShare(1)).toBe('100.0%');
+	});
+});
+
+describe('search ranking', () => {
+	it('ranks the exact code, a code prefix, the phrase, all words, then words in an "except" clause', () => {
+		expect(matchRank('582', 'Software publishing', '', '582')).toBe(0);
+		expect(matchRank('5821', 'Software publishing', '', '582')).toBe(1);
+		expect(matchRank('582', 'Software publishing', '', 'software')).toBe(2);
+		expect(matchRank('582', 'Publishing of software', '', 'software publishing')).toBe(3);
+		expect(matchRank('581', 'Publishing of books, except software publishing', '', 'software')).toBe(4);
+		expect(matchRank('581', 'Publishing of books', '', 'software')).toBeNull();
+		expect(matchRank('581', 'Publishing of books', '', ' ')).toBeNull();
+	});
+	it('puts the best match first and keeps the SBI level', () => {
+		const withExcept: Crosswalk = {
+			...data,
+			sbi25: {
+				'581': { level: 3, section: 'J', nl: '', en: 'Publishing of books, except software publishing' },
+				'582': { level: 3, section: 'J', nl: '', en: 'Software publishing' }
+			}
+		};
+		expect(searchSbi(withExcept, 'software')).toEqual([
+			{ code: '582', title: 'Software publishing', level: 3 },
+			{ code: '581', title: 'Publishing of books, except software publishing', level: 3 }
+		]);
+	});
+});
+
+describe('industry matches', () => {
+	const m = (industry: string, companies: number, share: number): Match => ({ industry, companies, share });
+
+	it('formats tiny shares and fractional counts without misleading zeros', () => {
+		expect(formatShare(0.0004)).toBe('<0.1%');
+		expect(formatShare(0)).toBe('0.0%');
+		expect(formatCompanies(0.6)).toBe('0.6');
+		expect(formatCompanies(3)).toBe('3');
+		expect(formatCompanies(1234.4)).toBe('1,234');
+	});
+	it('shows the top matches and folds the rest and the tiny ones away', () => {
+		const list = [m('A', 50, 0.5), m('B', 30, 0.3), m('C', 19.95, 0.1995), m('D', 0.05, 0.0005)];
+		expect(splitMatches(list, 2).top.map((x) => x.industry)).toEqual(['A', 'B']);
+		expect(splitMatches(list, 2).rest.map((x) => x.industry)).toEqual(['C', 'D']);
+		expect(splitMatches(list, 8, 0.001).top.map((x) => x.industry)).toEqual(['A', 'B', 'C']);
+	});
+	it('labels how clear the best match is', () => {
+		expect(confidence([])).toBeNull();
+		expect(confidence([m('A', 7, 0.7)])?.level).toBe('clear');
+		expect(confidence([m('A', 5, 0.52)])).toEqual({ level: 'mixed', label: 'mixed match', share: 0.52 });
+		expect(confidence([m('A', 2, 0.2)])?.level).toBe('weak');
+	});
+	it('summarises the chain with the codes reached at each step', () => {
+		const t = trace(data, '5811');
+		expect(t && chainSummary(t).map((s) => `${s.label}: ${String(s.count)}`)).toEqual([
+			'NACE 2.1: 1',
+			'SBI 2008: 1',
+			'ISIC 4: 1',
+			'ISIC 3.1: 2',
+			'NAICS: 2',
+			'SIC: 2'
+		]);
 	});
 });

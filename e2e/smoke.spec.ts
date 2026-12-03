@@ -64,6 +64,26 @@ for (const path of PUBLIC_PAGES) {
 	});
 }
 
+test('a logged-in classification lookup is accessible and leads to the comparison and the reverse tab', async ({
+	page
+}) => {
+	const errors = watchErrors(page);
+	await logIn(page);
+	await page.goto('/classification?q=software&code=5829');
+	await expect(page.getByRole('heading', { level: 2, name: /5829/ })).toBeVisible();
+	await expect(page.getByText(/Best match [\d.]+% · \w+ match/)).toBeVisible();
+	await page.waitForLoadState('networkidle');
+	await expectAccessible(page);
+	await page.getByRole('button', { name: 'Compare selected industries' }).click();
+	await expect(page).toHaveURL(/\/\?i=/);
+	await page.goto('/classification?dir=reverse');
+	await page.getByRole('combobox', { name: 'Industry' }).fill('Software (Internet)');
+	await expect(page).toHaveURL(/industry=Software/);
+	await expect(page.getByRole('heading', { level: 3, name: /Software \(Internet\)/ })).toBeVisible();
+	await expectAccessible(page);
+	expect(errors).toEqual([]);
+});
+
 test('the menubar is one 44px row on a desktop', async ({ page }) => {
 	const errors = watchErrors(page);
 	await page.setViewportSize({ width: 1200, height: 900 });

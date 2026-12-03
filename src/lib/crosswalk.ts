@@ -46,22 +46,52 @@ export interface Trace {
 
 export const MAX_RESULTS = 20;
 
+/** Which tab of /classification is open: SBI to Damodaran, or back. */
+export type Direction = 'forward' | 'reverse';
+
+/** Names of the SBI 2025 levels, by `level` (1 = section letter, 4 = four-digit class). */
+export const SBI_LEVELS: Readonly<Record<number, string>> = { 1: 'Section', 2: 'Division', 3: 'Group', 4: 'Class' };
+
+export interface Hit extends Item {
+	/** 1 = section, 2 = division, 3 = group, 4 = class. */
+	readonly level: number;
+}
+
 const uniq = <T>(values: T[]): T[] => [...new Set(values)];
 const sortByCode = (items: Item[]): Item[] => items.sort((a, b) => a.code.localeCompare(b.code));
 
-/** Find SBI 2025 codes by code prefix or by words in the English or Dutch title. */
-export function searchSbi(data: Crosswalk, query: string): Item[] {
+/** The part of a title before an exclusion such as "…, except software publishing". */
+const mainPart = (title: string): string => title.split(/,?\s+except\b/)[0] ?? title;
+
+/**
+ * How well an SBI entry matches, lower is better, or null for no match: 0 the exact code, 1 a code prefix, 2 the
+ * phrase in the title outside an "except" clause, 3 every word there, 4 every word anywhere in the English or Dutch title.
+ */
+export function matchRank(code: string, en: string, nl: string, query: string): number | null {
 	const q = query.trim().toLowerCase();
-	if (q === '') return [];
+	if (q === '') return null;
+	const c = code.toLowerCase();
+	const digits = q.replace('.', '');
+	if (c === digits) return 0;
+	if (c.startsWith(digits)) return 1;
 	const words = q.split(/\s+/);
-	const found: Item[] = [];
-	for (const [code, entry] of Object.entries(data.sbi25)) {
-		const text = `${entry.en} ${entry.nl}`.toLowerCase();
-		if (code.toLowerCase().startsWith(q.replace('.', '')) || words.every((w) => text.includes(w))) {
-			found.push({ code, title: entry.en });
-		}
-	}
-	return sortByCode(found).slice(0, MAX_RESULTS);
+	const main = mainPart(en.toLowerCase());
+	if (main.includes(q)) return 2;
+	if (words.every((w) => main.includes(w))) return 3;
+	const text = `${en} ${nl}`.toLowerCase();
+	return words.every((w) => text.includes(w)) ? 4 : null;
+}
+
+/** Find SBI 2025 codes by code prefix or by words in the English or Dutch title, best match first. */
+export function searchSbi(data: Crosswalk, query: string): Hit[] {
+	return Object.entries(data.sbi25)
+		.flatMap(([code, entry]) => {
+			const rank = matchRank(code, entry.en, entry.nl, query);
+			return rank === null ? [] : [{ code, title: entry.en, level: entry.level, rank }];
+		})
+		.sort((a, b) => a.rank - b.rank || a.code.localeCompare(b.code))
+		.slice(0, MAX_RESULTS)
+		.map(({ code, title, level }) => ({ code, title, level }));
 }
 
 /** Four-digit SBI 2025 classes at or under `code` (a section letter or a 2-4 digit code). */
@@ -218,5 +248,56 @@ export function reverseTrace(data: Crosswalk, industry: string): ReverseTrace | 
 	};
 }
 
-/** A share between 0 and 1 as a percentage with one decimal, such as "12.5%". */
-export const formatShare = (share: number): string => `${(share * 100).toFixed(1)}%`;
+/** A share between 0 and 1 as a percentage with one decimal, such as "12.5%"; a share that would round to 0.0% is "<0.1%". */
+export const formatShare = (share: number): string =>
+	share > 0 && share < 0.0005 ? '<0.1%' : `${(share * 100).toFixed(1)}%`;
+
+/**
+ * A company count. Counts can be fractional where a group SIC code is split over its real codes, so a count under 10
+ * that is not whole keeps one decimal ("0.5") rather than rounding to a misleading 0 or 1.
+ */
+export const formatCompanies = (n: number): string =>
+	Number.isInteger(n) || n >= 10 ? Math.round(n).toLocaleString('en') : n.toFixed(1);
+
+/** How the Damodaran industries split: `top` is shown at once, `rest` (also every match under `minShare`) behind "Show all". */
+export function splitMatches(
+	matches: readonly Match[],
+	top = 8,
+	minShare = 0.001
+): { readonly top: readonly Match[]; readonly rest: readonly Match[] } {
+	const shown = matches.filter((m, i) => i < top && m.share >= minShare);
+	return { top: shown, rest: matches.slice(shown.length) };
+}
+
+export interface Confidence {
+	readonly level: 'clear' | 'mixed' | 'weak';
+	readonly label: string;
+	readonly share: number;
+}
+
+/** A guide to how clearly the code points to one industry, from the share of the best match. Null when nothing matched. */
+export function confidence(matches: readonly Match[]): Confidence | null {
+	const best = matches[0];
+	if (!best) return null;
+	if (best.share >= 0.6) return { level: 'clear', label: 'clear match', share: best.share };
+	if (best.share >= 0.35) return { level: 'mixed', label: 'mixed match', share: best.share };
+	return { level: 'weak', label: 'weak match', share: best.share };
+}
+
+export type StepKey = 'nace21' | 'nace2' | 'isic4' | 'isic31' | 'naics' | 'sic';
+
+/** The hops of the forward chain, in order, with their short label for the one-line summary. */
+export const STEPS: readonly { readonly key: StepKey; readonly short: string }[] = [
+	{ key: 'nace21', short: 'NACE 2.1' },
+	{ key: 'nace2', short: 'SBI 2008' },
+	{ key: 'isic4', short: 'ISIC 4' },
+	{ key: 'isic31', short: 'ISIC 3.1' },
+	{ key: 'naics', short: 'NAICS' },
+	{ key: 'sic', short: 'SIC' }
+];
+
+/** The chain as one line of steps with the number of codes reached at each, to show how far it fans out. */
+export const chainSummary = (
+	t: Trace
+): readonly { readonly key: StepKey; readonly label: string; readonly count: number }[] =>
+	STEPS.map(({ key, short }) => ({ key, label: short, count: t[key].length }));
