@@ -1,12 +1,16 @@
 <script lang="ts">
-	import Callout from '#lib/components/Callout.svelte';
 	import ClassificationGlossary from '#lib/components/ClassificationGlossary.svelte';
 	import CrosswalkTrace from '#lib/components/CrosswalkTrace.svelte';
 	import LoginPrompt from '#lib/components/LoginPrompt.svelte';
 	import ReverseTraceView from '#lib/components/ReverseTraceView.svelte';
+	import SegmentedNav from '#lib/components/SegmentedNav.svelte';
+	import { SBI_LEVELS } from '#lib/crosswalk';
+	import { directionSegments } from '#lib/segments';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const tabs = $derived(directionSegments(data.dir, data.q));
 </script>
 
 <svelte:head>
@@ -30,64 +34,95 @@
 	</p>
 	<ClassificationGlossary />
 
-	<h2 id="forward">From SBI 2025 to a Damodaran industry</h2>
-	<Callout variant="critical" role="note">
-		Every step maps one code to several, so the result is a rough guide, not a rule. The last step counts how the
-		{data.companies.toLocaleString('en')} listed companies in the NYU Stern company list, each with a SIC code and an industry,
-		are spread over the SIC codes reached.
-	</Callout>
+	<SegmentedNav label="Direction" items={tabs} />
 
-	{#if data.interactive}
-		<form method="get" aria-labelledby="forward">
-			<label for="q">Search by code or words</label>
-			<input id="q" name="q" type="search" value={data.q} placeholder="e.g. 6419, software, retail" maxlength="100" />
-			<button type="submit">Search</button>
-		</form>
-	{:else}
-		<LoginPrompt from="/classification">to search the classification.</LoginPrompt>
-	{/if}
+	{#if data.dir === 'forward'}
+		<h2 id="forward">From SBI 2025 to a Damodaran industry</h2>
+		<p class="note">
+			A rough guide, not a rule: each step can map one code to several.
+			<a href="#how-forward">How it works</a>
+		</p>
 
-	{#if data.q !== '' && data.results.length === 0}
-		<p role="status">No SBI 2025 code matches “{data.q}”.</p>
-	{:else if data.results.length > 0}
-		<ul class="results" aria-label="Search results">
-			{#each data.results as r (r.code)}
-				<li>
-					<a href={`/classification?code=${encodeURIComponent(r.code)}&q=${encodeURIComponent(data.q)}`}
-						><code>{r.code}</code> {r.title}</a
-					>
-				</li>
-			{/each}
-		</ul>
-	{/if}
+		{#if data.interactive}
+			<form method="get" aria-labelledby="forward">
+				<label for="q">Search by code or words</label>
+				<input id="q" name="q" type="search" value={data.q} placeholder="e.g. 6419, software, retail" maxlength="100" />
+				<button type="submit">Search</button>
+			</form>
+		{:else}
+			<LoginPrompt from="/classification">to search the classification.</LoginPrompt>
+		{/if}
 
-	{#if data.trace}<CrosswalkTrace trace={data.trace} />{/if}
-
-	<h2 id="reverse">From a Damodaran industry to SBI 2025</h2>
-	<p>
-		Pick an industry to see which SBI 2025 classes match it. The match runs the chain above backwards from the SIC codes
-		of the industry's companies. At each step where one code leads to several, its weight is split evenly, so the shares
-		add up to 100% of the companies that could be followed, and show where the industry most likely sits.
-	</p>
-	{#if data.interactive}
-		<form method="get" aria-labelledby="reverse">
-			<label for="industry">Industry</label>
-			<select id="industry" name="industry">
-				<option value="">Choose an industry</option>
-				{#each data.industries as name (name)}
-					<option value={name} selected={name === data.industry}>{name}</option>
+		{#if data.q !== '' && data.results.length === 0}
+			<p role="status">No SBI 2025 code matches “{data.q}”.</p>
+		{:else if data.results.length > 0}
+			<ul class="results" aria-label="Search results">
+				{#each data.results as r (r.code)}
+					<li class="level-{r.level}">
+						<a
+							href={`/classification?code=${encodeURIComponent(r.code)}&q=${encodeURIComponent(data.q)}#start`}
+							aria-current={r.code === data.code ? 'true' : undefined}><code>{r.code}</code> {r.title}</a
+						>
+						<span class="level">{SBI_LEVELS[r.level] ?? ''}</span>
+					</li>
 				{/each}
-			</select>
-			<button type="submit">Show SBI codes</button>
-		</form>
-	{:else}
-		<LoginPrompt from="/classification">to search the classification.</LoginPrompt>
-	{/if}
+			</ul>
+		{/if}
 
-	{#if data.industry !== '' && !data.reverse}
-		<p role="status">Unknown industry “{data.industry}”.</p>
-	{:else if data.reverse}
-		<ReverseTraceView reverse={data.reverse} max={data.maxReverse} />
+		{#if data.trace}<CrosswalkTrace trace={data.trace} />{/if}
+
+		<details id="how-forward" class="how">
+			<summary>How it works</summary>
+			<p>
+				The code is followed through NACE, ISIC, NAICS and SIC, and every step can map one code to several. The last
+				step counts how the {data.companies.toLocaleString('en')} listed companies in the NYU Stern company list, each with
+				a SIC code and an industry, are spread over the SIC codes reached.
+			</p>
+		</details>
+	{:else}
+		<h2 id="reverse">From a Damodaran industry to SBI 2025</h2>
+		<p class="note">
+			Which SBI 2025 classes an industry most likely sits in. <a href="#how-reverse">How it works</a>
+		</p>
+		{#if data.interactive}
+			<form method="get" aria-labelledby="reverse">
+				<label for="industry">Industry</label>
+				<input
+					id="industry"
+					name="industry"
+					list="industry-list"
+					value={data.industry}
+					placeholder="Type to search industries"
+					autocomplete="off"
+					maxlength="100"
+					oninput={(e) => {
+						const el = e.currentTarget;
+						if (data.industries.includes(el.value)) el.form?.requestSubmit();
+					}}
+				/>
+				<datalist id="industry-list">
+					{#each data.industries as name (name)}<option value={name}></option>{/each}
+				</datalist>
+				<button type="submit">Show SBI codes</button>
+			</form>
+		{:else}
+			<LoginPrompt from="/classification">to search the classification.</LoginPrompt>
+		{/if}
+
+		{#if data.industry !== '' && !data.reverse}
+			<p role="status">Unknown industry “{data.industry}”.</p>
+		{:else if data.reverse}
+			<ReverseTraceView reverse={data.reverse} max={data.maxReverse} />
+		{/if}
+
+		<details id="how-reverse" class="how">
+			<summary>How it works</summary>
+			<p>
+				The match runs the SBI chain backwards from the SIC codes of the industry's companies. At each step where one
+				code leads to several, its weight is split evenly, so the shares add up to 100% of the companies that could be
+				followed.
+			</p>
+		</details>
 	{/if}
 
 	<h2>Sources</h2>
@@ -139,13 +174,40 @@
 		flex: 1 1 18rem;
 	}
 	.results {
-		padding-left: 1.2rem;
+		list-style: none;
+		padding-left: 0;
+	}
+	.results li {
+		display: flex;
+		gap: var(--space-2);
+		align-items: baseline;
+	}
+	.results .level-2 {
+		padding-left: var(--space-4);
+	}
+	.results .level-3 {
+		padding-left: var(--space-8);
+	}
+	.results .level-4 {
+		padding-left: var(--space-12);
+	}
+	.results a[aria-current] {
+		font-weight: var(--weight-semibold);
+		background: var(--information-bg);
+	}
+	.level {
+		color: var(--text-secondary);
+		font-size: var(--text-sm);
+	}
+	.how {
+		margin: var(--space-6) 0;
+		color: var(--text-secondary);
 	}
 	.note {
 		color: var(--text-secondary);
 		font-weight: var(--weight-regular);
 	}
-	select {
-		max-width: 100%;
+	#industry {
+		flex: 1 1 18rem;
 	}
 </style>

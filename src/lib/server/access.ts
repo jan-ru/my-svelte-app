@@ -25,6 +25,7 @@ export const ISR_ALLOW_QUERY = [
 	'q',
 	'code',
 	'industry',
+	'dir',
 	'sic',
 	'country',
 	'region',

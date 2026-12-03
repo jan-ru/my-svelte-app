@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { at } from './at';
-import { detailSegments, periodSegments, sourceSegments } from './segments';
+import { detailSegments, directionSegments, periodSegments, sourceSegments } from './segments';
 import { SOURCES } from './source';
 
 const nav = { tab: 'financials', statement: 'income', period: 'annual' } as const;
@@ -45,5 +45,19 @@ describe('detailSegments', () => {
 	});
 	it('marks full as current', () => {
 		expect(detailSegments({ ...nav, detail: 'full' }, 'AAPL').map((i) => i.current)).toEqual([false, true]);
+	});
+});
+
+describe('directionSegments', () => {
+	it('marks the open tab and keeps the search on the forward tab', () => {
+		expect(directionSegments('reverse', 'bank')).toEqual([
+			{ label: 'SBI → Damodaran', href: '/classification?q=bank', current: false },
+			{ label: 'Damodaran → SBI', href: '/classification?dir=reverse', current: true }
+		]);
+		expect(directionSegments('forward', '')[0]).toEqual({
+			label: 'SBI → Damodaran',
+			href: '/classification',
+			current: true
+		});
 	});
 });
