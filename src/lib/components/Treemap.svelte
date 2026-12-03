@@ -99,7 +99,8 @@
 {#snippet tile(r: { id: string; x: number; y: number; w: number; h: number }, item: TreemapItem)}
 	{@const room = Math.floor((r.h - 6) / LINE)}
 	{@const lines = wrap(item.label, r.w, Math.min(2, room))}
-	{@const value = lines.length > 0 && room > lines.length ? fit(tileFormat(item.value), r.w, 5.8) : ''}
+	{@const value =
+		lines.length > 0 && room > lines.length ? fit(`${tileFormat(item.value)} · ${percent(item.value)}`, r.w, 5.8) : ''}
 	{@const on = selected.includes(r.id)}
 	<!-- a <g> root keeps the snippet in the SVG namespace: with <title> in it, Svelte would otherwise build HTML
 	elements on client-side navigation, which draw nothing and cannot be clicked -->

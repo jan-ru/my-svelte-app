@@ -464,6 +464,11 @@ describe('Treemap data table', () => {
 		expect(table).toContain('Name GDP Share of global');
 		expect(table).toContain('Beta 70 bn 35% Alpha 30 bn 15%');
 	});
+	it('shows the value and share together on each tile when there is room', () => {
+		const body = text(html(Treemap, props));
+		expect(body).toContain('Beta 70 bn · 35%');
+		expect(body).toContain('Alpha 30 bn · 15%');
+	});
 	it('leaves out an item without a value', () => {
 		expect(dataTable(html(Treemap, props))).not.toContain('Zero');
 	});
