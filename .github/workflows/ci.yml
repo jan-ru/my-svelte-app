@@ -52,7 +52,19 @@ jobs:
       - run: npm run test:coverage -- --reporter=default --reporter=github-actions --reporter=json --outputFile.json=reports/vitest.json
       - run: npm run build
       # browser smoke tests on the production build: page errors, CSP blocks, login, upload and axe (see e2e/)
-      - run: npx playwright install --with-deps chromium
+      # The Chromium download is cached per Playwright version (#215); the system libraries it needs are not in the
+      # cache, so a hit still installs those.
+      - id: playwright-version
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
       - run: npm run test:e2e -- --reporter=github,list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: reports/playwright.json
