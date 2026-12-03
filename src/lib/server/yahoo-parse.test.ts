@@ -79,6 +79,7 @@ describe('parseYahooProfile', () => {
 		expect(parseYahooProfile(summary)).toEqual({
 			name: 'ABN AMRO Bank N.V.',
 			exchange: 'Amsterdam',
+			exchangeShort: 'Amsterdam',
 			sector: 'Financial Services',
 			industry: 'Banks - Diversified',
 			country: 'Netherlands',

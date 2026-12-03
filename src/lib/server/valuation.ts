@@ -1,6 +1,7 @@
 // src/lib/server/valuation.ts
 // Loads what the valuation page shows: the company's figures, the peers' multiples, FMP's peer suggestions and the
 // Damodaran sector values, then hands them to the pure calculation in `valuation.ts`.
+import type { Identity } from '../company-heading';
 import { resolveSource, sourceKeyName, sourceLabel, type Source } from '../source';
 import type { Insight } from '../insight';
 import type { Peer, Statement } from '../source-data';
@@ -53,6 +54,8 @@ export type ValuationPage =
 			/** Where the company's figures came from; peers come from the source the peer's ticker resolves to. */
 			readonly source: Source | 'manual';
 			readonly company: CompanyFigures | null;
+			/** The name and exchange for the heading; null when there are no figures to value. */
+			readonly identity: Identity | null;
 			readonly message: string | null;
 			/** FMP's peer suggestions that are not picked yet. */
 			readonly suggestions: readonly Peer[];
@@ -74,6 +77,8 @@ const orNull = <T>(promise: Promise<T> | undefined): Promise<T | null> =>
 interface Loaded {
 	readonly figures: CompanyFigures | null;
 	readonly name: string;
+	/** The exchange's short name from the profile, for the heading. */
+	readonly exchange: string | null;
 	readonly marketCap: number | null;
 	readonly message: string | null;
 }
@@ -92,12 +97,19 @@ async function loadCompany(
 		orNull(needForecast ? fetchers.estimates?.(symbol, apiKey) : undefined)
 	]);
 	const name = profile?.name ?? symbol;
+	const exchange = profile?.exchangeShort ?? null;
 	const marketCap = profile?.marketCap ?? null;
 	let income: Statement;
 	try {
 		income = await fetchers.statement('income', symbol, apiKey, 'annual');
 	} catch (error) {
-		return { figures: null, name, marketCap, message: messageFor('income statement', symbol, error, source) };
+		return {
+			figures: null,
+			name,
+			exchange,
+			marketCap,
+			message: messageFor('income statement', symbol, error, source)
+		};
 	}
 	const figures = figuresFromStatements({
 		name,
@@ -110,6 +122,7 @@ async function loadCompany(
 	return {
 		figures,
 		name,
+		exchange,
 		marketCap,
 		message: figures ? null : `${sourceLabel(source)} has no annual figures for ${symbol}.`
 	};
@@ -167,7 +180,7 @@ export async function loadValuation(input: {
 	const skipInsight = nav.company || !symbol || !eulerpoolKey;
 	const [company, peers, suggested, sectors, insight] = await Promise.all([
 		nav.company || !symbol
-			? { figures: nav.company, name: nav.company?.name ?? '', marketCap: null, message: null }
+			? { figures: nav.company, name: nav.company?.name ?? '', exchange: null, marketCap: null, message: null }
 			: loadCompany(symbol, source, fetchers, keyFor(source), needForecast),
 		Promise.all(nav.peers.map(loadPeer)),
 		nav.company || !symbol ? null : orNull(fetchers.peers?.(symbol, keyFor(source))),
@@ -185,6 +198,7 @@ export async function loadValuation(input: {
 		symbol: symbol ?? '',
 		source: nav.company ? 'manual' : source,
 		company: company.figures,
+		identity: company.figures ? { name: company.figures.name, exchange: company.exchange } : null,
 		message: company.message,
 		suggestions: (suggested ?? []).filter((p) => p.symbol !== symbol && !nav.peers.includes(p.symbol)),
 		peers,

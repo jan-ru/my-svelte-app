@@ -19,6 +19,7 @@ import { loadSector, loadValuation, type ValuationFetchers } from './valuation';
 const profile = (name: string, marketCap: number | null, currency = 'USD'): Profile => ({
 	name,
 	exchange: null,
+	exchangeShort: null,
 	sector: null,
 	industry: null,
 	country: null,
@@ -141,6 +142,7 @@ describe('loadValuation ready', () => {
 		expect(view.symbol).toBe('AAPL');
 		expect(view.source).toBe('fmp');
 		expect(view.company?.name).toBe('Apple');
+		expect(view.identity).toEqual({ name: 'Apple', exchange: null });
 		expect(view.message).toBeNull();
 		expect(view.sectorMessage).toBeNull();
 		// MSFT and AAPL are picked or the company itself, so only AMZN is still a suggestion
@@ -228,6 +230,7 @@ describe('loadValuation for a private company', () => {
 		if (view.state !== 'ready') throw new Error(view.state);
 		expect(view).toMatchObject({ symbol: '', source: 'manual', message: null, suggestions: [] });
 		expect(view.company?.name).toBe('ACCENSS BV');
+		expect(view.identity).toEqual({ name: 'ACCENSS BV', exchange: null });
 		expect(log.some((l) => l.endsWith(':ACCENSS BV'))).toBe(false);
 		expect(view.result?.methods[0]).toMatchObject({ ok: false, reason: 'no-band' });
 	});

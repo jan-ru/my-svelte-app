@@ -6,6 +6,7 @@
 	import BandOverrides from '#lib/components/BandOverrides.svelte';
 	import SideLayout from '#lib/components/SideLayout.svelte';
 	import SideMenu from '#lib/components/SideMenu.svelte';
+	import { companyHeading } from '#lib/company-heading';
 	import { companyMenu } from '#lib/company-menu';
 	import CompanyFigures from '#lib/components/CompanyFigures.svelte';
 	import FootballField from '#lib/components/FootballField.svelte';
@@ -23,8 +24,16 @@
 	let { data, form }: PageProps = $props();
 	const view = $derived(data.view);
 	const nav = $derived(data.nav);
+	// the heading names the company with its exchange and ticker; the tab title keeps the ticker (or name) short
 	const heading = $derived(
-		view.state === 'ready' && view.company ? `${view.company.name} valuation` : 'Valuation versus peers'
+		view.state === 'ready' && view.identity
+			? `${companyHeading(view.symbol, view.identity)} valuation`
+			: 'Valuation versus peers'
+	);
+	const title = $derived(
+		view.state === 'ready' && view.identity
+			? `${view.symbol || view.identity.name} valuation`
+			: 'Valuation versus peers'
 	);
 	const field = $derived(view.state === 'ready' && view.result ? fieldModel(view.result) : null);
 	const uploadActionHref = $derived(uploadAction(nav));
@@ -35,7 +44,7 @@
 </script>
 
 <svelte:head>
-	<title>{heading} – Fetch valuation multiples</title>
+	<title>{title} – Fetch valuation multiples</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

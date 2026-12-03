@@ -121,6 +121,7 @@ export function parseEulerpoolProfile(body: unknown): Profile | null {
 	const profile: Profile = {
 		name: str(body.name),
 		exchange: null,
+		exchangeShort: null,
 		sector: str(body.sector),
 		industry: str(body.industry),
 		country: str(body.country),
