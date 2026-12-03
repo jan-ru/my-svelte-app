@@ -8,15 +8,19 @@ A [SvelteKit](https://svelte.dev/docs/kit) app on Vercel that compares valuation
 
 ## Pages
 
-- **Multiples** (`/`): pick 1-4 multiples, regions and industries and compare them as grouped bar charts. Every selection is in the URL. [More](docs/pages.md#multiples)
-- **Find industry** (`/classification`): link SBI 2025 codes to the Damodaran industries, in both directions. [More](docs/pages.md#industry-classification)
-- **Companies** (`/companies`): the companies behind an industry, with filters. [More](docs/pages.md#companies)
-- **Countries** and **Industries** (`/countries`, `/industries`): each one's share of the global total, as a treemap and ranked bars. [More](docs/pages.md#countries-and-industries)
+In the order of the menubar:
+
+- **Explore**
+  - **Countries** and **Industries** (`/countries`, `/industries`): each one's share of the global total, as a treemap and ranked bars. [More](docs/pages.md#countries-and-industries)
+  - **Companies** (`/companies`): the companies behind an industry, with filters. [More](docs/pages.md#companies)
+  - **Find industry** (`/classification`): link SBI 2025 codes to the Damodaran industries, in both directions. [More](docs/pages.md#industry-classification)
+- **Multiples** (`/`): pick 1-4 multiples, regions and industries and compare them as grouped bar charts or as tables, with the selection shown as chips. Every selection is in the URL. [More](docs/pages.md#multiples)
 - **Financials** (`/financials`, Google login): income statement, balance sheet and cash flow for the last 5 years, plus ratios, estimates, news and prices, from FMP, Yahoo Finance or Eulerpool. [More](docs/financials.md#using-the-financials-page)
 - **Valuation** (`/financials/valuation`, Google login): values one company with multiples against peers picked by hand, with a football-field chart. [More](docs/financials.md#using-the-valuation-page)
 - **About**: the app and its sources in short.
+- **Settings** (`/settings`, the gear icon, administrators only): choose which pages each person may use; it produces the `PAGE_ACCESS` value to set on the host. [More](docs/pages.md#settings)
 
-Anonymous visitors see a cached default view of the public pages; Sign in with Google unlocks the interactive versions and `/financials` ([details](docs/pages.md#public-and-logged-in)).
+Anonymous visitors see a cached default view of the public pages. Signing in with Google unlocks the interactive versions of the pages you have been given: administrators (`ADMIN_EMAILS`) get every page, everyone else the pages `PAGE_ACCESS` grants them ([details](docs/pages.md#public-and-logged-in), [ADR-015](docs/adr/0015-page-access-from-the-environment.md)).
 
 ## Quick start
 
