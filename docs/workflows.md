@@ -25,22 +25,29 @@ The ruleset `Protect_main` requires a pull request and a passing `test` check, a
 
 Because the check is strict, the tree that merges is the tree `test` passed on. When another PR lands first, the branch has to be updated (the "Update branch" button, or `@dependabot rebase` on a Dependabot PR) and `test` runs again, about 2 minutes.
 
-The `test` job runs these commands in order, and the same ones work locally:
+The gate runs as three jobs side by side (#215), and the same commands work locally:
 
 ```sh
+# static
 gitleaks git --redact --log-opts="origin/main..HEAD" .   # pull requests only: no secret in the commits it adds
 npm run check          # svelte-check, strict
 npm run lint           # typescript-eslint strictTypeChecked, eslint-plugin-svelte
 npm run format:check   # Prettier
 npm run check:ts-only  # no .js, .mjs, .cjs or .jsx
-npm run test:coverage  # Vitest, with the coverage floor on src/lib
-npm run build
-npx playwright install --with-deps chromium
-npm run test:e2e       # every page in Chromium, with and without JavaScript, and axe
 npm audit --omit=dev --audit-level=high
+
+# unit
+npm run test:coverage  # Vitest, with the coverage floor on src/lib
+
+# e2e
+npm run build
+npm run test:e2e       # every page in Chromium, with and without JavaScript, and axe
+                       # (locally, once: npx playwright install --with-deps chromium)
 ```
 
-A failed run uploads the Playwright report as an artifact for 7 days.
+A fourth job, `test`, waits for the three and passes only if all three passed; it is the check the ruleset requires. The `e2e` job runs in Playwright's own container image (`mcr.microsoft.com/playwright:v<version>-noble`), which already holds Chromium and the system libraries it needs, so CI installs nothing for the browser. The image brings Node 26, so the job still sets up the project's Node 24. Its tag must match the `@playwright/test` version in `package-lock.json`: `src/lib/playwright-pin.test.ts` fails until a Dependabot bump of the package is followed by the tag in `ci.yml`.
+
+A failed `e2e` run uploads the Playwright report as an artifact for 7 days.
 
 The secret scan ([jan-ru/system-health ADR-0011](https://github.com/jan-ru/system-health/blob/main/docs/adr/0011-secret-scanning.md)) runs first, on pull requests only, over exactly the commits the pull request adds (its base to its head). It uses the gitleaks release pinned in `.github/actions/gitleaks/action.yml`, checked against its SHA-256, and the allowlists in `.gitleaks.toml`, each with the reason its matches are not secrets. Any finding fails `test`. The output is redacted and no report is kept. A false positive goes into `.gitleaks.toml` in the same pull request, where it is reviewed like any change to the gate. A real secret that reached a pull request is already on GitHub, so revoke it.
 
@@ -86,6 +93,6 @@ The steps that keep reports and the `metrics` job run only in `jan-ru/my-svelte-
 
 - A merge deploys nothing. Production follows a release, and the shared release workflow refuses a tag whose PR did not pass `test`. The run of `test` on `main` after a merge is a signal after the fact; with the check strict it should only fail for a reason the tree does not explain, such as a flaky test or a new advisory in `npm audit`.
 - `npm audit` is part of `test` but its result depends on the day, not on the change: a new advisory in a runtime dependency fails every open PR until it is handled.
-- The ruleset binds to the job name `test`. If the job is renamed or split, keep a final job called `test` or change the ruleset in the same PR, or every PR waits for a check that never reports.
+- The ruleset binds to the job name `test`, which is now the final job that waits for `static`, `unit` and `e2e`. If it is renamed, change the ruleset in the same PR, or every PR waits for a check that never reports. A new gate job goes into its `needs` and its check.
 - Changing `docs.yml` triggers the API docs workflow, because the file is in its own path filter.
 - Actions are pinned by commit SHA with the version in a comment; Dependabot moves both together.
