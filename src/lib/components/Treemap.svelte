@@ -15,7 +15,6 @@
 		measureLabel,
 		total,
 		height = 420,
-		tileShare = false,
 		caption = true
 	}: {
 		items: TreemapItem[];
@@ -34,8 +33,6 @@
 		total: number;
 		/** The height of the 720-wide drawing: lower makes a wider map that fits on one screen beside the page header. */
 		height?: number;
-		/** Show each tile's share of the global total after its value, where the tile has room. */
-		tileShare?: boolean;
 		/** Show the caption above the map; turn it off when the page already says what area and percentages mean. */
 		caption?: boolean;
 	} = $props();
@@ -107,13 +104,8 @@
 {#snippet tile(r: { id: string; x: number; y: number; w: number; h: number }, item: TreemapItem)}
 	{@const room = Math.floor((r.h - 6) / LINE)}
 	{@const lines = wrap(item.label, r.w, Math.min(2, room))}
-	{@const full = tileShare ? `${tileFormat(item.value)} · ${percent(item.value)}` : tileFormat(item.value)}
 	{@const value =
-		lines.length > 0 && room > lines.length
-			? fit(full, r.w, 5.8) === full
-				? full
-				: fit(tileFormat(item.value), r.w, 5.8)
-			: ''}
+		lines.length > 0 && room > lines.length ? fit(`${tileFormat(item.value)} · ${percent(item.value)}`, r.w, 5.8) : ''}
 	{@const on = selected.includes(r.id)}
 	<!-- a <g> root keeps the snippet in the SVG namespace: with <title> in it, Svelte would otherwise build HTML
 	elements on client-side navigation, which draw nothing and cannot be clicked -->

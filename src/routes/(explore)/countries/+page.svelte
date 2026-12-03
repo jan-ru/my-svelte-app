@@ -128,7 +128,6 @@
 	</div>
 	<Treemap
 		height={300}
-		tileShare
 		caption={false}
 		items={tiles}
 		all={view.tiles}
