@@ -40,8 +40,6 @@ npm run test:e2e       # every page in Chromium, with and without JavaScript, an
 npm audit --omit=dev --audit-level=high
 ```
 
-In CI the Chromium download is cached per Playwright version (`~/.cache/ms-playwright`); on a cache hit the job runs only `npx playwright install-deps chromium` for the system libraries, which saves most of the half minute the install took (#215).
-
 A failed run uploads the Playwright report as an artifact for 7 days.
 
 The secret scan ([jan-ru/system-health ADR-0011](https://github.com/jan-ru/system-health/blob/main/docs/adr/0011-secret-scanning.md)) runs first, on pull requests only, over exactly the commits the pull request adds (its base to its head). It uses the gitleaks release pinned in `.github/actions/gitleaks/action.yml`, checked against its SHA-256, and the allowlists in `.gitleaks.toml`, each with the reason its matches are not secrets. Any finding fails `test`. The output is redacted and no report is kept. A false positive goes into `.gitleaks.toml` in the same pull request, where it is reviewed like any change to the gate. A real secret that reached a pull request is already on GitHub, so revoke it.
