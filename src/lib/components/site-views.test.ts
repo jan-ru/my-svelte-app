@@ -20,6 +20,7 @@ import Status from './Status.svelte';
 import MacroTable from './MacroTable.svelte';
 import PanelGrid from './PanelGrid.svelte';
 import ReverseTraceView from './ReverseTraceView.svelte';
+import SideMenu from './SideMenu.svelte';
 import SizeSelector from './SizeSelector.svelte';
 import Treemap from './Treemap.svelte';
 import BandNav from './BandNav.svelte';
@@ -138,6 +139,22 @@ describe('AppHeader', () => {
 		expect(out).toContain('Log out');
 		expect(out).toContain('method="POST"');
 		expect(out).not.toContain('>Log in<');
+	});
+});
+
+describe('SideMenu', () => {
+	it('shows a disabled item greyed out with its reason, not as a link', () => {
+		const body = html(SideMenu, {
+			label: 'Company',
+			items: [
+				{ href: '/a', label: 'Financials', current: false },
+				{ href: '/b', label: 'Ratios', current: true, disabled: 'Not provided by Yahoo Finance' }
+			]
+		});
+		expect(body).toMatch(/<a href="\/a"[^>]*>Financials<\/a>/);
+		expect(body).not.toContain('href="/b"');
+		expect(body).toMatch(/aria-disabled="true" aria-current="page" title="Not provided by Yahoo Finance"/);
+		expect(body).toContain('Ratios<span class="sr-only">: Not provided by Yahoo Finance</span>');
 	});
 });
 

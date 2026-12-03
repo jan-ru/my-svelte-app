@@ -15,6 +15,23 @@ export type Source = (typeof SOURCES)[number]['id'];
  */
 export const FMP_SUPPORTS_TTM = false;
 
+/**
+ * What a source can show beyond statements, profile and prices (which every source serves). Each name is an optional
+ * member of `SourceFetchers` (`server/financial-sources.ts`); `financial-sources.test.ts` fails if the two drift apart.
+ * It lives here, not on the server, because the side menu also runs in the browser.
+ */
+export const CAPABILITIES = ['news', 'ratios', 'estimates', 'earnings', 'peers', 'supplyChain'] as const;
+export type Capability = (typeof CAPABILITIES)[number];
+
+export const SOURCE_CAPABILITIES: Readonly<Record<Source, readonly Capability[]>> = {
+	fmp: ['news', 'ratios', 'estimates', 'earnings', 'peers'],
+	yahoo: ['news'],
+	eulerpool: ['supplyChain']
+};
+
+export const sourceCan = (source: Source, capability: Capability): boolean =>
+	SOURCE_CAPABILITIES[source].includes(capability);
+
 export const sourceLabel = (source: Source): string => SOURCES.find((s) => s.id === source)?.label ?? source;
 
 /** The environment variable that holds the source's API key, or null for a source without one. */

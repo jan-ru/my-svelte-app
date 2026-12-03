@@ -69,6 +69,7 @@ The Balance Sheet tab shows about 20 lines by default and every line with `?deta
 ## Adding a tab
 
 - One entry in `TABS` plus one loader in `TAB_LOADERS` (`src/lib/server/financials.ts`) and, if it needs new markup, a component in `src/lib/components/` that `+page.svelte` renders.
+- If the tab needs something not every source serves, declare it: the optional member in `SourceFetchers`, the same name in `CAPABILITIES` and in each source's list in `SOURCE_CAPABILITIES` (`src/lib/source.ts`), and the tab's entry in `TAB_NEEDS` (`src/lib/financials-nav.ts`). The side menu (`companyMenu`) then disables the tab, with the reason, for a source that lacks it; a visitor who opens it anyway still gets the tab's own "not provided" message. `financial-sources.test.ts` fails if `SOURCE_CAPABILITIES` and the fetchers drift apart.
 - Components get a render test: Vitest compiles `.svelte` files through the plugin in `vitest.config.ts` and `svelte/server`'s `render` turns a component into HTML (see `financials-views.test.ts`). There is no DOM library.
 
 ## Valuation page (`/financials/valuation`)
