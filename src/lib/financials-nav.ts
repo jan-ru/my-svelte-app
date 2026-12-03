@@ -1,4 +1,4 @@
-import { parseSource, type Source } from './source';
+import { parseSource, sourceCan, type Capability, type Source } from './source';
 
 export const TABS = [
 	{ id: 'financials', label: 'Financials' },
@@ -11,6 +11,22 @@ export const TABS = [
 	{ id: 'price', label: 'Stock Price' },
 	{ id: 'company', label: 'Company Data' }
 ] as const;
+/** The capability a tab needs from the source; a tab not listed works with every source. */
+export const TAB_NEEDS: Readonly<Partial<Record<Tab, Capability>>> = {
+	ratios: 'ratios',
+	estimates: 'estimates',
+	earnings: 'earnings',
+	peers: 'peers',
+	supply: 'supplyChain',
+	news: 'news'
+};
+
+/** Whether the source can show the tab. */
+export function tabAvailable(source: Source, tab: Tab): boolean {
+	const need = TAB_NEEDS[tab];
+	return need === undefined || sourceCan(source, need);
+}
+
 export const STATEMENTS = [
 	{ id: 'income', label: 'Income Statement' },
 	{ id: 'balance', label: 'Balance Sheet' },

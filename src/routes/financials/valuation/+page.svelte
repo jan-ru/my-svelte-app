@@ -41,7 +41,10 @@
 
 <SideLayout>
 	{#snippet menu()}
-		<SideMenu label="Company" items={companyMenu({ symbol: nav.company ? '' : nav.symbol, current: 'valuation' })} />
+		<SideMenu
+			label="Company"
+			items={companyMenu({ symbol: nav.company ? '' : nav.symbol, current: 'valuation', source: nav.source })}
+		/>
 	{/snippet}
 	<main>
 		<h1>{heading}</h1>
