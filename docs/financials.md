@@ -37,6 +37,7 @@ All choices live in the URL: `symbol` or `co`, `peer` (repeated), `m` (repeated)
 - `/financials` is behind Sign in with Google (ADR-014). Never cache it publicly, never log or return the FMP URL or key, and keep `$app/env/private` reads in `hooks.server.ts`, `src/routes/financials/` and `src/routes/login/`.
 - The one exception is the four `process.env.ISR_BYPASS_TOKEN` reads in the public routes' `config` exports, which run at build time.
 - Environment variables are declared in `src/env.ts`; `$env/dynamic/private` is deprecated and sees nothing without that declaration.
+- The heading names the company: "International Business Machines Corporation (NYSE:IBM)" (`company-heading.ts`, loaded by `loadIdentity` beside the tab). Name and short exchange come from the profile of the same source the view uses (`Profile.exchangeShort`: FMP's `exchange`, Yahoo's `exchangeName`, none from Eulerpool, which gives "SAP SE (SAP.DE)"). The profile is cached for a day, so every tab can ask. When it is missing or fails the heading is the ticker alone and nothing is shown or logged. The tab title stays short (`IBM – …`). The Valuation page uses the same heading plus "valuation".
 - Page state (`tab`, `statement`, `period`) is parsed by `src/lib/financials-nav.ts`; only the selected statement is fetched. The ticker form carries all of it, the chosen `source` included, so typing another ticker keeps the view's settings (a decision, #33); a source that does not serve the new ticker falls back through `resolveSource`.
 
 ## Sources

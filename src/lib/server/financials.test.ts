@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Nav } from '../financials-nav';
 import { TABS } from '../financials-nav';
-import { loadFinancials, statementTitle } from './financials';
+import { loadFinancials, loadIdentity, statementTitle } from './financials';
 import { type StatementFetcher } from './financial-sources';
 import type { SourceFetchers } from './financial-sources';
 import type { NewsItem, PricePoint, Profile, Statement } from '../source-data';
@@ -653,5 +653,58 @@ describe('sources', () => {
 		const profile = await loadFinancials({ ...base, rawSymbol: 'ABN.AS', nav: { ...nav, tab: 'company' }, fmp, yahoo });
 		if (profile.state !== 'profile') throw new Error('expected profile');
 		expect(profile.message).toBe('Yahoo Finance is unavailable right now for ABN.AS. Try again shortly.');
+	});
+});
+
+describe('loadIdentity', () => {
+	const input = {
+		authed: true,
+		nav: { tab: 'financials', statement: 'income', period: 'annual' } as const,
+		rawSymbol: 'IBM',
+		apiKey: 'key'
+	};
+	const profile = (name: string | null, exchangeShort: string | null) => async () => ({
+		name,
+		exchange: null,
+		exchangeShort,
+		sector: null,
+		industry: null,
+		country: null,
+		ceo: null,
+		website: null,
+		ipoDate: null,
+		currency: null,
+		description: null,
+		employees: null,
+		price: null,
+		marketCap: null,
+		beta: null
+	});
+	it('reads the name and short exchange from the source the view uses', async () => {
+		expect(
+			await loadIdentity({
+				...input,
+				fmp: { profile: profile('International Business Machines Corporation', 'NYSE') }
+			})
+		).toEqual({ name: 'International Business Machines Corporation', exchange: 'NYSE' });
+		expect(
+			await loadIdentity({
+				...input,
+				rawSymbol: 'ABN.AS',
+				yahoo: { profile: profile('ABN AMRO Bank N.V.', 'Amsterdam') },
+				fmp: { profile: profile('wrong source', 'X') }
+			})
+		).toEqual({ name: 'ABN AMRO Bank N.V.', exchange: 'Amsterdam' });
+	});
+	it('is null when there is nothing to look up or the profile fails', async () => {
+		const fails = {
+			profile: async () => {
+				throw new Error('down');
+			}
+		};
+		expect(await loadIdentity({ ...input, fmp: fails })).toBeNull();
+		expect(await loadIdentity({ ...input, authed: false })).toBeNull();
+		expect(await loadIdentity({ ...input, rawSymbol: '' })).toBeNull();
+		expect(await loadIdentity({ ...input, apiKey: undefined })).toBeNull();
 	});
 });

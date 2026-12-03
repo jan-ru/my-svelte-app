@@ -20,6 +20,7 @@ export function parseProfile(body: unknown): Profile | null {
 	const profile: Profile = {
 		name: str(rec.companyName),
 		exchange: str(rec.exchangeFullName) ?? str(rec.exchange),
+		exchangeShort: str(rec.exchange),
 		sector: str(rec.sector),
 		industry: str(rec.industry),
 		country: str(rec.country),

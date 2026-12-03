@@ -72,6 +72,7 @@ export function parseYahooProfile(summary: unknown): Profile | null {
 	const profile: Profile = {
 		name: str(p.longName) ?? str(p.shortName),
 		exchange: str(p.exchangeName),
+		exchangeShort: str(p.exchangeName),
 		sector: str(a.sector),
 		industry: str(a.industry),
 		country: str(a.country),
