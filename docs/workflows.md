@@ -6,7 +6,7 @@ What runs automatically, grouped by the stage it belongs to. Each GitHub workflo
 
 | Stage | What runs | Defined in | Trigger | Blocks a merge? |
 |---|---|---|---|---|
-| **Development** (feedback while a branch is open) | `lighthouse` | `ci.yml` | PR, and push to `main` | No, on purpose: scores wobble on shared runners |
+| **Development** (feedback while a branch is open) | `lighthouse`, with each page's change against the latest release in the job summary ([below](#lighthouse-by-page)) | `ci.yml` | PR, and push to `main` | No, on purpose: scores wobble on shared runners |
 | | API docs build (TypeDoc warnings) | `docs.yml`, `build` job | PR that touches `src/lib/**` or the docs config | No |
 | | Vercel preview deployment | Vercel Git integration | Every PR | No |
 | | The same commands on your machine | `package.json` scripts | You | n/a |
@@ -89,6 +89,15 @@ jan-ru/system-health collects one `metrics.json` per repository (its ADR-0002: i
 | `gates` | `test`, the one required check |
 
 The steps that keep reports and the `metrics` job run only in `jan-ru/my-svelte-app`, not in forks.
+
+## Lighthouse by page
+
+`metrics.json` keeps the home page's scores, in the shape system-health reads. Every audited page (`lighthouserc.json`) is kept beside it, so a drop on any page shows over time (#224):
+
+- **At a release**, `release-assets.yml` writes `lighthouse.json`, the four category scores of each page at the tag, and attaches it to the release. The quality page of the PDF shows them as a table, each change against the previous release's `lighthouse.json`, and the run adds a warning per regression.
+- **On every PR and push to `main`**, the `lighthouse` job compares its run with the latest release's `lighthouse.json` and writes the same table into the job summary, with a warning per regression. It runs also when `lhci autorun` failed an assertion.
+
+A **regression** is a drop of 10 points or more in performance, or any drop in accessibility, best practices or SEO. Each page is audited once per run, and performance moves by several points between runs on a shared runner; the other three are checks that pass or fail, so they do not wobble. None of this is a merge gate: performance stays a warning in `lighthouserc.json`, and the other three keep their 0.9 floor there, which `autorun` reports on each PR and which the release review reads on the PDF. The code is `src/lib/lighthouse.ts` (pure) and `scripts/lighthouse-report.ts`; `npm run lighthouse:report -- .lighthouseci --against latest` runs the comparison locally after an `lhci` run.
 
 ## Things to know
 

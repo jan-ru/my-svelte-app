@@ -1,7 +1,8 @@
 // Builds the release overview PDF (docs/superpowers/specs/2026-11-22-release-overview-pdf-design.md).
 //
-//   node scripts/build-overview.ts --out <file.pdf> [--release <tag>] [--metrics <metrics.json>]
+//   node scripts/build-overview.ts --out <file.pdf> [--release <tag>] [--metrics <metrics.json>] [--lighthouse <lighthouse.json>]
 //
+// --lighthouse adds the per-page scores to the quality page, compared with the previous release's lighthouse.json.
 // With --release it describes that tag (check it out first); without, it builds a preview of HEAD with what landed
 // since the newest release tag. It reads the repository's files, git, and GitHub through `gh` (GH_TOKEN in CI), then
 // prints the HTML with Playwright's Chromium, drawing the mermaid diagrams from node_modules (no CDN).
@@ -14,7 +15,8 @@ import { historyRows, parseChangelog, prNumbers } from '../src/lib/overview/chan
 import { parseOverview, sectionBody } from '../src/lib/overview/curated.ts';
 import { renderOverview, type OverviewInput } from '../src/lib/overview/document.ts';
 import { absoluteLinks, blobBase } from '../src/lib/overview/links.ts';
-import { isMetrics, qualityView } from '../src/lib/overview/quality.ts';
+import { compareLighthouse, isLighthouseReport } from '../src/lib/lighthouse.ts';
+import { isMetrics, qualityView, type LighthouseView } from '../src/lib/overview/quality.ts';
 import {
 	closingNumbers,
 	parseIssues,
@@ -23,6 +25,7 @@ import {
 	type Issue,
 	type PullRequest
 } from '../src/lib/overview/roadmap.ts';
+import { releaseLighthouse } from './release-lighthouse.ts';
 
 const run = (command: string, args: readonly string[]): string =>
 	execFileSync(command, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).trim();
@@ -77,14 +80,28 @@ function landed(range: string): Landed {
 	};
 }
 
-function readMetrics(file: string | undefined): ReturnType<typeof qualityView> {
-	if (!file) return qualityView(undefined);
+/** The per-page Lighthouse scores of this tag against the previous release's, when the tag measured them (#224). */
+function readLighthouse(file: string | undefined, previous: string | undefined): LighthouseView | undefined {
+	if (!file) return undefined;
 	const json = JSON.parse(read(file)) as unknown;
-	if (!isMetrics(json)) throw new Error(`${file} is not a metrics.json`);
-	return qualityView(json);
+	if (!isLighthouseReport(json)) throw new Error(`${file} is not a lighthouse.json`);
+	const before = previous ? releaseLighthouse(previous) : undefined;
+	return { against: before ? previous : undefined, comparison: compareLighthouse(json.pages, before) };
 }
 
-function gather(release: string | undefined, metrics: string | undefined): OverviewInput {
+function readQuality(file: string | undefined, lighthouse: LighthouseView | undefined): ReturnType<typeof qualityView> {
+	if (!file) return qualityView(undefined, lighthouse);
+	const json = JSON.parse(read(file)) as unknown;
+	if (!isMetrics(json)) throw new Error(`${file} is not a metrics.json`);
+	return qualityView(json, lighthouse);
+}
+
+interface Files {
+	readonly metrics: string | undefined;
+	readonly lighthouse: string | undefined;
+}
+
+function gather(release: string | undefined, files: Files): OverviewInput {
 	const ref = release ?? 'HEAD';
 	const tags = releaseTags(ref);
 	const previous = tags.filter((t) => t !== release).at(-1);
@@ -116,7 +133,7 @@ function gather(release: string | undefined, metrics: string | undefined): Overv
 		health: sectionBody(markdown('docs/quality/README.md'), 'Health at a glance', 'docs/quality/README.md'),
 		decisions: decisionsView(adrs),
 		history: historyRows(sections),
-		quality: readMetrics(metrics),
+		quality: readQuality(files.metrics, readLighthouse(files.lighthouse, previous)),
 		roadmap: { ...roadmap, warnings: [...roadmap.warnings, ...warnings] }
 	};
 }
@@ -154,15 +171,23 @@ async function printPdf(html: string, out: string, footerLeft: string): Promise<
 	}
 }
 
+const USAGE =
+	'usage: node scripts/build-overview.ts --out <file.pdf> [--release <tag>] [--metrics <metrics.json>] [--lighthouse <lighthouse.json>]';
 const { values } = parseArgs({
-	options: { out: { type: 'string' }, release: { type: 'string' }, metrics: { type: 'string' } }
+	options: {
+		out: { type: 'string' },
+		release: { type: 'string' },
+		metrics: { type: 'string' },
+		lighthouse: { type: 'string' }
+	}
 });
 if (!values.out) {
-	console.error('usage: node scripts/build-overview.ts --out <file.pdf> [--release <tag>] [--metrics <metrics.json>]');
+	console.error(USAGE);
 	process.exit(2);
 }
-const input = gather(values.release, values.metrics);
-for (const warning of input.roadmap.warnings) {
+const input = gather(values.release, { metrics: values.metrics, lighthouse: values.lighthouse });
+const regressions = (input.quality.lighthouse?.comparison.regressions ?? []).map((r) => `Lighthouse: ${r}`);
+for (const warning of [...input.roadmap.warnings, ...regressions]) {
 	console.error(process.env.GITHUB_ACTIONS ? `::warning::${warning}` : `warning: ${warning}`);
 }
 await printPdf(renderOverview(input), values.out, `${input.date} · ${input.fileName}`);

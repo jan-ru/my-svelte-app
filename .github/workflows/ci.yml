@@ -147,7 +147,15 @@ jobs:
       - run: npm ci
       - run: npm run build
       # serves the production build with `vite preview` and audits the public pages (see lighthouserc.json)
-      - run: npx --yes @lhci/cli@0.15.1 autorun
+      - id: lhci
+        run: npx --yes @lhci/cli@0.15.1 autorun
+      # Every page's scores against the latest release's lighthouse.json, as a table in the job summary; a drop is a
+      # warning, never a failure (#224). Runs also when autorun failed an assertion, which is when it matters most.
+      - name: Lighthouse by page, against the latest release
+        if: ${{ !cancelled() && (steps.lhci.outcome == 'success' || steps.lhci.outcome == 'failure') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/lighthouse-report.ts .lighthouseci --against latest
       # .lighthouseci is a hidden directory, which upload-artifact skips, so the results are copied out first
       - name: Keep the results for metrics.json
         if: always() && github.event_name == 'push' && github.repository == 'jan-ru/my-svelte-app'
