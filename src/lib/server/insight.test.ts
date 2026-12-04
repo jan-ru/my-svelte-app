@@ -51,7 +51,13 @@ describe('loadInsight', () => {
 			quality,
 			message: 'Eulerpool rate limit reached. Try again in a minute.'
 		});
-		expect(log).toHaveBeenCalledWith('Eulerpool fair value for AAPL failed (limit)');
+		expect(JSON.parse(String(log.mock.lastCall?.[0]))).toMatchObject({
+			event: 'source_failed',
+			source: 'eulerpool',
+			part: 'fair value',
+			outcome: 'limit'
+		});
+		expect(JSON.stringify(log.mock.calls)).not.toContain('AAPL');
 		expect(JSON.stringify(log.mock.calls)).not.toContain('EKEY');
 	});
 	it('names the key when it is rejected', async () => {

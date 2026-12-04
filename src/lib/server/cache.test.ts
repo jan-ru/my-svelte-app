@@ -1,5 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cached, createCache } from './cache';
+import { configureEvents, resetEvents } from './events';
+import { SourceError } from './source-error';
 
 describe('createCache', () => {
 	it('reuses a value until it expires', async () => {
@@ -50,7 +52,7 @@ describe('createCache', () => {
 	});
 
 	it('backs off for RETRY_MS after a failed refresh', async () => {
-		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		configureEvents({ write: () => {} });
 		let t = 0;
 		const cache = createCache<string>({ ttlMs: 1000, now: () => t });
 		await cache.get('k', async () => 'old');
@@ -152,5 +154,63 @@ describe('cached', () => {
 		} finally {
 			vi.useRealTimers();
 		}
+	});
+});
+
+describe('cache events', () => {
+	afterEach(() => {
+		resetEvents();
+	});
+	const capture = () => {
+		const records: Record<string, unknown>[] = [];
+		configureEvents({ write: (_level, line) => records.push(JSON.parse(line) as Record<string, unknown>) });
+		return records;
+	};
+
+	it('logs nothing for a cache without a label but a stale copy served', async () => {
+		const records = capture();
+		let t = 0;
+		const cache = createCache<string>({ ttlMs: 1000, now: () => t });
+		await cache.get('AAPL', async () => 'old');
+		await cache.get('AAPL', async () => 'old');
+		expect(records).toEqual([]);
+		t = 2000;
+		await cache.get('AAPL', () => Promise.reject(new SourceError('limit', 'x')));
+		expect(records).toMatchObject([{ level: 'warn', event: 'cache_stale_served', outcome: 'limit' }]);
+	});
+
+	it('names a labelled cache in its lookups and its stale copies, never by the key', async () => {
+		const records = capture();
+		let t = 0;
+		const cache = createCache<string>({ ttlMs: 1000, now: () => t, label: { source: 'fmp', operation: 'profile' } });
+		let release: (value: string) => void = () => {};
+		const first = cache.get('AAPL', () => new Promise((resolve) => (release = resolve)));
+		const joined = cache.get('AAPL', async () => 'unused');
+		release('old');
+		await Promise.all([first, joined]);
+		await cache.get('AAPL', async () => 'unused');
+		t = 2000;
+		await cache.get('AAPL', () => Promise.reject(new Error('https://x.test/?apikey=TOPSECRET')));
+		expect(records.map((r) => [r.event, r.result ?? r.outcome])).toEqual([
+			['cache_lookup', 'miss'],
+			['cache_lookup', 'joined'],
+			['cache_lookup', 'hit'],
+			['cache_lookup', 'miss'],
+			['cache_stale_served', 'error']
+		]);
+		expect(records.every((r) => r.source === 'fmp' && r.operation === 'profile')).toBe(true);
+		expect(JSON.stringify(records)).not.toMatch(/AAPL|TOPSECRET/);
+	});
+
+	it('passes a label through cached()', async () => {
+		const records = capture();
+		const get = cached(
+			1000,
+			(symbol: string) => symbol,
+			async () => 1,
+			{ source: 'yahoo', operation: 'news' }
+		);
+		await get('AAPL');
+		expect(records).toMatchObject([{ event: 'cache_lookup', source: 'yahoo', operation: 'news', result: 'miss' }]);
 	});
 });

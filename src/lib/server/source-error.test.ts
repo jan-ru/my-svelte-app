@@ -11,9 +11,9 @@ describe('failureKind', () => {
 
 describe('failureDetail', () => {
 	it('is ", <detail>" for a SourceError that has one, and empty otherwise', () => {
-		expect(failureDetail(new SourceError('unavailable', 'x', 'FetchError 403'))).toBe(', FetchError 403');
-		expect(failureDetail(new SourceError('unavailable', 'x'))).toBe('');
-		expect(failureDetail(new Error('boom'))).toBe('');
+		expect(failureDetail(new SourceError('unavailable', 'x', 'FetchError 403'))).toBe('FetchError 403');
+		expect(failureDetail(new SourceError('unavailable', 'x'))).toBeUndefined();
+		expect(failureDetail(new Error('boom'))).toBeUndefined();
 	});
 });
 

@@ -8,6 +8,16 @@ const env = vi.hoisted(() => ({
 	ISR_BYPASS_TOKEN: undefined as string | undefined
 }));
 vi.mock('$app/env/private', () => env);
+/** The request getRequestEvent returns; null outside a request, where it throws. */
+const current = vi.hoisted(() => ({
+	event: null as { locals: { requestId?: string }; route: { id: string | null } } | null
+}));
+vi.mock('$app/server', () => ({
+	getRequestEvent: () => {
+		if (!current.event) throw new Error('outside a request');
+		return current.event;
+	}
+}));
 
 import { BYPASS_COOKIE } from '#lib/server/access';
 import { SESSION_COOKIE, createSession } from '#lib/server/session';
@@ -17,7 +27,14 @@ const SECRET = 's'.repeat(32);
 const TOKEN = 't'.repeat(40);
 const LOADER_HEADER = 'public, s-maxage=86400, stale-while-revalidate=86400';
 
-type Locals = { authed?: boolean; interactive?: boolean; denied?: boolean; admin?: boolean; settings?: unknown };
+type Locals = {
+	requestId?: string;
+	authed?: boolean;
+	interactive?: boolean;
+	denied?: boolean;
+	admin?: boolean;
+	settings?: unknown;
+};
 
 /** `route` is the route id SvelteKit matched; by default the path itself, as for a route outside any group. */
 async function run(
@@ -35,7 +52,9 @@ async function run(
 	};
 	const resolve = vi.fn(async () => new Response('ok', { headers: { 'cache-control': LOADER_HEADER } }));
 	const response = await (handle as unknown as (input: unknown) => Promise<Response>)({ event, resolve });
-	return { locals, response, cache: response.headers.get('cache-control') };
+	// the request id is checked on its own, so the access tests compare the rest of locals
+	const { requestId, ...rest } = locals;
+	return { locals: rest, requestId, response, cache: response.headers.get('cache-control') };
 }
 
 const session = () => createSession(SECRET, 'person@example.test');
@@ -186,6 +205,15 @@ describe('handle: page access (ADR-015)', () => {
 	});
 });
 
+describe('handle: the request id', () => {
+	it("takes Vercel's x-vercel-id, or makes one", async () => {
+		const vercel = await run('/', { headers: { 'x-vercel-id': 'fra1::abc12-1733300000000-0123456789ab' } });
+		expect(vercel.requestId).toBe('fra1::abc12-1733300000000-0123456789ab');
+		const made = await run('/', { headers: { 'x-vercel-id': 'not well formed' } });
+		expect(made.requestId).toMatch(/^[0-9a-f-]{36}$/);
+	});
+});
+
 describe('handleError', () => {
 	type Input = Parameters<typeof handleError>[0];
 	const event = { request: new Request('http://x.test/financials'), url: new URL('http://x.test/financials') };
@@ -193,10 +221,21 @@ describe('handleError', () => {
 
 	it('logs an unexpected error with a reference and hides its text', () => {
 		const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		current.event = { locals: { requestId: 'req-1' }, route: { id: '/financials' } };
 		const result = call({ kind: 'unknown', error: new Error('https://api.example?apikey=secret') });
+		current.event = null;
 		expect(result).toEqual({ message: 'Something went wrong.', errorId: expect.any(String) });
 		const errorId = (result as { errorId: string }).errorId;
-		expect(log).toHaveBeenCalledWith(`unexpected error ${errorId} on GET /financials`, expect.any(Error));
+		const line = String(log.mock.lastCall?.[0]);
+		expect(JSON.parse(line)).toMatchObject({
+			request_id: 'req-1',
+			route: '/financials',
+			event: 'unexpected_error',
+			error_id: errorId,
+			method: 'GET',
+			error_type: 'Error'
+		});
+		expect(line).not.toContain('apikey');
 		log.mockRestore();
 	});
 

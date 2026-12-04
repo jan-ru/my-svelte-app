@@ -8,6 +8,7 @@ import type { Nav, Period, Tab } from '../financials-nav';
 import { effectivePeriod, resolveSource, sourceKeyName, sourceLabel } from '../source';
 import type { Source } from '../source';
 import type { Kind, NewsItem, Peer, PricePoint, PriceTarget, Profile, SupplyChain } from '../source-data';
+import { logEvent } from './events';
 import { failureDetail, failureKind, sourceFailureMessage } from './source-error';
 import {
 	fetchersOf,
@@ -48,8 +49,9 @@ export function statementTitle(kind: Kind, period: Period): string {
 	return kind === 'balance' ? 'Latest balance sheet' : `${TITLES[kind]} (trailing twelve months)`;
 }
 
+/** Log a part that failed (never the ticker or the key) and return what the visitor reads. */
 function failure(what: string, symbol: string, error: unknown, source: Source): string {
-	console.error(`${sourceLabel(source)} ${what} for ${symbol} failed (${failureKind(error)}${failureDetail(error)})`);
+	logEvent('error', 'source_failed', { source, part: what, outcome: failureKind(error), detail: failureDetail(error) });
 	return sourceFailureMessage(error, symbol, sourceLabel(source), sourceKeyName(source) ?? undefined);
 }
 

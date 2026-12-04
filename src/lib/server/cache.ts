@@ -1,3 +1,6 @@
+import { logEvent, type Fields } from './events';
+import { failureKind } from './source-error';
+
 const RETRY_MS = 10 * 60 * 1000;
 /** How long a failed first load is remembered, so an outage doesn't make every request pay the timeout. */
 const FAILURE_MS = 60 * 1000;
@@ -22,9 +25,22 @@ function makeRoom<V>(map: Map<string, V>, max: number, expired: (value: V) => bo
 	}
 }
 
-export function createCache<T>(options: { ttlMs: number; now?: () => number; maxEntries?: number }): Cache<T> {
+/** How a lookup was answered, for the `cache_lookup` event. */
+export type LookupResult = 'hit' | 'miss' | 'joined' | 'failed_recently';
+
+export function createCache<T>(options: {
+	ttlMs: number;
+	now?: () => number;
+	maxEntries?: number;
+	/** Fields that name the cache in its events (never the key, which can hold a ticker). With one, every lookup is logged. */
+	label?: Fields;
+}): Cache<T> {
 	const now = options.now ?? Date.now;
 	const max = options.maxEntries ?? MAX_ENTRIES;
+	const { label } = options;
+	const lookup = (result: LookupResult) => {
+		if (label) logEvent('info', 'cache_lookup', { ...label, result });
+	};
 	const store = new Map<string, { value: T; expires: number }>();
 	const inflight = new Map<string, Promise<T>>();
 	const failures = new Map<string, { error: unknown; until: number }>();
@@ -37,13 +53,23 @@ export function createCache<T>(options: { ttlMs: number; now?: () => number; max
 	return {
 		async get(key, load) {
 			const hit = store.get(key);
-			if (hit && hit.expires > now()) return hit.value;
+			if (hit && hit.expires > now()) {
+				lookup('hit');
+				return hit.value;
+			}
 
 			const failure = failures.get(key);
-			if (!hit && failure && failure.until > now()) throw failure.error;
+			if (!hit && failure && failure.until > now()) {
+				lookup('failed_recently');
+				throw failure.error;
+			}
 
 			const pending = inflight.get(key);
-			if (pending) return pending;
+			if (pending) {
+				lookup('joined');
+				return pending;
+			}
+			lookup('miss');
 
 			const promise = load()
 				.then((value) => {
@@ -54,7 +80,7 @@ export function createCache<T>(options: { ttlMs: number; now?: () => number; max
 				.catch((error: unknown) => {
 					if (hit) {
 						// Serve the stale copy and back off so later requests don't each re-pay the timeout.
-						console.warn(`cache refresh failed for "${key}", serving stale value`, error);
+						logEvent('warn', 'cache_stale_served', { ...label, outcome: failureKind(error) });
 						put(key, hit.value, RETRY_MS);
 						return hit.value;
 					}
@@ -74,8 +100,9 @@ export function createCache<T>(options: { ttlMs: number; now?: () => number; max
 export function cached<A extends unknown[], T>(
 	ttlMs: number,
 	keyOf: (...args: A) => string,
-	fn: (...args: A) => Promise<T>
+	fn: (...args: A) => Promise<T>,
+	label?: Fields
 ): (...args: A) => Promise<T> {
-	const cache = createCache<T>({ ttlMs, now: () => Date.now() });
+	const cache = createCache<T>({ ttlMs, now: () => Date.now(), ...(label ? { label } : {}) });
 	return (...args) => cache.get(keyOf(...args), () => fn(...args));
 }

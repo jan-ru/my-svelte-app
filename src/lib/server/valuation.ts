@@ -20,7 +20,8 @@ import {
 	type RatiosFetcher,
 	type StatementFetcher
 } from './financial-sources';
-import { failureKind, sourceFailureMessage } from './source-error';
+import { errorType, logEvent } from './events';
+import { failureDetail, failureKind, sourceFailureMessage } from './source-error';
 
 /** What the valuation needs from one source. Estimates and peers are FMP only. */
 export interface ValuationFetchers {
@@ -69,7 +70,7 @@ export type ValuationPage =
 	  };
 
 function messageFor(what: string, symbol: string, error: unknown, source: Source): string {
-	console.error(`valuation: ${sourceLabel(source)} ${what} for ${symbol} failed (${failureKind(error)})`);
+	logEvent('error', 'source_failed', { source, part: what, outcome: failureKind(error), detail: failureDetail(error) });
 	return sourceFailureMessage(error, symbol, sourceLabel(source));
 }
 
@@ -200,7 +201,7 @@ export async function loadValuation(input: {
 		nav.company || !symbol ? null : orNull(fetchers.peers?.(symbol, keyFor(source))),
 		nav.industry && nav.multiples.length > 0
 			? sector(nav.multiples, nav.region, nav.industry).catch((error: unknown) => {
-					console.error('valuation: Damodaran sector values failed', error);
+					logEvent('error', 'nyu_load_failed', { part: 'sector values', error_type: errorType(error) });
 					return null;
 				})
 			: Promise.resolve({}),

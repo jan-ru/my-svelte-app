@@ -104,7 +104,13 @@ describe('Eulerpool as the source', () => {
 		const limited = await loadFinancials({ ...base, ...f });
 		if (limited.state !== 'ready') throw new Error('expected ready');
 		expect(limited.message).toBe('Eulerpool rate limit reached. Try again in a minute.');
-		expect(console.error).toHaveBeenLastCalledWith('Eulerpool income annual statement for ABN.AS failed (limit)');
+		expect(JSON.parse(String(vi.mocked(console.error).mock.lastCall?.[0]))).toMatchObject({
+			event: 'source_failed',
+			source: 'eulerpool',
+			part: 'income annual statement',
+			outcome: 'limit'
+		});
+		expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain('ABN.AS');
 	});
 	it('still requires a session first', async () => {
 		const f = fakes();
@@ -192,7 +198,12 @@ describe('supply chain tab', () => {
 		if (view.state !== 'supply') throw new Error('expected supply');
 		expect(view.chain).toBeNull();
 		expect(view.message).toBe('Eulerpool rate limit reached. Try again in a minute.');
-		expect(log).toHaveBeenCalledWith('Eulerpool supply chain for ABN.AS failed (limit)');
+		expect(JSON.parse(String(log.mock.lastCall?.[0]))).toMatchObject({
+			event: 'source_failed',
+			part: 'supply chain',
+			outcome: 'limit'
+		});
+		expect(JSON.stringify(log.mock.calls)).not.toContain('ABN.AS');
 		expect(JSON.stringify(log.mock.calls)).not.toContain('EKEY');
 	});
 	it('needs the Eulerpool key like every Eulerpool view', async () => {

@@ -13,6 +13,8 @@ declare global {
 			errorId?: string;
 		}
 		interface Locals {
+			/** Set first in hooks: Vercel's x-vercel-id when well-formed, else a new id. Every event line of the request carries it. */
+			requestId?: string;
 			/** true when the request carries a valid session cookie and that person may use this page (ADR-015) */
 			authed: boolean;
 			/** true when the request may see the interactive page: `authed` and, with the cache on, the bypass cookie */
