@@ -130,11 +130,11 @@ export function caseView(data: Crosswalk, extract: KvkExtract, choice: CaseChoic
 	};
 }
 
-/** A Markdown table cell: one line, pipes escaped, no leading heading or list marker. */
+/** A Markdown table cell: one line, backslashes and pipes escaped, no leading heading or list marker. */
 const cell = (text: string): string =>
 	text
 		.replace(/\s+/g, ' ')
-		.replace(/\|/g, '\\|')
+		.replace(/[\\|]/g, (c) => `\\${c}`)
 		.replace(/^[#>*-]+\s*/, '')
 		.trim();
 

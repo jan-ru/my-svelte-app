@@ -122,6 +122,9 @@ describe('caseFileText', () => {
 		expect(text).toContain('- Country set: Netherlands');
 		expect(text).toContain('the extract itself was not kept');
 	});
+	it('escapes a backslash before a pipe, so the pipe stays escaped', () => {
+		expect(file('Information Services', 'a\\|b')).toContain('- Reason for another sector: a\\\\\\|b');
+	});
 	it('says when no reason is needed or none was given', () => {
 		expect(file('Software (System & Application)', '')).toContain('(none needed: the suggested sector)');
 		expect(file('Information Services', '')).toContain('Reason for another sector: (none given)');
