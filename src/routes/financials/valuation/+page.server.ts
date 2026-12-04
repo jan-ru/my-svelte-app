@@ -19,6 +19,7 @@ import { parseValuationNav, valuationHref } from '#lib/valuation/nav';
 import companies from '#lib/data/companies.json';
 import type { CompanyData } from '#lib/companies';
 import { countrySetView } from '#lib/valuation/country-set';
+import { peerScreen } from '#lib/valuation/peer-screen';
 import type { Actions, PageServerLoad } from './$types';
 
 const companyData: CompanyData = companies;
@@ -43,6 +44,9 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders, cookies })
 		apiKey: FMP_API_KEY,
 		eulerpoolKey: EULERPOOL_API_KEY
 	});
+	const countrySet = locals.authed
+		? countrySetView(companyData, nav, view.state === 'ready' ? view.country : null)
+		: null;
 	return {
 		configured:
 			signInConfig({
@@ -56,7 +60,12 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders, cookies })
 		industries,
 		// the country list for the custom set and what the set covers; only for someone who can use the page
 		countries: locals.authed ? companyData.countries.toSorted((a, b) => a.localeCompare(b)) : [],
-		countrySet: locals.authed ? countrySetView(companyData, nav, view.state === 'ready' ? view.country : null) : null,
+		countrySet,
+		// the sector and its neighbours by country of the set (#205); needs a chosen sector
+		peerScreen:
+			countrySet && nav.industry
+				? peerScreen(companyData, nav.industry, countrySet.countries, countrySet.company?.country ?? null)
+				: null,
 		view
 	};
 };
