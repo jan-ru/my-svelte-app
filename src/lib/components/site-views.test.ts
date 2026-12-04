@@ -1,13 +1,14 @@
 import { render } from 'svelte/server';
 import { createRawSnippet, type Component, type ComponentProps } from 'svelte';
 import { describe, expect, it } from 'vitest';
-import type { ReverseTrace, Trace } from '../crosswalk';
+import { CHAIN, type ReverseTrace, type Trace } from '../crosswalk';
 import { errorView } from '../error-view';
 import type { PanelModel } from '../layout';
 import ChartPanel from './ChartPanel.svelte';
 import AppHeader from './AppHeader.svelte';
 import Callout from './Callout.svelte';
 import CheckGroup from './CheckGroup.svelte';
+import ClassificationChain from './ClassificationChain.svelte';
 import ClassificationGlossary from './ClassificationGlossary.svelte';
 import CrosswalkTrace from './CrosswalkTrace.svelte';
 import DataTable from './DataTable.svelte';
@@ -350,6 +351,15 @@ describe('PanelGrid', () => {
 });
 
 describe('classification views', () => {
+	it('draws the chain of standards as an ordered list, with the searchable ones marked', () => {
+		const body = html(ClassificationChain, {});
+		expect(body).toMatch(/<ol aria-labelledby="chain-caption"/);
+		const names = [...body.matchAll(/<strong>([^<]+)<\/strong>/g)].map((m) => m[1]);
+		expect(names).toEqual(CHAIN.map((s) => s.name));
+		expect(body.match(/>Searchable</g)).toHaveLength(3);
+		expect(body).toContain('= SBI 2008');
+	});
+
 	it('explains the abbreviations', () => {
 		const body = html(ClassificationGlossary, {});
 		expect(body).toMatch(/<dt[^>]*>SBI<\/dt>/);
@@ -361,7 +371,8 @@ describe('classification views', () => {
 		const trace: Trace = {
 			start: item('6419'),
 			nace21: [item('6419')],
-			nace2: [item('6419')],
+			nace2: [{ code: '6419', title: 'Overige geldverlenende instellingen' }],
+			nace: [{ nace21: item('6419'), nace2: [{ code: '6419', title: 'Overige geldverlenende instellingen' }] }],
 			isic4: [item('6419')],
 			isic31: [],
 			naics: [],
@@ -378,6 +389,10 @@ describe('classification views', () => {
 		expect(text(body)).toContain('Best match 12.5% · weak match');
 		expect(body).toMatch(/<input type="checkbox" name="i" value="Banks \(Regional\)" checked/);
 		expect(body).toContain('<form method="get" action="/">');
+		// the NACE step: both revisions side by side, NACE's dotted codes, the Dutch title marked as Dutch
+		expect(body).toContain('NACE Rev. 2.1 (= SBI 2025)');
+		expect(body).toContain('<code>64.19</code>');
+		expect(body).toContain('<span lang="nl">Overige geldverlenende instellingen</span>');
 	});
 
 	it('folds tiny and lower-ranked industries behind "Show all"', () => {
@@ -387,6 +402,7 @@ describe('classification views', () => {
 			start: { code: '5829', title: 'Other software publishing' },
 			nace21: empty,
 			nace2: empty,
+			nace: [],
 			isic4: empty,
 			isic31: empty,
 			naics: empty,
@@ -405,6 +421,7 @@ describe('classification views', () => {
 			start: empty,
 			nace21: [],
 			nace2: [],
+			nace: [],
 			isic4: [],
 			isic31: [],
 			naics: [],

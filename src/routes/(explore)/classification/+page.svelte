@@ -1,10 +1,11 @@
 <script lang="ts">
+	import ClassificationChain from '#lib/components/ClassificationChain.svelte';
 	import ClassificationGlossary from '#lib/components/ClassificationGlossary.svelte';
 	import CrosswalkTrace from '#lib/components/CrosswalkTrace.svelte';
 	import LoginPrompt from '#lib/components/LoginPrompt.svelte';
 	import ReverseTraceView from '#lib/components/ReverseTraceView.svelte';
 	import SegmentedNav from '#lib/components/SegmentedNav.svelte';
-	import { SBI_LEVELS } from '#lib/crosswalk';
+	import { SBI_LEVELS, naceCode } from '#lib/crosswalk';
 	import { directionSegments } from '#lib/segments';
 	import type { PageProps } from './$types';
 
@@ -17,7 +18,7 @@
 	<title>Industry classification – Fetch valuation multiples</title>
 	<meta
 		name="description"
-		content="From an SBI 2025 code to NACE, ISIC, NAICS, SIC and NYU Stern (Damodaran) industries."
+		content="From an SBI 2025 or NACE code to ISIC, NAICS, SIC and NYU Stern (Damodaran) industries."
 	/>
 </svelte:head>
 
@@ -30,8 +31,11 @@
 		<abbr title="Nomenclature statistique des activités économiques dans la Communauté européenne">NACE</abbr>,
 		<abbr title="International Standard Industrial Classification">ISIC</abbr>,
 		<abbr title="North American Industry Classification System">NAICS</abbr> and
-		<abbr title="Standard Industrial Classification">SIC</abbr> to the industries in the NYU Stern (Damodaran) data.
+		<abbr title="Standard Industrial Classification">SIC</abbr> to the industries in the NYU Stern (Damodaran) data. Outside
+		the Netherlands, start from a NACE code: Rev. 2.1 codes are the same as SBI 2025's first four digits, and Rev. 2 codes
+		are found too.
 	</p>
+	<ClassificationChain />
 	<ClassificationGlossary />
 
 	<SegmentedNav label="Direction" items={tabs} />
@@ -45,18 +49,27 @@
 
 		{#if data.interactive}
 			<form method="get" aria-labelledby="forward">
-				<label for="q">Search by code or words</label>
-				<input id="q" name="q" type="search" value={data.q} placeholder="e.g. 6419, software, retail" maxlength="100" />
+				<label for="q">Search by SBI 2025 or NACE code, or words</label>
+				<input
+					id="q"
+					name="q"
+					type="search"
+					value={data.q}
+					placeholder="e.g. 64.19, software, retail"
+					maxlength="100"
+				/>
 				<button type="submit">Search</button>
 			</form>
 		{:else}
 			<LoginPrompt from="/classification">to search the classification.</LoginPrompt>
 		{/if}
 
-		{#if data.q !== '' && data.results.length === 0}
-			<p role="status">No SBI 2025 code matches “{data.q}”.</p>
-		{:else if data.results.length > 0}
-			<ul class="results" aria-label="Search results">
+		{#if data.q !== '' && data.results.length === 0 && data.naceResults.length === 0}
+			<p role="status">No SBI 2025 or NACE code matches “{data.q}”.</p>
+		{/if}
+		{#if data.results.length > 0}
+			<h3 class="results-head" id="results-sbi">SBI 2025 / NACE Rev. 2.1</h3>
+			<ul class="results" aria-labelledby="results-sbi">
 				{#each data.results as r (r.code)}
 					<li class="level-{r.level}">
 						<a
@@ -64,6 +77,24 @@
 							aria-current={r.code === data.code ? 'true' : undefined}><code>{r.code}</code> {r.title}</a
 						>
 						<span class="level">{SBI_LEVELS[r.level] ?? ''}</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		{#if data.naceResults.length > 0}
+			<h3 class="results-head" id="results-nace2">NACE Rev. 2 (= SBI 2008)</h3>
+			<ul class="results" aria-labelledby="results-nace2">
+				{#each data.naceResults as n (n.code)}
+					<li class="nace-hit">
+						<span><code>{naceCode(n.code)}</code> <span lang="nl">{n.title}</span></span>
+						<span class="level"><span aria-hidden="true">→</span><span class="sr-only">corresponds to</span></span>
+						{#each n.sbi25 as s, i (s.code)}
+							<a
+								href={`/classification?code=${encodeURIComponent(s.code)}&q=${encodeURIComponent(data.q)}#start`}
+								aria-current={s.code === data.code ? 'true' : undefined}
+								><span class="sr-only">NACE Rev. 2.1 </span><code>{naceCode(s.code)}</code> {s.title}</a
+							>{i < n.sbi25.length - 1 ? ',' : ''}
+						{/each}
 					</li>
 				{/each}
 			</ul>
@@ -181,6 +212,13 @@
 		display: flex;
 		gap: var(--space-2);
 		align-items: baseline;
+	}
+	.results .nace-hit {
+		flex-wrap: wrap;
+	}
+	.results-head {
+		font-size: var(--text-md);
+		margin: var(--space-4) 0 var(--space-1);
 	}
 	.results .level-2 {
 		padding-left: var(--space-4);

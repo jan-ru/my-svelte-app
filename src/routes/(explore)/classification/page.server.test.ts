@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { load } from './+page.server';
 
-type Data = { q: string; industry: string; dir: string; trace: unknown; reverse: unknown };
+type Data = {
+	q: string;
+	industry: string;
+	dir: string;
+	trace: unknown;
+	reverse: unknown;
+	naceResults: readonly { code: string; sbi25: readonly { code: string }[] }[];
+};
 const run = async (query: string, interactive: boolean) =>
 	(await load({
 		url: new URL(`http://x.test/classification${query}`),
@@ -25,5 +32,11 @@ describe('classification loader', () => {
 	});
 	it('searches for logged-in requests', async () => {
 		expect((await run('?q=bank', true)).q).toBe('bank');
+	});
+	it('finds NACE Rev. 2 codes for logged-in requests, never for anonymous ones', async () => {
+		const hits = (await run('?q=64.19', true)).naceResults;
+		expect(hits.map((h) => h.code)).toContain('6419');
+		expect(hits.find((h) => h.code === '6419')?.sbi25.length).toBeGreaterThan(0);
+		expect((await run('?q=64.19', false)).naceResults).toEqual([]);
 	});
 });
