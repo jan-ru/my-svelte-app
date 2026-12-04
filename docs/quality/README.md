@@ -45,7 +45,7 @@ The rules bind new and changed code; existing code is not rewritten only to matc
 
 ## What to watch
 
-- **SheetJS** comes from `cdn.sheetjs.com` and Dependabot cannot update it. Check for a new release now and then.
+- **SheetJS** (`xlsx`) comes from `cdn.sheetjs.com` on purpose: SheetJS stopped publishing to npm after 0.18.5, and the npm copy has known advisories. Dependabot cannot watch it, so `check-sheetjs.yml` does, monthly (#222): it compares the installed version with the newest release tag on git.sheetjs.com and asks GitHub's advisory database about it, and on either finding it opens an issue with the upgrade steps (or comments on the one still open). The repository owner reviews that issue. The lockfile pins the tarball's `integrity` hash, so `npm ci` refuses a changed download. To run it by hand: `npm run check:sheetjs`.
 - **Yahoo Finance** goes through the unofficial yahoo-finance2 package and can break without notice. A symbol counts as unknown only when Yahoo's own not-found wording matches (`NOT_FOUND` in `yahoo.ts`); if Yahoo changes that wording, a real not-found shows as "unavailable" until it is updated, which is the safer direction (#33, #138).
 - **TypeDoc** supports TypeScript up to 6.0.x, so TypeScript 7 waits for it.
 - **Svelte components** are covered by render tests but not by TypeDoc, and there is no DOM test library; behaviour in a browser is covered by the Playwright smoke tests in `e2e/`.
