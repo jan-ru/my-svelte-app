@@ -181,8 +181,7 @@
 	}
 	main {
 		max-width: 64rem;
-		margin: 0 auto;
-		padding: 0 var(--space-4) var(--space-12);
+		padding: 0 0 var(--space-12);
 	}
 	form {
 		display: flex;

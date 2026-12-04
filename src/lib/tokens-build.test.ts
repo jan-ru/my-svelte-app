@@ -343,14 +343,30 @@ describe('ALIASES', () => {
 });
 
 describe('ADOPTED', () => {
-	it('moves the shadows and the focus ring onto Horizon', () => {
+	it('moves the shadows, the focus ring, the status colours and the remaining palette steps onto Horizon', () => {
 		expect(ADOPTED.map((a) => [a.name, a.token])).toEqual([
 			['--shadow-1', 'sapContent_Shadow0'],
 			['--shadow-2', 'sapContent_Shadow1'],
 			['--shadow-3', 'sapContent_Shadow2'],
 			['--shadow-4', 'sapContent_Shadow3'],
 			['--border-focus', 'sapContent_FocusColor'],
-			['--focus-ring', 'sapContent_FocusWidth']
+			['--focus-ring', 'sapContent_FocusWidth'],
+			['--positive', 'sapPositiveTextColor'],
+			['--positive-bg', 'sapSuccessBackground'],
+			['--positive-border', 'sapMessage_SuccessBorderColor'],
+			['--negative', 'sapNegativeTextColor'],
+			['--negative-bg', 'sapErrorBackground'],
+			['--negative-border', 'sapMessage_ErrorBorderColor'],
+			['--critical-bg', 'sapWarningBackground'],
+			['--critical-border', 'sapMessage_WarningBorderColor'],
+			['--information-bg', 'sapInformationBackground'],
+			['--information-border', 'sapMessage_InformationBorderColor'],
+			['--blue-05', 'sapButton_Selected_Background'],
+			['--blue-10', 'sapButton_Information_Hover_Background'],
+			['--blue-90', 'sapShell_SubBrand_TextColor'],
+			['--grey-01', 'sapBackgroundColor'],
+			['--grey-05', 'sapButton_BorderColor'],
+			['--grey-08', 'sapShell_TextColor']
 		]);
 	});
 });

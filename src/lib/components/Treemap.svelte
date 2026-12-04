@@ -115,13 +115,14 @@
 			y={r.y}
 			width={r.w}
 			height={r.h}
-			fill={item.fill ?? '#B3D6FF'}
+			class="cell"
+			class:on
+			style:fill={item.fill ?? 'var(--chart-fill)'}
 			fill-opacity={dim && !on && r.id !== MORE_ID ? 0.45 : 1}
-			stroke={on ? '#1D2D3E' : '#FFFFFF'}
 			stroke-width={on ? 3 : 2}
 		/>
 		{#if r.w > 6 && r.h > 6}
-			<rect class="edge" x={r.x + 1.5} y={r.y + 1.5} width={r.w - 3} height={r.h - 3} fill="none" stroke="#1D2D3E" />
+			<rect class="edge" x={r.x + 1.5} y={r.y + 1.5} width={r.w - 3} height={r.h - 3} fill="none" />
 		{/if}
 		<title
 			>{item.label}{groupLabel(item.id) ? ` (${groupLabel(item.id)})` : ''}: {format(item.value)} ({percent(
@@ -129,10 +130,10 @@
 			)})</title
 		>
 		{#each lines as line, i (i)}
-			<text x={r.x + 5} y={r.y + 5 + LINE * (i + 1) - 2} fill="#1D2D3E" font-size="11" font-weight="600">{line}</text>
+			<text x={r.x + 5} y={r.y + 5 + LINE * (i + 1) - 2} class="label" font-size="11" font-weight="600">{line}</text>
 		{/each}
 		{#if value}
-			<text x={r.x + 5} y={r.y + 5 + LINE * (lines.length + 1) - 2} fill="#1D2D3E" font-size="10">{value}</text>
+			<text x={r.x + 5} y={r.y + 5 + LINE * (lines.length + 1) - 2} class="label" font-size="10">{value}</text>
 		{/if}
 	</g>
 {/snippet}
@@ -143,10 +144,10 @@
 	head: string
 )}
 	<g>
-		<rect x={g.x} y={g.y} width={g.w} height={g.h} fill={meta.fill} stroke="#FFFFFF" stroke-width="2" />
+		<rect class="cell" x={g.x} y={g.y} width={g.w} height={g.h} style:fill={meta.fill} stroke-width="2" />
 		<title>{meta.label}: {format(g.value)} ({percent(g.value)})</title>
 		{#if head}
-			<text x={g.x + 5} y={g.y + 13} fill={readableOn(meta.fill)} font-size="11" font-weight="700">{head}</text>
+			<text x={g.x + 5} y={g.y + 13} style:fill={readableOn(meta.fill)} font-size="11" font-weight="700">{head}</text>
 		{/if}
 	</g>
 {/snippet}
@@ -208,7 +209,18 @@
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-md);
 	}
+	/* Structural colours read tokens, so they can follow a theme; the data fills (size.ts) stay fixed colours. */
+	.cell {
+		stroke: var(--chart-tile-border);
+	}
+	.cell.on {
+		stroke: var(--chart-label);
+	}
+	.label {
+		fill: var(--chart-label);
+	}
 	.edge {
+		stroke: var(--chart-label);
 		stroke-opacity: 0.25;
 		stroke-width: 1;
 		pointer-events: none;

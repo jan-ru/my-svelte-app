@@ -43,9 +43,9 @@
 	{/each}
 
 	{#if points.length > 1}
-		<polyline points={line} fill="none" stroke={PALETTE[0]} stroke-width="1.75" stroke-linejoin="round" />
+		<polyline points={line} fill="none" style:stroke={PALETTE[0]} stroke-width="1.75" stroke-linejoin="round" />
 	{:else}
-		<circle cx={x(0)} cy={y(first.close)} r="4" fill={PALETTE[0]} />
+		<circle cx={x(0)} cy={y(first.close)} r="4" style:fill={PALETTE[0]} />
 	{/if}
 
 	{#if points.length <= MAX_HOVER_POINTS}

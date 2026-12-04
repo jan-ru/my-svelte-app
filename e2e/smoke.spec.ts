@@ -214,6 +214,25 @@ for (const [menu, param] of [
 	});
 }
 
+test('the side menu sits above the page on a phone and beside it from M (#108)', async ({ page }) => {
+	const errors = watchErrors(page);
+	const boxes = async (width: number) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/countries');
+		const menu = await page.locator('.frame > aside').boundingBox();
+		const content = await page.locator('.frame > .content').boundingBox();
+		if (!menu || !content) throw new Error('layout not found');
+		return { menu, content };
+	};
+	const phone = await boxes(400);
+	expect(phone.content.y).toBeGreaterThan(phone.menu.y + phone.menu.height - 1);
+	for (const width of [800, 1200, 1600]) {
+		const wide = await boxes(width);
+		expect(wide.content.x).toBeGreaterThan(wide.menu.x + wide.menu.width);
+		expect(Math.abs(wide.content.y - wide.menu.y)).toBeLessThan(2);
+	}
+	expect(errors).toEqual([]);
+});
 test('the Home pickers follow the Horizon grid: 4, 8, 12 and 16 columns', async ({ page }) => {
 	const errors = watchErrors(page);
 	await logIn(page);
