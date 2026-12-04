@@ -282,7 +282,7 @@ test.describe('without JavaScript', () => {
 	test('the classification search, shown to a logged-in visitor, is a plain GET form', async ({ page }) => {
 		await logIn(page);
 		await page.goto('/classification');
-		await page.getByLabel('Search by code or words').fill('6419');
+		await page.getByLabel('Search by SBI 2025 or NACE code, or words').fill('6419');
 		await page.getByRole('button', { name: 'Search' }).click();
 		await expect(page).toHaveURL(/\/classification\?q=6419/);
 		await expect(page.locator('h1')).toBeVisible();
