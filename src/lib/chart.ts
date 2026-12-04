@@ -1,7 +1,11 @@
 import { at } from './at';
 
-/** Colour-blind-safe palette (Okabe-Ito), one colour per series position. */
-export const PALETTE: readonly string[] = ['#0072B2', '#E69F00', '#009E73', '#CC79A7'];
+/**
+ * Colour-blind-safe palette (Okabe-Ito), one colour per series position, as CSS tokens (`--chart-1` to `--chart-4` in
+ * tokens.css) so a theme can change them. Use them as CSS properties (`style:fill`), not SVG attributes, which do not
+ * reliably resolve `var()`.
+ */
+export const PALETTE: readonly string[] = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'];
 
 /** Bars based on fewer firms than this are drawn hatched. */
 export const LOW_FIRMS_THRESHOLD = 10;

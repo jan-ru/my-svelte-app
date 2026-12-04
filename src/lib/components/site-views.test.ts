@@ -21,6 +21,7 @@ import Status from './Status.svelte';
 import MacroTable from './MacroTable.svelte';
 import PanelGrid from './PanelGrid.svelte';
 import ReverseTraceView from './ReverseTraceView.svelte';
+import SideLayout from './SideLayout.svelte';
 import SideMenu from './SideMenu.svelte';
 import SizeSelector from './SizeSelector.svelte';
 import Treemap from './Treemap.svelte';
@@ -347,6 +348,21 @@ describe('PanelGrid', () => {
 		const body = html(PanelGrid, { panels: [panel('a'), panel('b')], colors });
 		const ids = [...body.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 		expect(new Set(ids).size).toBe(ids.length);
+	});
+});
+
+describe('SideLayout', () => {
+	it('puts the menu and the content on the Horizon grid: stacked on a phone, side by side from M', () => {
+		const menu = createRawSnippet(() => ({ render: () => '<nav>Menu</nav>' }));
+		const children = createRawSnippet(() => ({ render: () => '<main>Page</main>' }));
+		const body = html(SideLayout, { menu, children });
+		expect(body).toMatch(/<div class="frame grid-page grid[ "]/);
+		expect(body).toMatch(/<aside class="span-4 span-m-2 span-l-2 span-xl-3[ "][^>]*><nav>Menu<\/nav>/);
+		expect(body).toMatch(/<div class="content span-4 span-m-6 span-l-10 span-xl-13[ "][^>]*><main>Page<\/main>/);
+	});
+	it('fills every row of the grid at each size: the two spans add up to the column count', () => {
+		const spans = { m: [2, 6, 8], l: [2, 10, 12], xl: [3, 13, 16] } as const;
+		for (const [menu, content, columns] of Object.values(spans)) expect(menu + content).toBe(columns);
 	});
 });
 
