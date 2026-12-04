@@ -4,6 +4,31 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+## [2026.12.04] — 2026-12-04
+
+13 merged PRs (#198, #206 to #214, #216 to #218). The through-line is **pages that lead with the answer, and a merge gate that takes 78 seconds instead of 129**: Find industry, Countries and the Financials headings say what they show up front, Valuation gains a country set, and CI runs its checks side by side.
+
+### Explore
+
+- **Find industry** puts the answer first (#206, closes #202): the Damodaran industries straight after the SBI heading, with share bars, a match confidence ("clear", "mixed" or "weak") and *Compare selected industries* on Multiples. The mapping chain folds into one line. Search ranks exact codes first and shows each result's level. The two directions are tabs; `dir` is a public query parameter.
+- **Countries** fits on one screen (#211, closes #201): a lower treemap, tiles coloured by Damodaran region with a legend, one line saying what the percentages are of, and a year after the name of a country whose GDP is 3 or more years older than the newest.
+- Treemap tiles on Countries and Industries show their share next to the value, `70 bn · 35%` (#209).
+
+### Financials and Valuation
+
+- The heading names the company, its exchange and ticker, for example *ABN AMRO Bank N.V. (Amsterdam:ABN.AS)* (#212, closes #134).
+- The side menu disables, with the reason, the tabs the chosen data source cannot show (#208, closes #135).
+- **Valuation** gets a country set (#214, closes #204): a Damodaran region, or countries the analyst picks, with the number of companies in the set. The page says which region the company's country falls in, and that a custom set is counted but not turned into a multiple. The set is in the URL.
+
+### Development
+
+- The merge gate runs as three jobs side by side, `static`, `unit` and `e2e`, with a final `test` job as the required check (#217). The browser tests run in Playwright's container image, so nothing is installed for the browser; a test keeps its tag on the installed Playwright version. The gate went from about 129 to 78 seconds.
+- The two slowest unit tests are faster: the company-list check from 1.4 s to 76 ms (#216).
+- `npm run lint:fast` (ESLint with a cache, for local use only) and `npm run test:changed` (only the tests affected by uncommitted changes) (#218).
+- `npm test` runs `svelte-kit sync` first, so it no longer fails after a fresh `npm install` (#198).
+- Svelte 5.60.0 and SvelteKit 3.4.1 (#207). The Cloudflare plugin is enabled for Claude Code in the project (#210).
+- The README and `docs/pages.md` list the pages in menu order and describe page access and Settings (#213).
+
 ## [2026.11.29] — 2026-11-29
 
 5 merged PRs (#189, #192 to #195). The through-line is **a home page that says what it shows, and a menu from broad to narrow**: the Multiples selection appears as chips with a chart or table view, the menubar starts with Explore, and every sign-in asks which Google account to use.
