@@ -8,6 +8,7 @@
 		confidence,
 		formatCompanies,
 		formatShare,
+		naceCode,
 		splitMatches,
 		type Item,
 		type Match,
@@ -81,6 +82,40 @@
 		</form>
 	{/if}
 
+	<h3 id="nace">NACE</h3>
+	{#if trace.nace.length === 0}
+		<p>No NACE class under this code.</p>
+	{:else}
+		{@const many = trace.nace.length > 12}
+		<details class="nace" open={!many}>
+			<summary>
+				NACE Rev. 2.1 and Rev. 2 side by side <span class="count">({trace.nace.length} classes)</span>
+			</summary>
+			<table aria-labelledby="nace">
+				<thead>
+					<tr><th scope="col">NACE Rev. 2.1 (= SBI 2025)</th><th scope="col">NACE Rev. 2 (= SBI 2008)</th></tr>
+				</thead>
+				<tbody>
+					{#each trace.nace as pair (pair.nace21.code)}
+						<tr>
+							<td><code>{naceCode(pair.nace21.code)}</code> {pair.nace21.title}</td>
+							<td>
+								{#if pair.nace2.length === 0}
+									<span class="note">No match in the conversion table</span>
+								{:else}
+									{#each pair.nace2 as n (n.code)}
+										<span class="nace2"><code>{naceCode(n.code)}</code> <span lang="nl">{n.title}</span></span>
+									{/each}
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+			<p class="note">NACE Rev. 2 titles are the Dutch SBI 2008 titles from the CBS conversion table.</p>
+		</details>
+	{/if}
+
 	<details class="steps">
 		<summary>How the code was mapped</summary>
 		{#each STEPS as { key } (key)}
@@ -96,7 +131,7 @@
 							<li>
 								{#if key === 'sic'}<a href={`/companies?sic=${item.code}`}><code>{item.code}</code></a>{:else}<code
 										>{item.code}</code
-									>{/if}{item.title ? ` ${item.title}` : ''}
+									>{/if}{#if item.title}&nbsp;<span lang={key === 'nace2' ? 'nl' : undefined}>{item.title}</span>{/if}
 							</li>
 						{/each}
 					</ul>
@@ -116,6 +151,22 @@
 	}
 	.steps > details {
 		margin-left: var(--space-4);
+	}
+	table {
+		border-collapse: collapse;
+		width: 100%;
+		font-size: var(--text-sm);
+		margin: var(--space-2) 0;
+	}
+	th,
+	td {
+		text-align: left;
+		vertical-align: top;
+		padding: var(--space-1) var(--space-2);
+		border-bottom: var(--border-width) solid var(--border-subtle);
+	}
+	.nace2 {
+		display: block;
 	}
 	.count,
 	.note {

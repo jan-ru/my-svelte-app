@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+	CHAIN,
 	chainSummary,
 	confidence,
 	formatCompanies,
 	formatShare,
 	matchRank,
+	naceCode,
+	searchNace2,
 	searchSbi,
 	splitMatches,
 	trace,
@@ -24,7 +27,7 @@ const data: Crosswalk = {
 		'5811': { level: 4, section: 'J', nl: 'Boeken', en: 'Book publishing' }
 	},
 	sbi25ToNace2: { '1011': ['1010'], '1012': ['1010'], '5811': ['5811'] },
-	nace2Titles: {},
+	nace2Titles: { '1010': 'Slachterijen en vleesverwerking', '5811': 'Uitgeverijen van boeken' },
 	nace2ToIsic4: { '1010': '1010', '5811': '5811' },
 	isic4ToIsic31: { '1010': ['1511'], '5811': ['2211', '2212'] },
 	isic31Titles: { '1511': 'Meat', '2211': 'Books', '2212': 'Newspapers' },
@@ -217,5 +220,55 @@ describe('industry matches', () => {
 			'NAICS: 2',
 			'SIC: 2'
 		]);
+	});
+});
+
+describe('NACE (#132)', () => {
+	it('finds a NACE Rev. 2 class by code, with or without the dot, and leads to its SBI 2025 classes', () => {
+		const hits = searchNace2(data, '10.10');
+		expect(hits.map((h) => h.code)).toEqual(['1010']);
+		expect(hits[0]?.title).toBe('Slachterijen en vleesverwerking');
+		expect(hits[0]?.sbi25.map((s) => s.code)).toEqual(['1011', '1012']);
+		expect(hits[0]?.sbi25[0]?.title).toBe('Processing and preserving of meat');
+		expect(searchNace2(data, '1010').map((h) => h.code)).toEqual(['1010']);
+	});
+	it('finds it by words of its Dutch title, and nothing for an empty query', () => {
+		expect(searchNace2(data, 'boeken').map((h) => h.code)).toEqual(['5811']);
+		expect(searchNace2(data, '')).toEqual([]);
+		expect(searchNace2(data, 'zzz')).toEqual([]);
+	});
+	it('puts both revisions side by side in a trace, with the Rev. 2 titles', () => {
+		const t = trace(data, '10');
+		expect(t?.nace).toEqual([
+			{
+				nace21: { code: '1011', title: 'Processing and preserving of meat' },
+				nace2: [{ code: '1010', title: 'Slachterijen en vleesverwerking' }]
+			},
+			{
+				nace21: { code: '1012', title: 'Processing of poultry meat' },
+				nace2: [{ code: '1010', title: 'Slachterijen en vleesverwerking' }]
+			}
+		]);
+		expect(t?.nace2).toEqual([{ code: '1010', title: 'Slachterijen en vleesverwerking' }]);
+	});
+	it('writes a code as NACE does', () => {
+		expect(naceCode('6419')).toBe('64.19');
+		expect(naceCode('641')).toBe('64.1');
+		expect(naceCode('64')).toBe('64');
+		expect(naceCode('K')).toBe('K');
+	});
+	it('lists the chain in order, from SBI 2025 to the Damodaran industry, with a hop between every two', () => {
+		expect(CHAIN.map((s) => s.id)).toEqual([
+			'sbi25',
+			'nace21',
+			'nace2',
+			'isic4',
+			'isic31',
+			'naics',
+			'sic',
+			'damodaran'
+		]);
+		expect(CHAIN.slice(0, -1).every((s) => s.hop !== null)).toBe(true);
+		expect(CHAIN.at(-1)?.hop).toBeNull();
 	});
 });

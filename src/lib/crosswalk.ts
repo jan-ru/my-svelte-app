@@ -34,14 +34,27 @@ export interface Trace {
 	readonly start: Item;
 	/** SBI 2025 classes (4 digits, equal to NACE Rev. 2.1) under the chosen code. */
 	readonly nace21: readonly Item[];
-	/** NACE Rev. 2 = SBI 2008 = ISIC Rev. 4 classes. Codes only: the sources give no 4-digit titles. */
+	/** NACE Rev. 2 = SBI 2008 classes, with the Dutch SBI 2008 title (the CBS conversion table has no English one). */
 	readonly nace2: readonly Item[];
+	/** Each NACE Rev. 2.1 class with the NACE Rev. 2 classes it corresponds to, for the two revisions side by side. */
+	readonly nace: readonly NacePair[];
 	/** ISIC Rev. 4 classes; a NACE class is an ISIC class or a subdivision of one. */
 	readonly isic4: readonly Item[];
 	readonly isic31: readonly Item[];
 	readonly naics: readonly Item[];
 	readonly sic: readonly Item[];
 	readonly damodaran: readonly Match[];
+}
+
+/** A NACE Rev. 2.1 class and the NACE Rev. 2 classes it corresponds to (titles of Rev. 2 are Dutch). */
+export interface NacePair {
+	readonly nace21: Item;
+	readonly nace2: readonly Item[];
+}
+
+/** A NACE Rev. 2 class found by search, with the SBI 2025 (= NACE Rev. 2.1) classes it leads to. */
+export interface NaceHit extends Item {
+	readonly sbi25: readonly Item[];
 }
 
 export const MAX_RESULTS = 20;
@@ -94,6 +107,74 @@ export function searchSbi(data: Crosswalk, query: string): Hit[] {
 		.map(({ code, title, level }) => ({ code, title, level }));
 }
 
+const nace2Item = (data: Crosswalk, code: string): Item => ({ code, title: data.nace2Titles[code] ?? '' });
+
+/**
+ * Find NACE Rev. 2 (= SBI 2008) classes by code (with or without the dot, "64.19") or by words of their Dutch title,
+ * best match first, each with the SBI 2025 classes it corresponds to: the way in for a reader who knows NACE Rev. 2.
+ */
+export function searchNace2(data: Crosswalk, query: string): NaceHit[] {
+	const sbi25By = new Map<string, readonly string[]>();
+	for (const [sbi, naces] of Object.entries(data.sbi25ToNace2))
+		for (const n of naces) sbi25By.set(n, [...(sbi25By.get(n) ?? []), sbi]);
+	return [...sbi25By.keys()]
+		.flatMap((code) => {
+			const title = data.nace2Titles[code] ?? '';
+			const rank = matchRank(code, title, title, query);
+			return rank === null ? [] : [{ code, title, rank }];
+		})
+		.sort((a, b) => a.rank - b.rank || a.code.localeCompare(b.code))
+		.slice(0, MAX_RESULTS)
+		.map(({ code, title }) => ({
+			code,
+			title,
+			sbi25: sortByCode((sbi25By.get(code) ?? []).map((c) => ({ code: c, title: data.sbi25[c]?.en ?? '' })))
+		}));
+}
+
+/** "6419" as NACE writes it, "64.19"; a section letter or a two-digit division stays as it is. */
+export const naceCode = (code: string): string =>
+	/^\d{3,4}$/.test(code) ? `${code.slice(0, 2)}.${code.slice(2)}` : code;
+
+/**
+ * The classification standards and the hops between them, for the diagram on /classification: in chain order, with
+ * who uses each, the standards that share its codes (`same`) and how the next one is reached (`hop`).
+ */
+export const CHAIN = [
+	{ id: 'sbi25', name: 'SBI 2025', where: 'Netherlands (CBS)', same: [], hop: 'Same first four digits' },
+	{
+		id: 'nace21',
+		name: 'NACE Rev. 2.1',
+		where: 'European Union, from 2025',
+		same: [],
+		hop: 'CBS conversion table SBI 2025 to SBI 2008'
+	},
+	{
+		id: 'nace2',
+		name: 'NACE Rev. 2',
+		where: 'European Union, 2008 to 2024',
+		same: ['SBI 2008'],
+		hop: 'The same class, or the ISIC class it subdivides'
+	},
+	{ id: 'isic4', name: 'ISIC Rev. 4', where: 'United Nations', same: [], hop: 'UN correspondence table' },
+	{ id: 'isic31', name: 'ISIC Rev. 3.1', where: 'United Nations', same: [], hop: 'UN correspondence table' },
+	{ id: 'naics', name: 'NAICS 2002', where: 'United States', same: [], hop: 'US Census concordance' },
+	{
+		id: 'sic',
+		name: 'SIC 1987',
+		where: 'United States',
+		same: [],
+		hop: 'NYU Stern company list: each company has a SIC code and an industry'
+	},
+	{ id: 'damodaran', name: 'Damodaran industry', where: 'NYU Stern (Damodaran) data', same: [], hop: null }
+] as const satisfies readonly {
+	readonly id: string;
+	readonly name: string;
+	readonly where: string;
+	readonly same: readonly string[];
+	readonly hop: string | null;
+}[];
+
 /** Four-digit SBI 2025 classes at or under `code` (a section letter or a 2-4 digit code). */
 function classesUnder(data: Crosswalk, code: string): string[] {
 	return Object.keys(data.sbi25).filter(
@@ -129,7 +210,11 @@ export function trace(data: Crosswalk, code: string): Trace | null {
 	return {
 		start: { code, title: entry.en },
 		nace21: sortByCode(classes.map((c) => ({ code: c, title: get(data.sbi25, c).en }))),
-		nace2: sortByCode(nace2.map((c) => ({ code: c, title: '' }))),
+		nace2: sortByCode(nace2.map((c) => nace2Item(data, c))),
+		nace: sortByCode(classes.map((c) => ({ code: c, title: get(data.sbi25, c).en }))).map((n21) => ({
+			nace21: n21,
+			nace2: sortByCode((data.sbi25ToNace2[n21.code] ?? []).map((c) => nace2Item(data, c)))
+		})),
 		isic4: sortByCode(isic4.map((c) => ({ code: c, title: '' }))),
 		isic31: sortByCode(isic31.map((c) => ({ code: c, title: data.isic31Titles[c] ?? '' }))),
 		naics: sortByCode(naics.map((c) => ({ code: c, title: data.naicsTitles[c] ?? '' }))),
