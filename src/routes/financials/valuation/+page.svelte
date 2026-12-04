@@ -16,6 +16,7 @@
 	import LoginPrompt from '#lib/components/LoginPrompt.svelte';
 	import MultiplesTable from '#lib/components/MultiplesTable.svelte';
 	import PeerPicker from '#lib/components/PeerPicker.svelte';
+	import PeerScreen from '#lib/components/PeerScreen.svelte';
 	import ValuationTable from '#lib/components/ValuationTable.svelte';
 	import { fieldModel } from '#lib/football-field';
 	import { sourceLabel } from '#lib/source';
@@ -204,6 +205,7 @@
 						</p>
 					{/if}
 				{/if}
+				{#if set && data.peerScreen}<PeerScreen screen={data.peerScreen} setLabel={set.label} />{/if}
 				{#if view.sectorMessage}<Callout variant="negative">{view.sectorMessage}</Callout>{/if}
 				{#if view.message}
 					<Callout variant="negative">{view.message}</Callout>

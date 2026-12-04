@@ -11,6 +11,8 @@ import FootballField from './FootballField.svelte';
 import InsightPanel from './InsightPanel.svelte';
 import MultiplesTable from './MultiplesTable.svelte';
 import PeerPicker from './PeerPicker.svelte';
+import PeerScreenView from './PeerScreen.svelte';
+import type { PeerScreen } from '../valuation/peer-screen';
 import ValuationTable from './ValuationTable.svelte';
 
 type Renderer = (component: unknown, options: { props: unknown }) => { body: string };
@@ -235,5 +237,49 @@ describe('InsightPanel', () => {
 		const out = panel({ fairValue: null, quality: null, message: 'Eulerpool is unavailable right now for X.' });
 		expect(out).toContain('Eulerpool is unavailable right now for X.');
 		expect(out).not.toContain('Fair value per share');
+	});
+});
+
+describe('PeerScreen', () => {
+	const screen: PeerScreen = {
+		industry: 'Software',
+		emptyCountries: 2,
+		columns: [
+			{ label: 'Netherlands', countries: ['Netherlands'], core: true, total: 13 },
+			{ label: 'Other countries (3)', countries: ['France', 'Germany', 'Spain'], core: false, total: 18 }
+		],
+		rows: [
+			{ industry: 'Software', core: true, overlap: null, cells: [12, 3], total: 15 },
+			{ industry: 'Computer Services', core: false, overlap: 0.2, cells: [0, 6], total: 6 }
+		]
+	};
+	const body = html(PeerScreenView, { screen, setLabel: 'Developed Europe' });
+
+	it('starts with the chosen sector over every country, and counts the countries inside "Other"', () => {
+		expect(text(body)).toContain('Selected: 15 companies in 1 sector and 4 countries.');
+		expect(body.match(/type="checkbox"[^>]*checked/g)).toHaveLength(3);
+	});
+	it('marks the core cell, a small count and an empty one, and names how neighbours relate', () => {
+		expect(body).toMatch(/<td class="num[^"]*core[^"]*">12<\/td>/);
+		expect(body).toMatch(/<td class="num[^"]*small[^"]*">3<\/td>/);
+		expect(text(body)).toContain('Computer Services 20.0% overlap in SIC codes');
+		expect(text(body)).toContain('–');
+		expect(text(body)).toContain('2 countries of the set have no company in these sectors.');
+	});
+	it('warns only below the small-sample threshold', () => {
+		expect(text(body)).not.toContain('small sample for a peer group');
+		const tiny = html(PeerScreenView, {
+			screen: { ...screen, rows: [{ ...screen.rows[0], cells: [4, 3], total: 7 } as PeerScreen['rows'][number]] },
+			setLabel: 'Developed Europe'
+		});
+		expect(text(tiny)).toContain('Fewer than 10 companies is a small sample for a peer group.');
+	});
+	it('marks the whole chosen row when the own country is not a column', () => {
+		const noOwn = html(PeerScreenView, {
+			screen: { ...screen, columns: screen.columns.map((c) => ({ ...c, core: false })) },
+			setLabel: 'Custom countries'
+		});
+		expect(noOwn.match(/<td class="num[^"]*core/g)).toHaveLength(2);
+		expect(text(noOwn)).not.toContain('own country');
 	});
 });
