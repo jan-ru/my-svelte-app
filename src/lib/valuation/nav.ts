@@ -4,9 +4,11 @@
 import { MAX_SELECTION, MULTIPLES, REGIONS } from '../catalog';
 import { parseSource, type Source } from '../source';
 import { parseSymbol } from '../symbol';
+import { decodeCase, encodeCase, readReason, readSbi } from './case';
 import { decodeCompany, encodeCompany } from './company';
 import { normaliseCountries, normaliseSetName } from './country-set';
 import type { Band, CompanyFigures } from './data';
+import type { KvkExtract } from './kvk';
 
 export const VALUATION_PATH = '/financials/valuation';
 
@@ -35,6 +37,12 @@ export interface ValuationNav {
 	/** Manual bands by multiple id (`lo.<id>` and `hi.<id>` in the query), only for selected multiples. */
 	readonly overrides: Readonly<Record<string, Band>>;
 	readonly source?: Source;
+	/** Case mode (#203): what was read from a KvK extract (case), or null outside a case. */
+	readonly case: KvkExtract | null;
+	/** The SBI 2025 classes the case includes (sbi); null for the default, the main activity's. */
+	readonly sbi: readonly string[] | null;
+	/** Why the case uses a sector other than the suggested one (why); '' when none is given. */
+	readonly why: string;
 }
 
 const MAX_NAME_LENGTH = 100;
@@ -70,6 +78,13 @@ function readOverrides(sp: URLSearchParams, multiples: readonly string[]): Recor
 	);
 }
 
+/** The case fields; sbi and why only count inside a case. */
+function readCase(sp: URLSearchParams): Pick<ValuationNav, 'case' | 'sbi' | 'why'> {
+	const extract = decodeCase(sp.get('case'));
+	if (!extract) return { case: null, sbi: null, why: '' };
+	return { case: extract, sbi: sp.has('sbi') ? readSbi(sp.getAll('sbi')) : null, why: readReason(sp.get('why')) };
+}
+
 /**
  * Parse the query. `industries` is the known Damodaran list and `countries` the company list's countries; a name
  * outside them is dropped.
@@ -95,7 +110,8 @@ export function parseValuationNav(
 		setName: set.length > 0 ? normaliseSetName(sp.get('csname')) : '',
 		industry: industry.length <= MAX_NAME_LENGTH && industries.includes(industry) ? industry : null,
 		overrides: readOverrides(sp, multiples),
-		...(source ? { source } : {})
+		...(source ? { source } : {}),
+		...readCase(sp)
 	};
 }
 
@@ -116,12 +132,26 @@ export function valuationHref(nav: ValuationNav): string {
 		sp.set(`hi.${id}`, String(band.high));
 	}
 	if (nav.source) sp.set('source', nav.source);
+	if (nav.case) {
+		sp.set('case', encodeCase(nav.case));
+		// an empty marker keeps "none included" apart from "the default"
+		if (nav.sbi !== null) for (const c of ['', ...nav.sbi]) sp.append('sbi', c);
+		if (nav.why) sp.set('why', nav.why);
+	}
 	return `${VALUATION_PATH}?${sp}`;
 }
 
 /** The form action of the template upload: it keeps the rest of the page state and replaces the company. */
 export const uploadAction = (nav: ValuationNav): string =>
 	`?/upload&${valuationHref({ ...nav, company: null, symbol: '' }).split('?')[1] ?? ''}`;
+
+/** The form action of the KvK upload: it keeps the rest of the page state and starts a new case. */
+export const kvkAction = (nav: ValuationNav): string =>
+	`?/kvk&${valuationHref({ ...nav, case: null, sbi: null, why: '', industry: null }).split('?')[1] ?? ''}`;
+
+/** The case file of the current case (#203), with the same query as the page. */
+export const caseFileHref = (nav: ValuationNav): string =>
+	`${VALUATION_PATH}/case?${valuationHref(nav).split('?')[1] ?? ''}`;
 
 /** The valuation page for one ticker (and the source asked for), with everything else at its default. */
 export function valuationLink(symbol: string, source?: Source): string {

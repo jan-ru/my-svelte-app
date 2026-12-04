@@ -185,8 +185,15 @@ function classesUnder(data: Crosswalk, code: string): string[] {
 export function trace(data: Crosswalk, code: string): Trace | null {
 	const entry = data.sbi25[code];
 	if (!entry) return null;
+	return traceClasses(data, { code, title: entry.en }, classesUnder(data, code));
+}
 
-	const classes = classesUnder(data, code);
+/**
+ * The forward chain from a set of four-digit SBI 2025 classes (unknown ones are skipped), as one trace: the classes
+ * of a code on /classification, or the activities a case includes (#203). `start` names the set in the heading.
+ */
+export function traceClasses(data: Crosswalk, start: Item, wanted: readonly string[]): Trace {
+	const classes = uniq(wanted.filter((c) => c.length === 4 && data.sbi25[c]?.level === 4));
 	const nace2 = uniq(classes.flatMap((c) => data.sbi25ToNace2[c] ?? []));
 	const isic4 = uniq(nace2.flatMap((c) => (data.nace2ToIsic4[c] ? [data.nace2ToIsic4[c]] : [])));
 	const isic31 = uniq(isic4.flatMap((c) => data.isic4ToIsic31[c] ?? []));
@@ -208,7 +215,7 @@ export function trace(data: Crosswalk, code: string): Trace | null {
 		.sort((a, b) => b.companies - a.companies || a.industry.localeCompare(b.industry));
 
 	return {
-		start: { code, title: entry.en },
+		start,
 		nace21: sortByCode(classes.map((c) => ({ code: c, title: get(data.sbi25, c).en }))),
 		nace2: sortByCode(nace2.map((c) => nace2Item(data, c))),
 		nace: sortByCode(classes.map((c) => ({ code: c, title: get(data.sbi25, c).en }))).map((n21) => ({

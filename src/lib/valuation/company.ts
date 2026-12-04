@@ -13,13 +13,15 @@ export const MAX_ENCODED = 4000;
 
 type Packed = [name: string, currency: string, netDebt: number | null, years: [string, 0 | 1, ...(number | null)[]][]];
 
-const toBase64Url = (text: string): string =>
+/** Text as URL-safe base64 without padding (UTF-8). */
+export const toBase64Url = (text: string): string =>
 	btoa(String.fromCharCode(...new TextEncoder().encode(text)))
 		.replace(/\+/g, '-')
 		.replace(/\//g, '_')
 		.replace(/=+$/, '');
 
-function fromBase64Url(raw: string): string | null {
+/** The text of a 	oBase64Url value, or null when it is not valid base64url or not valid UTF-8. */
+export function fromBase64Url(raw: string): string | null {
 	try {
 		const binary = atob(raw.replace(/-/g, '+').replace(/_/g, '/'));
 		return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
