@@ -4,6 +4,32 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+## [2026.12.05] — 2026-12-05
+
+11 merged PRs (#196, #220, #225 to #229, #231, #232, #234, #235). The through-line is **a valuation that can start from a Dutch company's KvK extract, and logs that say what happened without saying who**: Valuation gains a peer-group screen and a case mode, Find industry takes NACE codes, and every log line is a structured, privacy-safe event.
+
+### Valuation
+
+- **Case mode** (#235, closes #203): upload a KvK extract (PDF) to start a case for a Dutch private company. It is read once and never stored; only the company name, KvK number and SBI activities are kept, never the people on it. Each SBI code is read as SBI 2008 or 2025 (SBI 2008 is converted), the main activity's classes are included and lead through the classification chain to a suggested Damodaran sector; another sector asks for a one-line reason. A summary bar links to each part, the case lives in the URL, and *Download the case* gives a Markdown file for the valuation file.
+- **Peer-group screen** (#229, closes #205): once a sector is chosen, a matrix of company counts by sector and its overlapping neighbours against the country set's countries, with a live total of the ticked rows and columns and a warning under 10 companies.
+
+### Explore and Financials
+
+- **Find industry** takes NACE codes as an entry point and shows the classification standards as a diagram, from SBI 2025 to Damodaran (#232, closes #132).
+- The three financial data sources are described as providers with standard data models, after OpenBB: one registry says which source offers what, and a source's data is checked against its model's shape (#231, #230).
+
+### Design
+
+- Horizon follow-ups (#234, closes #108): the side menu and content follow the Horizon layout grid, and the side menu stacks on a phone. Status colours and a few blues and greys take Horizon's values; the 13 chart and palette colours become tokens. Follow-ups (theme switcher, themed data fills) are #233.
+
+### Development and operations
+
+- **Structured logging** (#227, #228, part of #223): every log line is a JSON event with a fixed name, the request id and the route; tickers, keys, URLs and addresses are never logged. Each FMP, Yahoo, Eulerpool and NYU call logs its outcome and duration. Where the logs go is still open (#223).
+- **Lighthouse by page** (#226, closes #224): each release attaches `lighthouse.json` for every audited page, and the PDF and each PR compare against the previous release.
+- A monthly check opens an issue when SheetJS, which Dependabot cannot watch, has a new release or an advisory (#225, closes #222).
+- Dependabot checks for version updates on the 1st and 15th of the month instead of weekly; security updates are unaffected (#196).
+- `npm audit` goes from 1 high and 3 moderate to 2 moderate (dev dependencies only; the remaining `minimatch` one waits on TypeDoc) (#220).
+
 ## [2026.12.04] — 2026-12-04
 
 13 merged PRs (#198, #206 to #214, #216 to #218). The through-line is **pages that lead with the answer, and a merge gate that takes 78 seconds instead of 129**: Find industry, Countries and the Financials headings say what they show up front, Valuation gains a country set, and CI runs its checks side by side.

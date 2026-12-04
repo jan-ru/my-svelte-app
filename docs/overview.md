@@ -18,6 +18,7 @@ flowchart TB
   YF[Yahoo Finance]
   EP[Eulerpool<br/>only when asked for]
   XL[Excel template<br/>uploaded by the user]
+  KVK[KvK extract<br/>uploaded, read once]
 
   subgraph PUB["Public site"]
     M[Multiples]
@@ -28,7 +29,7 @@ flowchart TB
 
   subgraph PRIV["Behind the login"]
     F[Financials<br/>9 tabs, FMP, Yahoo or<br/>Eulerpool per ticker]
-    V[Valuation<br/>picked peers,<br/>P25–P75]
+    V[Valuation<br/>picked peers, P25–P75,<br/>case from a KvK extract]
     S[Settings<br/>admins only:<br/>who may use which page]
   end
 
@@ -44,6 +45,7 @@ flowchart TB
   YF --> F
   EP --> F
   XL --> V
+  KVK --> V
   F -->|same fetchers| V
   V --> OUT
   PUB -.-> LIB
@@ -53,7 +55,7 @@ flowchart TB
   classDef sys fill:#e3edf6,stroke:#4a7bab,color:#222222
   classDef out fill:#e6f2ea,stroke:#5f9b72,color:#2f6b44
   classDef lib fill:#f4f0e6,stroke:#b8a77a,color:#222222
-  class NYU,REF,FMP,YF,EP,XL ext
+  class NYU,REF,FMP,YF,EP,XL,KVK ext
   class M,C,CO,AB,F,V,S sys
   class OUT out
   class LIB lib
@@ -137,7 +139,7 @@ In under three weeks a starter app became a comparison tool with a private valua
 
 ## 4. Quality review
 
-Types, lint, formatting, the TypeScript-only rule, the coverage floor and the dependency audit all fail CI; Lighthouse and the live NYU check run but do not block a merge. The weakest parts are the external sources: SheetJS outside Dependabot's reach and the unofficial Yahoo package. The PDF measures the figures at the tag; the health table, the six-point review and the watch list are in [docs/quality/](quality/README.md), and what runs at each stage in [docs/workflows.md](workflows.md).
+Types, lint, formatting, the TypeScript-only rule, the coverage floor and the dependency audit all fail CI; Lighthouse and the live NYU check run but do not block a merge. The weakest parts are the external sources: SheetJS, outside Dependabot's reach and checked monthly instead, and the unofficial Yahoo package. The PDF measures the figures at the tag; the health table, the six-point review and the watch list are in [docs/quality/](quality/README.md), and what runs at each stage in [docs/workflows.md](workflows.md).
 
 ## 5. Roadmap
 
