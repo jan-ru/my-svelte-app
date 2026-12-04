@@ -1,6 +1,6 @@
 # Horizon tokens from Figma: design
 
-Date: 2026-11-11. Status: implemented on branch feat/horizon-tokens (Phase 2 not started).
+Date: 2026-11-11. Status: implemented on branch feat/horizon-tokens. Phase 2: level 1 (structural colours) and the series palette as tokens done in #108; levels 2 and 3 (data fills) wait for the theme switcher.
 
 ## Goal
 

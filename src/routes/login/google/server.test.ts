@@ -69,6 +69,12 @@ const call = (handler: unknown, e: unknown) => (handler as (e: unknown) => unkno
 const pending = { state: 'st', nonce: 'no', verifier: 've', from: '/financials?symbol=AAPL' };
 const withPending = async () => ({ [OAUTH_COOKIE]: await createOAuthCookie(env.SESSION_SECRET ?? '', pending) });
 let logs: string[] = [];
+/** The logged lines as event records, without the time. */
+const events = () =>
+	logs.map((line) => {
+		const { time: _time, ...record } = JSON.parse(line) as Record<string, unknown>;
+		return record;
+	});
 
 beforeEach(() => {
 	Object.assign(env, {
@@ -146,7 +152,9 @@ describe('GET /login/google/callback', () => {
 		expect(jar.sets.find((c) => c.name === BYPASS_COOKIE)?.value).toBe(env.ISR_BYPASS_TOKEN);
 		expect(jar.deletes).toContainEqual({ name: OAUTH_COOKIE, options: { path: OAUTH_PATH } });
 		expect(jar.deletes).toContainEqual({ name: SESSION_COOKIE, options: { path: LEGACY_COOKIE_PATH } });
-		expect(logs).toEqual([expect.stringMatching(/^login allowed user=[0-9a-f]{8}$/)]);
+		expect(events()).toEqual([
+			{ outcome: 'allowed', user_hash: expect.stringMatching(/^[0-9a-f]{8}$/), level: 'info', event: 'login' }
+		]);
 	});
 	it('refuses an address not on the list, without a session', async () => {
 		finish.mockResolvedValue({ ok: true, email: 'other@example.test' });
@@ -156,27 +164,29 @@ describe('GET /login/google/callback', () => {
 			location: '/login?error=denied'
 		});
 		expect(jar.sets).toEqual([]);
-		expect(logs).toEqual([expect.stringMatching(/^login refused user=[0-9a-f]{8}$/)]);
+		expect(events()).toEqual([
+			{ outcome: 'refused', user_hash: expect.stringMatching(/^[0-9a-f]{8}$/), level: 'warn', event: 'login' }
+		]);
 	});
 	it('refuses an address Google has not verified', async () => {
 		finish.mockResolvedValue({ ok: false, reason: 'unverified' });
 		const jar = fakeCookies(await withPending());
 		expect((await redirected(() => call(callback, event(at, jar.cookies)))).location).toBe('/login?error=denied');
 		expect(jar.sets).toEqual([]);
-		expect(logs).toEqual(['login failed reason=unverified']);
+		expect(events()).toEqual([{ outcome: 'failed', reason: 'unverified', level: 'warn', event: 'login' }]);
 	});
 	it.each(['state', 'google', 'exchange'] as const)('fails without a session when the reason is %s', async (reason) => {
 		finish.mockResolvedValue({ ok: false, reason });
 		const jar = fakeCookies(await withPending());
 		expect((await redirected(() => call(callback, event(at, jar.cookies)))).location).toBe('/login?error=failed');
 		expect(jar.sets).toEqual([]);
-		expect(logs).toEqual([`login failed reason=${reason}`]);
+		expect(events()).toEqual([{ outcome: 'failed', reason, level: 'warn', event: 'login' }]);
 	});
 	it('fails without the pending cookie, and never asks Google', async () => {
 		const jar = fakeCookies();
 		expect((await redirected(() => call(callback, event(at, jar.cookies)))).location).toBe('/login?error=failed');
 		expect(finish).not.toHaveBeenCalled();
-		expect(logs).toEqual(['login failed reason=cookie']);
+		expect(events()).toEqual([{ outcome: 'failed', reason: 'cookie', level: 'warn', event: 'login' }]);
 	});
 	it('returns home when the pending sign-in had no from', async () => {
 		finish.mockResolvedValue({ ok: true, email: 'person@example.test' });

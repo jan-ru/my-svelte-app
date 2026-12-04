@@ -23,10 +23,12 @@ The dev server runs at <http://localhost:5173>.
 | `npm run build`                               | Create a production build                                                         |
 | `npm run preview`                             | Preview the production build locally                                              |
 | `npm test`                                    | Run the unit tests (no network)                                                   |
+| `npm run test:changed`                        | Run only the tests affected by uncommitted changes; `-- main` for the branch      |
 | `npm run test:coverage`                       | Run the tests with a coverage report; fails below the floor in `vitest.config.ts` |
 | `npm run test:e2e`                            | Browser tests with Playwright; run `npm run build` first                          |
 | `npm run check`                               | Type-check the code with svelte-check (strict)                                    |
 | `npm run lint`                                | ESLint (typescript-eslint strict, eslint-plugin-svelte)                           |
+| `npm run lint:fast`                           | ESLint, rechecking only changed files; may miss cross-file type errors            |
 | `npm run format` / `format:check`             | Prettier: rewrite the files, or only check them                                   |
 | `npm run check:ts-only`                       | Fail if the repository contains JavaScript source                                 |
 | `npm run build:crosswalk` / `build:companies` | Regenerate the data files (see `docs/crosswalk.md`)                               |

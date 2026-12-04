@@ -64,6 +64,26 @@ for (const path of PUBLIC_PAGES) {
 	});
 }
 
+test('a logged-in classification lookup is accessible and leads to the comparison and the reverse tab', async ({
+	page
+}) => {
+	const errors = watchErrors(page);
+	await logIn(page);
+	await page.goto('/classification?q=software&code=5829');
+	await expect(page.getByRole('heading', { level: 2, name: /5829/ })).toBeVisible();
+	await expect(page.getByText(/Best match [\d.]+% · \w+ match/)).toBeVisible();
+	await page.waitForLoadState('networkidle');
+	await expectAccessible(page);
+	await page.getByRole('button', { name: 'Compare selected industries' }).click();
+	await expect(page).toHaveURL(/\/\?i=/);
+	await page.goto('/classification?dir=reverse');
+	await page.getByRole('combobox', { name: 'Industry' }).fill('Software (Internet)');
+	await expect(page).toHaveURL(/industry=Software/);
+	await expect(page.getByRole('heading', { level: 3, name: /Software \(Internet\)/ })).toBeVisible();
+	await expectAccessible(page);
+	expect(errors).toEqual([]);
+});
+
 test('the menubar is one 44px row on a desktop', async ({ page }) => {
 	const errors = watchErrors(page);
 	await page.setViewportSize({ width: 1200, height: 900 });
@@ -194,6 +214,25 @@ for (const [menu, param] of [
 	});
 }
 
+test('the side menu sits above the page on a phone and beside it from M (#108)', async ({ page }) => {
+	const errors = watchErrors(page);
+	const boxes = async (width: number) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/countries');
+		const menu = await page.locator('.frame > aside').boundingBox();
+		const content = await page.locator('.frame > .content').boundingBox();
+		if (!menu || !content) throw new Error('layout not found');
+		return { menu, content };
+	};
+	const phone = await boxes(400);
+	expect(phone.content.y).toBeGreaterThan(phone.menu.y + phone.menu.height - 1);
+	for (const width of [800, 1200, 1600]) {
+		const wide = await boxes(width);
+		expect(wide.content.x).toBeGreaterThan(wide.menu.x + wide.menu.width);
+		expect(Math.abs(wide.content.y - wide.menu.y)).toBeLessThan(2);
+	}
+	expect(errors).toEqual([]);
+});
 test('the Home pickers follow the Horizon grid: 4, 8, 12 and 16 columns', async ({ page }) => {
 	const errors = watchErrors(page);
 	await logIn(page);
@@ -262,7 +301,7 @@ test.describe('without JavaScript', () => {
 	test('the classification search, shown to a logged-in visitor, is a plain GET form', async ({ page }) => {
 		await logIn(page);
 		await page.goto('/classification');
-		await page.getByLabel('Search by code or words').fill('6419');
+		await page.getByLabel('Search by SBI 2025 or NACE code, or words').fill('6419');
 		await page.getByRole('button', { name: 'Search' }).click();
 		await expect(page).toHaveURL(/\/classification\?q=6419/);
 		await expect(page.locator('h1')).toBeVisible();

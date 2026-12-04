@@ -1,10 +1,12 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildAll, flattenTokens, themeDeclarations, type TokenTree } from './tokens-build';
 import { ADOPTED, ALIASES, GROUPS, THEMES } from './tokens-tables';
 
 const root = path.join(import.meta.dirname, '../..');
+const readdirRecursive = (dir: string): string[] =>
+	readdirSync(dir, { recursive: true, encoding: 'utf8' }).map((f) => path.join(dir, f));
 const sources: Record<string, TokenTree> = Object.fromEntries(
 	THEMES.map((theme) => [
 		theme.slug,
@@ -26,6 +28,29 @@ describe('the Figma exports', () => {
 	it('contain every Horizon token an existing name is aliased to or adopts', () => {
 		const morning = new Set(names('morning'));
 		for (const alias of [...ALIASES, ...ADOPTED]) expect(morning.has(`--${alias.token}`)).toBe(true);
+	});
+	it('leave no aliased or adopted name declared in tokens.css too, where it would shadow the alias', () => {
+		const handWritten = readFileSync(path.join(root, 'src/lib/styles/tokens.css'), 'utf8');
+		const declared = new Set([...handWritten.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]));
+		for (const alias of [...ALIASES, ...ADOPTED])
+			expect({ name: alias.name, declared: declared.has(alias.name) }).toEqual({ name: alias.name, declared: false });
+	});
+	it('define every custom property the components and styles read', () => {
+		const files = [
+			...['tokens.css', 'global.css', 'grid.css'].map((f) => path.join(root, 'src/lib/styles', f)),
+			...readdirRecursive(path.join(root, 'src')).filter((f) => f.endsWith('.svelte'))
+		];
+		const read = new Set(
+			files.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/var\((--[\w-]+)\)/g)].map((m) => m[1] ?? ''))
+		);
+		const defined = new Set(
+			['tokens.css', 'grid.css', 'generated/morning.css', 'generated/aliases.css', 'generated/grid.css'].flatMap((f) =>
+				[...readFileSync(path.join(root, 'src/lib/styles', f), 'utf8').matchAll(/(--[\w-]+)\s*:/g)].map(
+					(m) => m[1] ?? ''
+				)
+			)
+		);
+		expect([...read].filter((name) => !defined.has(name))).toEqual([]);
 	});
 	it('write the composed shell shadow in every theme', () => {
 		for (const theme of THEMES) expect(names(theme.slug)).toContain('--sapShell_Shadow');

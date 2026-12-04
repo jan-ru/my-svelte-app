@@ -2,41 +2,28 @@
    Fonts are self-hosted via @fontsource (imported in +layout.svelte); no external font requests. */
 
 :root {
-	/* ---- Brand / Primary (Horizon emphasized blue) ---- */
-	--blue-05: #ebf5ff;
-	--blue-10: #d1e8ff;
-	--blue-40: #4da1ff;
-	--blue-60: #0070f2; /* primary / emphasized */
-	--blue-70: #0064d9; /* hover */
+	/* Palette names. Those equal to a Horizon Morning token (--white, --ink, --blue-60, --blue-70, --grey-02, -03, -04
+	   and -07) and those that adopt Horizon's nearest token (--blue-05, -10, -90, --grey-01, -05, -08) are in
+	   generated/aliases.css, so they follow a theme. The ones below have no Horizon token with that role. */
 	--blue-80: #0057d2; /* active / pressed */
-	--blue-90: #003a8c;
-
-	/* ---- Neutrals (Horizon greys) ---- */
-	--white: #ffffff;
-	--grey-01: #fafafa; /* page tint */
-	--grey-02: #f5f6f7; /* group / rail background */
-	--grey-03: #eaecee; /* subtle fill / hover row */
-	--grey-04: #d9d9d9; /* border */
-	--grey-05: #c2c2c2; /* strong border */
-	--grey-06: #8c8c8c; /* disabled text */
-	--grey-07: #556b82; /* secondary text */
-	--grey-08: #354a5f; /* shell / heading blue-grey */
+	--grey-06: #8c8c8c; /* disabled text; Horizon dims disabled controls with opacity instead */
 	--grey-09: #223548;
-	--ink: #1d2d3e; /* primary text */
-
-	/* ---- Semantic (Horizon status colors) ---- */
-	--positive: #107e3e;
-	--positive-bg: #f1fdf6;
-	--positive-border: #b5e1c6;
-	--negative: #bb0000;
-	--negative-bg: #ffebeb;
-	--negative-border: #ffb8b8;
-	--critical-bg: #fff8e5;
-	--critical-border: #ffdfa3;
-	--information-bg: #ebf5ff;
-	--information-border: #b3d6ff;
 	--neutral-status: #5b738b;
 
+	/* Status colours (--positive*, --negative*, --critical-bg/-border, --information-bg/-border) adopt Horizon's status
+	   tokens in generated/aliases.css. */
+
+	/* ---- Charts ---- */
+	/* Series colours: Okabe-Ito, colour-blind safe (`PALETTE` in chart.ts). Not Horizon's chart palette, on purpose. */
+	--chart-1: #0072b2;
+	--chart-2: #e69f00;
+	--chart-3: #009e73;
+	--chart-4: #cc79a7;
+	/* Treemap structure: the default tile fill, the border between tiles and the label text. The data fills (sectors,
+	   regions) stay fixed colours in size.ts, because their label contrast is computed from the hex value. */
+	--chart-fill: #b3d6ff;
+	--chart-tile-border: var(--white);
+	--chart-label: var(--ink);
 	/* --color-primary, --text-secondary, --surface-group/-card/-hover/-shell, --border-subtle, --critical and --information are in generated/aliases.css */
 	/* ---- Semantic aliases ---- */
 	/* blue-70, not blue-60: primary is also used as text, and blue-60 is below the WCAG AA 4.5:1 contrast on the
@@ -46,7 +33,6 @@
 
 	--text-primary: var(--ink);
 	--text-disabled: var(--grey-06);
-	--text-on-primary: var(--white);
 	--text-link: var(--blue-70);
 
 	--surface-page: var(--grey-01);

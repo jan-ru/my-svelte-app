@@ -3,27 +3,25 @@
 // hiding the other, and neither feeds the valuation: the page shows them beside it, labelled as Eulerpool's.
 import type { FairValue, Insight, QualityScore } from '../insight';
 import { sourceKeyName } from '../source';
-import { cached } from './cache';
-import { fetchEulerpoolFairValue, fetchEulerpoolQuality } from './eulerpool';
-import { failureKind, sourceFailureMessage } from './source-error';
+import { logEvent } from './events';
+import type { FairValueFetcher, QualityFetcher } from './providers/models';
+import { MODEL_TTL_MS, registry } from './providers/registry';
+import { failureDetail, failureKind, sourceFailureMessage } from './source-error';
 
-export type FairValueFetcher = (symbol: string, apiKey: string) => Promise<FairValue | null>;
-export type QualityFetcher = (symbol: string, apiKey: string) => Promise<QualityScore | null>;
+export type { FairValueFetcher, QualityFetcher } from './providers/models';
 
 export interface InsightFetchers {
 	readonly fairValue: FairValueFetcher;
 	readonly quality: QualityFetcher;
 }
 
-export const INSIGHT_TTL_MS = 24 * 60 * 60 * 1000;
-const bySymbol = (symbol: string, _apiKey: string) => symbol;
+export const INSIGHT_TTL_MS = MODEL_TTL_MS.fairValue;
 
-/** Both estimates change slowly, so a day's cache per ticker keeps a month's quota for many views. */
+/** Eulerpool's two estimates from the registry: a day's cache per ticker keeps a month's quota for many views. */
 export const insightFetchers: InsightFetchers = {
-	fairValue: cached(INSIGHT_TTL_MS, bySymbol, (symbol, apiKey) => fetchEulerpoolFairValue(symbol, apiKey)),
-	quality: cached(INSIGHT_TTL_MS, bySymbol, (symbol, apiKey) => fetchEulerpoolQuality(symbol, apiKey))
+	fairValue: registry.eulerpool.fairValue,
+	quality: registry.eulerpool.quality
 };
-
 interface Attempt<T> {
 	readonly value: T | null;
 	readonly error: string | null;
@@ -33,7 +31,12 @@ async function attempt<T>(what: string, symbol: string, run: () => Promise<T | n
 	try {
 		return { value: await run(), error: null };
 	} catch (error) {
-		console.error(`Eulerpool ${what} for ${symbol} failed (${failureKind(error)})`);
+		logEvent('error', 'source_failed', {
+			source: 'eulerpool',
+			part: what,
+			outcome: failureKind(error),
+			detail: failureDetail(error)
+		});
 		return {
 			value: null,
 			error: sourceFailureMessage(error, symbol, 'Eulerpool', sourceKeyName('eulerpool') ?? undefined)

@@ -6,12 +6,14 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "test": "svelte-kit sync && vitest run",
+    "test:changed": "svelte-kit sync && vitest run --changed",
+    "test:coverage": "svelte-kit sync && vitest run --coverage",
     "test:e2e": "playwright test",
-    "check:data": "vitest run --config vitest.live.config.ts",
+    "check:data": "svelte-kit sync && vitest run --config vitest.live.config.ts",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "lint": "svelte-kit sync && eslint --flag unstable_native_nodejs_ts_config .",
+    "lint:fast": "svelte-kit sync && eslint --flag unstable_native_nodejs_ts_config --cache --cache-strategy content --cache-location node_modules/.cache/eslint/ .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build:crosswalk": "node scripts/build-crosswalk.ts",
@@ -19,6 +21,8 @@
     "build:gdp": "node scripts/build-gdp.ts",
     "build:tokens": "node scripts/build-tokens.ts",
     "check:ts-only": "node scripts/check-no-js.ts",
+    "check:sheetjs": "node scripts/check-sheetjs.ts",
+    "lighthouse:report": "node scripts/lighthouse-report.ts",
     "docs": "svelte-kit sync && typedoc",
     "overview": "node scripts/build-overview.ts"
   },
@@ -54,6 +58,7 @@
     "@vercel/speed-insights": "^2.1.0",
     "effect": "4.1.5",
     "oauth4webapi": "3.8.9",
+    "unpdf": "2.2.3",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "yahoo-finance2": "4.0.6"
   },
@@ -81,6 +86,9 @@
     },
     "@vercel/speed-insights": {
       "@sveltejs/kit": "$@sveltejs/kit"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.1.2"
     }
   }
 }

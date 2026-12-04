@@ -43,8 +43,8 @@
 	<defs>
 		{#each panel.series as _, si (si)}
 			<pattern id="hatch-{uid}-{si}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-				<rect width="6" height="6" fill={colors[si]} />
-				<line x1="3" y1="0" x2="3" y2="6" stroke="#fff" stroke-width="2.5" />
+				<rect width="6" height="6" style:fill={colors[si]} />
+				<line class="hatch" x1="3" y1="0" x2="3" y2="6" stroke-width="2.5" />
 			</pattern>
 		{/each}
 	</defs>
@@ -73,7 +73,7 @@
 						y={Math.min(y(bar.value), y(0))}
 						width={Math.max(barW - 1, 1)}
 						height={Math.abs(y(bar.value) - y(0))}
-						fill={isLow(bar.firms) ? `url(#hatch-${uid}-${si})` : colors[si]}
+						style:fill={isLow(bar.firms) ? `url(#hatch-${uid}-${si})` : colors[si]}
 					/>
 				{/if}
 			</g>
@@ -91,6 +91,9 @@
 		height: auto;
 		display: block;
 		font-family: var(--font-sans);
+	}
+	.hatch {
+		stroke: var(--chart-tile-border);
 	}
 	.gridline {
 		stroke: var(--border-subtle);

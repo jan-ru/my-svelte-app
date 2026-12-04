@@ -1,13 +1,14 @@
 import { render } from 'svelte/server';
 import { createRawSnippet, type Component, type ComponentProps } from 'svelte';
 import { describe, expect, it } from 'vitest';
-import type { ReverseTrace, Trace } from '../crosswalk';
+import { CHAIN, type ReverseTrace, type Trace } from '../crosswalk';
 import { errorView } from '../error-view';
 import type { PanelModel } from '../layout';
 import ChartPanel from './ChartPanel.svelte';
 import AppHeader from './AppHeader.svelte';
 import Callout from './Callout.svelte';
 import CheckGroup from './CheckGroup.svelte';
+import ClassificationChain from './ClassificationChain.svelte';
 import ClassificationGlossary from './ClassificationGlossary.svelte';
 import CrosswalkTrace from './CrosswalkTrace.svelte';
 import DataTable from './DataTable.svelte';
@@ -20,6 +21,8 @@ import Status from './Status.svelte';
 import MacroTable from './MacroTable.svelte';
 import PanelGrid from './PanelGrid.svelte';
 import ReverseTraceView from './ReverseTraceView.svelte';
+import SideLayout from './SideLayout.svelte';
+import SideMenu from './SideMenu.svelte';
 import SizeSelector from './SizeSelector.svelte';
 import Treemap from './Treemap.svelte';
 import BandNav from './BandNav.svelte';
@@ -138,6 +141,22 @@ describe('AppHeader', () => {
 		expect(out).toContain('Log out');
 		expect(out).toContain('method="POST"');
 		expect(out).not.toContain('>Log in<');
+	});
+});
+
+describe('SideMenu', () => {
+	it('shows a disabled item greyed out with its reason, not as a link', () => {
+		const body = html(SideMenu, {
+			label: 'Company',
+			items: [
+				{ href: '/a', label: 'Financials', current: false },
+				{ href: '/b', label: 'Ratios', current: true, disabled: 'Not provided by Yahoo Finance' }
+			]
+		});
+		expect(body).toMatch(/<a href="\/a"[^>]*>Financials<\/a>/);
+		expect(body).not.toContain('href="/b"');
+		expect(body).toMatch(/aria-disabled="true" aria-current="page" title="Not provided by Yahoo Finance"/);
+		expect(body).toContain('Ratios<span class="sr-only">: Not provided by Yahoo Finance</span>');
 	});
 });
 
@@ -332,7 +351,31 @@ describe('PanelGrid', () => {
 	});
 });
 
+describe('SideLayout', () => {
+	it('puts the menu and the content on the Horizon grid: stacked on a phone, side by side from M', () => {
+		const menu = createRawSnippet(() => ({ render: () => '<nav>Menu</nav>' }));
+		const children = createRawSnippet(() => ({ render: () => '<main>Page</main>' }));
+		const body = html(SideLayout, { menu, children });
+		expect(body).toMatch(/<div class="frame grid-page grid[ "]/);
+		expect(body).toMatch(/<aside class="span-4 span-m-2 span-l-2 span-xl-3[ "][^>]*><nav>Menu<\/nav>/);
+		expect(body).toMatch(/<div class="content span-4 span-m-6 span-l-10 span-xl-13[ "][^>]*><main>Page<\/main>/);
+	});
+	it('fills every row of the grid at each size: the two spans add up to the column count', () => {
+		const spans = { m: [2, 6, 8], l: [2, 10, 12], xl: [3, 13, 16] } as const;
+		for (const [menu, content, columns] of Object.values(spans)) expect(menu + content).toBe(columns);
+	});
+});
+
 describe('classification views', () => {
+	it('draws the chain of standards as an ordered list, with the searchable ones marked', () => {
+		const body = html(ClassificationChain, {});
+		expect(body).toMatch(/<ol aria-labelledby="chain-caption"/);
+		const names = [...body.matchAll(/<strong>([^<]+)<\/strong>/g)].map((m) => m[1]);
+		expect(names).toEqual(CHAIN.map((s) => s.name));
+		expect(body.match(/>Searchable</g)).toHaveLength(3);
+		expect(body).toContain('= SBI 2008');
+	});
+
 	it('explains the abbreviations', () => {
 		const body = html(ClassificationGlossary, {});
 		expect(body).toMatch(/<dt[^>]*>SBI<\/dt>/);
@@ -344,7 +387,8 @@ describe('classification views', () => {
 		const trace: Trace = {
 			start: item('6419'),
 			nace21: [item('6419')],
-			nace2: [item('6419')],
+			nace2: [{ code: '6419', title: 'Overige geldverlenende instellingen' }],
+			nace: [{ nace21: item('6419'), nace2: [{ code: '6419', title: 'Overige geldverlenende instellingen' }] }],
 			isic4: [item('6419')],
 			isic31: [],
 			naics: [],
@@ -357,6 +401,34 @@ describe('classification views', () => {
 		expect(body).toContain('href="/companies?sic=6021"');
 		expect(body).toContain(`href="/?i=${encodeURIComponent('Banks (Regional)')}"`);
 		expect(body).toContain('12.5%');
+		expect(text(body)).toContain('SIC: 1');
+		expect(text(body)).toContain('Best match 12.5% · weak match');
+		expect(body).toMatch(/<input type="checkbox" name="i" value="Banks \(Regional\)" checked/);
+		expect(body).toContain('<form method="get" action="/">');
+		// the NACE step: both revisions side by side, NACE's dotted codes, the Dutch title marked as Dutch
+		expect(body).toContain('NACE Rev. 2.1 (= SBI 2025)');
+		expect(body).toContain('<code>64.19</code>');
+		expect(body).toContain('<span lang="nl">Overige geldverlenende instellingen</span>');
+	});
+
+	it('folds tiny and lower-ranked industries behind "Show all"', () => {
+		const m = (industry: string, companies: number, share: number) => ({ industry, companies, share });
+		const empty: readonly { code: string; title: string }[] = [];
+		const trace: Trace = {
+			start: { code: '5829', title: 'Other software publishing' },
+			nace21: empty,
+			nace2: empty,
+			nace: [],
+			isic4: empty,
+			isic31: empty,
+			naics: empty,
+			sic: empty,
+			damodaran: [m('Software', 852, 0.9), m('Brokerage', 0.6, 0.0004)]
+		};
+		const body = text(html(CrosswalkTrace, { trace }));
+		expect(body).toContain('clear match');
+		expect(body).toContain('Show all (1 more)');
+		expect(body).toContain('0.6 · &lt;0.1%');
 	});
 
 	it('says when no companies share the SIC codes', () => {
@@ -365,6 +437,7 @@ describe('classification views', () => {
 			start: empty,
 			nace21: [],
 			nace2: [],
+			nace: [],
 			isic4: [],
 			isic31: [],
 			naics: [],
@@ -424,6 +497,11 @@ describe('Treemap data table', () => {
 		expect(table).toContain('Name GDP Share of global');
 		expect(table).toContain('Beta 70 bn 35% Alpha 30 bn 15%');
 	});
+	it('shows the value and share together on each tile when there is room', () => {
+		const body = text(html(Treemap, props));
+		expect(body).toContain('Beta 70 bn · 35%');
+		expect(body).toContain('Alpha 30 bn · 15%');
+	});
 	it('leaves out an item without a value', () => {
 		expect(dataTable(html(Treemap, props))).not.toContain('Zero');
 	});
@@ -449,8 +527,13 @@ describe('Treemap with a band', () => {
 		const body = html(Treemap, props);
 		expect(body).toContain('href="/countries?band=2"');
 		expect(body).toContain('role="group"');
-		expect(text(body)).toContain('The grey tile is 2 smaller countries: click it to see them.');
-		expect(text(body)).not.toContain('Click a tile to select it');
+		expect(text(body)).toContain('Grey: 2 smaller countries, click to see them.');
+		expect(text(body)).not.toContain('Click a tile to select');
+	});
+	it('draws at the height asked for and can leave the caption out', () => {
+		const body = html(Treemap, { ...props, height: 300, caption: false });
+		expect(body).toContain('viewBox="0 0 720 300"');
+		expect(body).not.toContain('<figcaption');
 	});
 	it('lists every item in the data table, the band\'s and the smaller ones, but not the "more" tile', () => {
 		const table = dataTable(html(Treemap, props));

@@ -9,6 +9,7 @@ import {
 } from '$app/env/private';
 import { redirect } from '@sveltejs/kit';
 import { BYPASS_COOKIE, LEGACY_COOKIE_PATH, bypassToken, sessionCookieOptions } from '#lib/server/access';
+import { logEvent } from '#lib/server/events';
 import { finishSignIn } from '#lib/server/google';
 import {
 	OAUTH_COOKIE,
@@ -38,18 +39,18 @@ export const GET: RequestHandler = async ({ url, cookies, setHeaders }) => {
 	// single-use, whatever happens next
 	cookies.delete(OAUTH_COOKIE, { path: OAUTH_PATH });
 	if (!pending) {
-		console.warn('login failed reason=cookie');
+		logEvent('warn', 'login', { outcome: 'failed', reason: 'cookie' });
 		redirect(303, '/login?error=failed');
 	}
 
 	const result = await finishSignIn({ id: config.clientId, secret: config.clientSecret }, url, pending);
 	if (!result.ok) {
-		console.warn(`login failed reason=${result.reason}`);
+		logEvent('warn', 'login', { outcome: 'failed', reason: result.reason });
 		redirect(303, result.reason === 'unverified' ? '/login?error=denied' : '/login?error=failed');
 	}
 	const user = await userHash(result.email, config.sessionSecret);
 	if (!isAllowed(result.email, config.allowed)) {
-		console.warn(`login refused user=${user}`);
+		logEvent('warn', 'login', { outcome: 'refused', user_hash: user });
 		redirect(303, '/login?error=denied');
 	}
 
@@ -57,6 +58,6 @@ export const GET: RequestHandler = async ({ url, cookies, setHeaders }) => {
 	cookies.delete(SESSION_COOKIE, { path: LEGACY_COOKIE_PATH });
 	const token = bypassToken(ISR_BYPASS_TOKEN);
 	if (token) cookies.set(BYPASS_COOKIE, token, sessionCookieOptions());
-	console.info(`login allowed user=${user}`);
+	logEvent('info', 'login', { outcome: 'allowed', user_hash: user });
 	redirect(303, pending.from ?? HOME);
 };

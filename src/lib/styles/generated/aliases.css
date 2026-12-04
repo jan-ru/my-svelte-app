@@ -9,6 +9,15 @@
 	--border-subtle: var(--sapGroup_ContentBorderColor);
 	--critical: var(--sapCriticalColor);
 	--information: var(--sapInformativeColor);
+	--text-on-primary: var(--sapButton_Emphasized_TextColor);
+	--white: var(--sapBaseColor);
+	--ink: var(--sapNeutralTextColor);
+	--blue-60: var(--sapBrandColor);
+	--blue-70: var(--sapHighlightColor);
+	--grey-02: var(--sapBackgroundColor);
+	--grey-03: var(--sapHoverColor);
+	--grey-04: var(--sapGroup_ContentBorderColor);
+	--grey-07: var(--sapContent_LabelColor);
 	--space-2: var(--sapContent_Space_Tiny);
 	--space-4: var(--sapContent_Space_Small);
 	--space-8: var(--sapContent_Space_Medium);
@@ -20,4 +29,20 @@
 	--shadow-4: var(--sapContent_Shadow3);
 	--border-focus: var(--sapContent_FocusColor);
 	--focus-ring: var(--sapContent_FocusWidth);
+	--positive: var(--sapPositiveTextColor);
+	--positive-bg: var(--sapSuccessBackground);
+	--positive-border: var(--sapMessage_SuccessBorderColor);
+	--negative: var(--sapNegativeTextColor);
+	--negative-bg: var(--sapErrorBackground);
+	--negative-border: var(--sapMessage_ErrorBorderColor);
+	--critical-bg: var(--sapWarningBackground);
+	--critical-border: var(--sapMessage_WarningBorderColor);
+	--information-bg: var(--sapInformationBackground);
+	--information-border: var(--sapMessage_InformationBorderColor);
+	--blue-05: var(--sapButton_Selected_Background);
+	--blue-10: var(--sapButton_Information_Hover_Background);
+	--blue-90: var(--sapShell_SubBrand_TextColor);
+	--grey-01: var(--sapBackgroundColor);
+	--grey-05: var(--sapButton_BorderColor);
+	--grey-08: var(--sapShell_TextColor);
 }

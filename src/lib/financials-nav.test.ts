@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { navHref, parseNav } from './financials-nav';
+import { TABS, navHref, parseNav, tabAvailable } from './financials-nav';
 import { returnPath } from './return-path';
 
 const q = (s: string) => new URLSearchParams(s);
@@ -75,5 +75,24 @@ describe('source parameter', () => {
 		expect(navHref({ ...nav, source: 'yahoo' }, 'AAPL')).toBe(
 			'/financials?symbol=AAPL&tab=price&statement=income&period=annual&source=yahoo'
 		);
+	});
+});
+
+describe('tabAvailable', () => {
+	const available = (source: 'fmp' | 'yahoo' | 'eulerpool') =>
+		TABS.filter((t) => tabAvailable(source, t.id)).map((t) => t.id);
+	it('follows what each source serves', () => {
+		expect(available('fmp')).toEqual([
+			'financials',
+			'ratios',
+			'estimates',
+			'earnings',
+			'peers',
+			'news',
+			'price',
+			'company'
+		]);
+		expect(available('yahoo')).toEqual(['financials', 'news', 'price', 'company']);
+		expect(available('eulerpool')).toEqual(['financials', 'supply', 'price', 'company']);
 	});
 });

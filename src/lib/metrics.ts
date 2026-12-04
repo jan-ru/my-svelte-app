@@ -131,7 +131,8 @@ export function npmAuditCounts(report: unknown): Vulnerabilities | undefined {
 	return { scanner: 'npm-audit', critical, high, medium, low };
 }
 
-const pathOf = (url: unknown): string | undefined => {
+/** The path of a URL, such as a Lighthouse result's `requestedUrl`; undefined when it is not one. */
+export const urlPath = (url: unknown): string | undefined => {
 	if (typeof url !== 'string') return undefined;
 	try {
 		return new URL(url).pathname;
@@ -147,7 +148,7 @@ const score = (categories: unknown, key: string): number | undefined => {
 
 /** The category scores of the Lighthouse result for `path`; undefined when there is none or it scored nothing. */
 export function lighthouseScores(results: readonly unknown[], path = LIGHTHOUSE_PATH): LighthouseScores | undefined {
-	const result = results.find((r) => pathOf(field(r, 'requestedUrl')) === path);
+	const result = results.find((r) => urlPath(field(r, 'requestedUrl')) === path);
 	const categories = field(result, 'categories');
 	const entries = [
 		['performance', score(categories, 'performance')],

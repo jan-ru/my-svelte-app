@@ -11,9 +11,11 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  # The merge gate runs as three parallel jobs (#215): static checks, unit tests and the browser tests. The final job
+  # `test` waits for all three and is what the ruleset requires.
+  static:
     runs-on: ubuntu-latest
-    # read by the `metrics` job: a gate step that passed counted 0 errors
+    # read by the `metrics` job through `test`: a gate step that passed counted 0 errors
     outputs:
       check: ${{ steps.check.outcome }}
       lint: ${{ steps.lint.outcome }}
@@ -48,11 +50,52 @@ jobs:
         run: npm run lint
       - run: npm run format:check
       - run: npm run check:ts-only
+      # runtime dependencies only; dev tooling advisories don't ship to users
+      - run: npm audit --omit=dev --audit-level=high
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       # the json reporter keeps the counts for metrics.json; default and github-actions are Vitest's own defaults in CI
       - run: npm run test:coverage -- --reporter=default --reporter=github-actions --reporter=json --outputFile.json=reports/vitest.json
+      # whatever ran keeps its report for the `metrics` job; a suite that never ran shows as not measured
+      - name: Keep the reports for metrics.json
+        if: always() && github.event_name == 'push' && github.repository == 'jan-ru/my-svelte-app'
+        run: |
+          mkdir -p reports
+          cp coverage/coverage-summary.json reports/ || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && github.event_name == 'push' && github.repository == 'jan-ru/my-svelte-app'
+        with:
+          name: metrics-input-test-unit
+          path: reports/
+          retention-days: 1
+          if-no-files-found: ignore
+
+  # Browser smoke tests on the production build: page errors, CSP blocks, login, upload and axe (see e2e/).
+  # Playwright's own image already holds Chromium and the system libraries it needs, so nothing is apt-installed (#215).
+  # Its tag must match @playwright/test in package-lock.json; src/lib/playwright-pin.test.ts checks that.
+  e2e:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      # the runner's own user, so the checkout and npm's cache belong to it (Playwright's docs for GitHub Actions)
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # the image brings its own Node (26); the project builds on its pinned LTS line
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npm run build
-      # browser smoke tests on the production build: page errors, CSP blocks, login, upload and axe (see e2e/)
-      - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- --reporter=github,list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: reports/playwright.json
@@ -64,21 +107,33 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
-      # runtime dependencies only; dev tooling advisories don't ship to users
-      - run: npm audit --omit=dev --audit-level=high
-      # whatever ran keeps its report for the `metrics` job; a suite that never ran shows as not measured
-      - name: Keep the reports for metrics.json
-        if: always() && github.event_name == 'push' && github.repository == 'jan-ru/my-svelte-app'
-        run: |
-          mkdir -p reports
-          cp coverage/coverage-summary.json reports/ || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && github.event_name == 'push' && github.repository == 'jan-ru/my-svelte-app'
         with:
-          name: metrics-input-test
+          name: metrics-input-test-e2e
           path: reports/
           retention-days: 1
           if-no-files-found: ignore
+
+  # The one required check: the ruleset binds to this name, so do not rename it (docs/workflows.md). It passes only
+  # when all three jobs passed; a job that failed, was cancelled or skipped fails it.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs: [static, unit, e2e]
+    outputs:
+      check: ${{ needs.static.outputs.check }}
+      lint: ${{ needs.static.outputs.lint }}
+    steps:
+      - name: static, unit and e2e all passed
+        env:
+          STATIC: ${{ needs.static.result }}
+          UNIT: ${{ needs.unit.result }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          echo "static: $STATIC, unit: $UNIT, e2e: $E2E"
+          [ "$STATIC" = success ] && [ "$UNIT" = success ] && [ "$E2E" = success ]
 
   # Not part of the required `test` check: Lighthouse scores wobble on shared runners, so it reports without blocking merges.
   lighthouse:
@@ -92,7 +147,15 @@ jobs:
       - run: npm ci
       - run: npm run build
       # serves the production build with `vite preview` and audits the public pages (see lighthouserc.json)
-      - run: npx --yes @lhci/cli@0.15.1 autorun
+      - id: lhci
+        run: npx --yes @lhci/cli@0.15.1 autorun
+      # Every page's scores against the latest release's lighthouse.json, as a table in the job summary; a drop is a
+      # warning, never a failure (#224). Runs also when autorun failed an assertion, which is when it matters most.
+      - name: Lighthouse by page, against the latest release
+        if: ${{ !cancelled() && (steps.lhci.outcome == 'success' || steps.lhci.outcome == 'failure') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/lighthouse-report.ts .lighthouseci --against latest
       # .lighthouseci is a hidden directory, which upload-artifact skips, so the results are copied out first
       - name: Keep the results for metrics.json
         if: always() && github.event_name == 'push' && github.repository == 'jan-ru/my-svelte-app'
@@ -121,11 +184,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
-      # a job that died before uploading leaves no reports: what it measures shows as not measured
+      # a job that died before uploading leaves no reports: what it measures shows as not measured.
+      # `unit` and `e2e` each upload theirs; merged, they are the one reports/test/ that build-metrics.ts reads.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
-          name: metrics-input-test
+          pattern: metrics-input-test-*
+          merge-multiple: true
           path: reports/test
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true

@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
 	FMP_SUPPORTS_TTM,
+	PROVIDERS,
 	effectivePeriod,
 	isUsListing,
+	notOfferedMessage,
 	offeredSources,
 	parseSource,
 	periodAvailable,
+	providersOf,
 	resolveSource,
+	sourceCan,
 	sourceKeyName,
 	sourceLabel
 } from './source';
@@ -96,5 +100,39 @@ describe('offeredSources', () => {
 		expect(offeredSources('AAPL').map((s) => s.id)).toContain('fmp');
 		expect(offeredSources('ASML.AS').map((s) => s.id)).not.toContain('fmp');
 		expect(offeredSources('ASML.AS').length).toBeGreaterThan(0);
+	});
+});
+
+describe('the provider catalogue (#230)', () => {
+	it('derives who serves a model from the declared models', () => {
+		expect(providersOf('statement').map((p) => p.id)).toEqual(['fmp', 'yahoo', 'eulerpool']);
+		expect(providersOf('news').map((p) => p.id)).toEqual(['fmp', 'yahoo']);
+		expect(providersOf('supplyChain').map((p) => p.id)).toEqual(['eulerpool']);
+		expect(sourceCan('yahoo', 'ratios')).toBe(false);
+		expect(sourceCan('fmp', 'ratios')).toBe(true);
+	});
+	it('says who serves a model the source lacks, and adds "for a US ticker" only when all of them are US only', () => {
+		expect(notOfferedMessage('Ratios are', 'ratios', 'yahoo')).toBe(
+			'Ratios are only available from Financial Modeling Prep, not Yahoo Finance. Choose FMP for a US ticker.'
+		);
+		expect(notOfferedMessage('Company news is', 'news', 'eulerpool')).toBe(
+			'Company news is only available from Financial Modeling Prep or Yahoo Finance, not Eulerpool. Choose FMP or Yahoo Finance.'
+		);
+		expect(notOfferedMessage('The supply chain is', 'supplyChain', 'fmp')).toBe(
+			'The supply chain is only available from Eulerpool, not Financial Modeling Prep. Choose Eulerpool.'
+		);
+	});
+	it('says plainly when no other source serves it', () => {
+		expect(notOfferedMessage('Quality scores are', 'quality', 'eulerpool')).toBe(
+			'Quality scores are not available from Eulerpool.'
+		);
+	});
+	it('keeps the full name, the website and the US-only flag per provider', () => {
+		expect(PROVIDERS.map((p) => [p.id, p.usOnly])).toEqual([
+			['fmp', true],
+			['yahoo', false],
+			['eulerpool', false]
+		]);
+		for (const p of PROVIDERS) expect(p.website).toMatch(/^https:\/\//);
 	});
 });

@@ -4,6 +4,50 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+## [2026.12.04] — 2026-12-04
+
+13 merged PRs (#198, #206 to #214, #216 to #218). The through-line is **pages that lead with the answer, and a merge gate that takes 78 seconds instead of 129**: Find industry, Countries and the Financials headings say what they show up front, Valuation gains a country set, and CI runs its checks side by side.
+
+### Explore
+
+- **Find industry** puts the answer first (#206, closes #202): the Damodaran industries straight after the SBI heading, with share bars, a match confidence ("clear", "mixed" or "weak") and *Compare selected industries* on Multiples. The mapping chain folds into one line. Search ranks exact codes first and shows each result's level. The two directions are tabs; `dir` is a public query parameter.
+- **Countries** fits on one screen (#211, closes #201): a lower treemap, tiles coloured by Damodaran region with a legend, one line saying what the percentages are of, and a year after the name of a country whose GDP is 3 or more years older than the newest.
+- Treemap tiles on Countries and Industries show their share next to the value, `70 bn · 35%` (#209).
+
+### Financials and Valuation
+
+- The heading names the company, its exchange and ticker, for example *ABN AMRO Bank N.V. (Amsterdam:ABN.AS)* (#212, closes #134).
+- The side menu disables, with the reason, the tabs the chosen data source cannot show (#208, closes #135).
+- **Valuation** gets a country set (#214, closes #204): a Damodaran region, or countries the analyst picks, with the number of companies in the set. The page says which region the company's country falls in, and that a custom set is counted but not turned into a multiple. The set is in the URL.
+
+### Development
+
+- The merge gate runs as three jobs side by side, `static`, `unit` and `e2e`, with a final `test` job as the required check (#217). The browser tests run in Playwright's container image, so nothing is installed for the browser; a test keeps its tag on the installed Playwright version. The gate went from about 129 to 78 seconds.
+- The two slowest unit tests are faster: the company-list check from 1.4 s to 76 ms (#216).
+- `npm run lint:fast` (ESLint with a cache, for local use only) and `npm run test:changed` (only the tests affected by uncommitted changes) (#218).
+- `npm test` runs `svelte-kit sync` first, so it no longer fails after a fresh `npm install` (#198).
+- Svelte 5.60.0 and SvelteKit 3.4.1 (#207). The Cloudflare plugin is enabled for Claude Code in the project (#210).
+- The README and `docs/pages.md` list the pages in menu order and describe page access and Settings (#213).
+
+## [2026.11.29] — 2026-11-29
+
+5 merged PRs (#189, #192 to #195). The through-line is **a home page that says what it shows, and a menu from broad to narrow**: the Multiples selection appears as chips with a chart or table view, the menubar starts with Explore, and every sign-in asks which Google account to use.
+
+### Multiples
+
+- The chosen multiples, regions and industries appear as chips above the chart (#194, closes #191), in the cached anonymous view too, so it says what it shows.
+- A *Chart | Table* switch shows the same figures as one table per panel, each value with its number of firms. A value from fewer than 10 firms is marked `*`. The chart's *Show data* table shows the number of firms as well. There is no CSV download.
+- The choice is `v=table` in the URL (the chart is the default and leaves it out). The switch is two links, so it works without JavaScript. `v` is the home page's only public query parameter: it is in `ISR_ALLOW_QUERY`, so the cache holds a chart and a table copy. The docs say so (#195).
+
+### Navigation and login
+
+- The menubar reads Explore · Multiples · Financials · Valuation, from broad to narrow (#192, closes #190). Multiples stays the home page. About moves to the right beside Log in / Log out, and an admin gets Settings as a gear icon there. The About page's cards follow the same order.
+- Sign in with Google shows Google's account chooser every time (`prompt=select_account`, #189), so signing out and in again is visible, and an admin can switch accounts to test someone else's access.
+
+### Development
+
+- `.gitattributes` keeps text files LF in every working copy (#193). On Windows with `core.autocrlf=true`, four tests that read committed files and `prettier --check` failed locally while CI passed. An existing Windows clone needs its files checked out again once.
+
 ## [2026.11.27] — 2026-11-27
 
 3 merged PRs (#185 to #187). The through-line is **who may use which page, and an About page that maps the site**: signed-in people now get the pages an admin grants them, edited on an admin-only Settings page, and About is redesigned on Horizon cards.

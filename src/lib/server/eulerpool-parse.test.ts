@@ -175,6 +175,7 @@ describe('parseEulerpoolProfile', () => {
 		expect(parseEulerpoolProfile(overview)).toEqual({
 			name: 'ASML Holding NV',
 			exchange: null,
+			exchangeShort: null,
 			sector: 'Information Technology',
 			industry: 'Semiconductors & Semiconductor Equipment',
 			country: 'NL',

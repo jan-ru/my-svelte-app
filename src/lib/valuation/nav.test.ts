@@ -5,6 +5,8 @@ import {
 	DEFAULT_MULTIPLES,
 	DEFAULT_REGION,
 	MAX_PEERS,
+	caseFileHref,
+	kvkAction,
 	parseValuationNav,
 	uploadAction,
 	valuationHref,
@@ -22,8 +24,13 @@ describe('parseValuationNav', () => {
 			peers: [],
 			multiples: DEFAULT_MULTIPLES,
 			region: DEFAULT_REGION,
+			countries: [],
+			setName: '',
 			industry: null,
-			overrides: {}
+			overrides: {},
+			case: null,
+			sbi: null,
+			why: ''
 		});
 	});
 	it('reads a full query', () => {
@@ -39,9 +46,14 @@ describe('parseValuationNav', () => {
 			peers: ['BESI.AS', 'NVDA'],
 			multiples: ['ev_ebitda', 'pe_forward'],
 			region: 'europe',
+			countries: [],
+			setName: '',
 			industry: 'Semiconductor',
 			overrides: {},
-			source: 'yahoo'
+			source: 'yahoo',
+			case: null,
+			sbi: null,
+			why: ''
 		});
 	});
 	it('splits typed peers, drops invalid ones, duplicates and the company itself, and caps the list', () => {
@@ -67,9 +79,32 @@ describe('parseValuationNav', () => {
 			peers: [],
 			multiples: DEFAULT_MULTIPLES,
 			region: DEFAULT_REGION,
+			countries: [],
+			setName: '',
 			industry: null,
-			overrides: {}
+			overrides: {},
+			case: null,
+			sbi: null,
+			why: ''
 		});
+	});
+});
+
+describe('custom country set', () => {
+	const COUNTRIES = ['Netherlands', 'Germany', 'Belgium'];
+	it('keeps known countries only, sorted and without duplicates, with the name', () => {
+		const nav = parseValuationNav(
+			sp('cs=Netherlands&cs=Mars&cs=Germany&cs=Netherlands&csname=  Branch countries  '),
+			[],
+			COUNTRIES
+		);
+		expect(nav.countries).toEqual(['Germany', 'Netherlands']);
+		expect(nav.setName).toBe('Branch countries');
+	});
+	it('drops the name without countries, and round-trips through the URL', () => {
+		expect(parseValuationNav(sp('csname=Lonely'), [], COUNTRIES).setName).toBe('');
+		const nav = parseValuationNav(sp('symbol=ABN.AS&m=ps&cs=Belgium&cs=Netherlands&csname=Benelux'), [], COUNTRIES);
+		expect(parseValuationNav(new URL(valuationHref(nav), 'http://x.test').searchParams, [], COUNTRIES)).toEqual(nav);
 	});
 });
 
@@ -149,5 +184,53 @@ describe('valuationLink', () => {
 		expect(valuationLink('ASML.AS', 'yahoo')).toBe('/financials/valuation?symbol=ASML.AS&source=yahoo');
 		expect(valuationLink('AAPL')).toBe('/financials/valuation?symbol=AAPL');
 		expect(valuationLink('')).toBe('/financials/valuation');
+	});
+});
+
+describe('case mode (#203)', () => {
+	const extract = {
+		name: 'Voorbeeld B.V.',
+		kvk: '12345678',
+		activities: [
+			{ code: '62010', title: 'Ontwikkelen van software', main: true },
+			{ code: '6202', title: 'Advisering op het gebied van IT', main: false }
+		]
+	};
+	const base = parseValuationNav(sp(''));
+	it('round-trips a case, its included classes (the empty marker included) and the reason', () => {
+		const nav = { ...base, case: extract, sbi: ['6210', '6220'], why: 'Mostly consulting' };
+		const back = parseValuationNav(new URL(valuationHref(nav), 'http://x.test').searchParams);
+		expect(back.case).toEqual(extract);
+		expect(back.sbi).toEqual(['6210', '6220']);
+		expect(back.why).toBe('Mostly consulting');
+	});
+	it('keeps "none included" apart from "the default"', () => {
+		const none = parseValuationNav(
+			new URL(valuationHref({ ...base, case: extract, sbi: [] }), 'http://x.test').searchParams
+		);
+		expect(none.sbi).toEqual([]);
+		const fresh = parseValuationNav(
+			new URL(valuationHref({ ...base, case: extract, sbi: null }), 'http://x.test').searchParams
+		);
+		expect(fresh.sbi).toBeNull();
+	});
+	it('ignores sbi and why outside a case, and a case value that was tampered with', () => {
+		expect(parseValuationNav(sp('sbi=6201&why=x'))).toMatchObject({ case: null, sbi: null, why: '' });
+		expect(parseValuationNav(sp('case=bm90LWEtY2FzZQ&sbi=6201')).case).toBeNull();
+	});
+	it('starts a new case from the KvK upload without the old case, its reason or its sector', () => {
+		const nav = { ...base, case: extract, sbi: ['6210'], why: 'x', industry: 'Software (System & Application)' };
+		const query = new URLSearchParams(kvkAction(nav).replace(/^\?\/kvk&/, ''));
+		expect(kvkAction(nav).startsWith('?/kvk&')).toBe(true);
+		expect([query.has('case'), query.has('sbi'), query.has('why'), query.has('industry')]).toEqual([
+			false,
+			false,
+			false,
+			false
+		]);
+	});
+	it('links the case file with the same query as the page', () => {
+		const nav = { ...base, case: extract, sbi: ['6210'] };
+		expect(caseFileHref(nav)).toBe(`/financials/valuation/case?${valuationHref(nav).split('?')[1] ?? ''}`);
 	});
 });

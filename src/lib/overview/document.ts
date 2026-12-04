@@ -46,6 +46,8 @@ th, td { border-bottom: 1px solid #ddd; padding: 1.2mm 2mm; text-align: left; ve
 td p { margin: 0; }
 .figures .mark { width: 5mm; color: #5f9b72; }
 .figures .mark.bad { color: #c0392b; }
+.lighthouse td:not(:first-child), .lighthouse th:not(:first-child) { text-align: right; }
+.lighthouse td.bad { color: #c0392b; font-weight: 600; }
 .roadmap th:first-child { width: 24mm; }
 .roadmap td, .roadmap th { width: 25%; }
 ul { margin: 0; padding-left: 4mm; }

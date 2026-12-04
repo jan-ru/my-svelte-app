@@ -26,6 +26,7 @@ const html = <C extends Component<any>>(component: C, props: ComponentProps<C>):
 const profile: Profile = {
 	name: 'Apple Inc.',
 	exchange: 'NASDAQ',
+	exchangeShort: 'NASDAQ',
 	sector: 'Technology',
 	industry: 'Consumer Electronics',
 	country: 'US',

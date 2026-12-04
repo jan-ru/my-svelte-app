@@ -18,7 +18,7 @@ What keeps the code healthy, what CI enforces and what to watch. The block marke
 | Tests | Coverage floor on `src/lib`: 95% statements, lines and functions, 85% branches | 🟢 | `npm run test:coverage` in CI |
 | Dependencies | No high or critical advisories in runtime dependencies | 🟢 | `npm audit --omit=dev --audit-level=high` in CI |
 | Browser | Every page loads in Chromium without page or CSP errors and with no serious axe violations; login and upload work, also with JavaScript off | 🟢 | `npm run test:e2e` (Playwright) in CI |
-| Public pages | Accessibility, best practices and SEO at least 0.9, performance 0.8 (warning) | 🟡 | Lighthouse CI, a non-required job |
+| Public pages | Accessibility, best practices and SEO at least 0.9, performance 0.8 (warning); each page's change against the last release is reported | 🟡 | Lighthouse CI, a non-required job; per page in `lighthouse.json` at each release ([workflows](../workflows.md#lighthouse-by-page)) |
 | Live data | The NYU workbooks still resolve every multiple | 🟡 | `check-data.yml`, monthly, not on PRs |
 | API docs | TypeDoc builds `src/lib` with warnings as errors | 🟢 | `docs.yml`, on PRs that touch it; deploys at a release tag or by hand |
 
@@ -45,9 +45,11 @@ The rules bind new and changed code; existing code is not rewritten only to matc
 
 ## What to watch
 
-- **SheetJS** comes from `cdn.sheetjs.com` and Dependabot cannot update it. Check for a new release now and then.
+- **SheetJS** (`xlsx`) comes from `cdn.sheetjs.com` on purpose: SheetJS stopped publishing to npm after 0.18.5, and the npm copy has known advisories. Dependabot cannot watch it, so `check-sheetjs.yml` does, monthly (#222): it compares the installed version with the newest release tag on git.sheetjs.com and asks GitHub's advisory database about it, and on either finding it opens an issue with the upgrade steps (or comments on the one still open). The repository owner reviews that issue. The lockfile pins the tarball's `integrity` hash, so `npm ci` refuses a changed download. To run it by hand: `npm run check:sheetjs`.
 - **Yahoo Finance** goes through the unofficial yahoo-finance2 package and can break without notice. A symbol counts as unknown only when Yahoo's own not-found wording matches (`NOT_FOUND` in `yahoo.ts`); if Yahoo changes that wording, a real not-found shows as "unavailable" until it is updated, which is the safer direction (#33, #138).
 - **TypeDoc** supports TypeScript up to 6.0.x, so TypeScript 7 waits for it.
 - **Svelte components** are covered by render tests but not by TypeDoc, and there is no DOM test library; behaviour in a browser is covered by the Playwright smoke tests in `e2e/`.
 - **Vercel Analytics and Speed Insights** are loaded through their generic entry points in `+layout.svelte`, because their `/sveltekit` entry points import `$app/stores`, which SvelteKit 3 removed. Switch back when they support SvelteKit 3.
 - **Playwright** is pinned exactly, and `playwright-core` follows it through `overrides`, so `@axe-core/playwright` uses the same copy.
+- **`tar` under `@mapbox/node-pre-gyp`** is lifted to 8.x through `overrides`, outside node-pre-gyp's `^7.4.0` range, because every fix for tar's high-severity advisories is in 8.x. The Vercel adapter's file tracer (`@vercel/nft`) uses node-pre-gyp only to locate binaries; tar is loaded only by node-pre-gyp's install and package commands, which the build never runs. Drop the override when node-pre-gyp moves to tar 8.
+- **`minimatch` under TypeDoc** stays at 10.x with two moderate advisories (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4), the only ones `npm audit` reports. The fixes are in 11.x, which removed `matchOne` that TypeDoc 0.28 calls, so an override breaks `npm run docs`. Both need attacker-chosen glob patterns; TypeDoc reads only the patterns in `typedoc.json`, at build time. Update when TypeDoc moves to minimatch 11.

@@ -70,6 +70,15 @@ describe('valuation load', () => {
 			expect.objectContaining({ authed: true, rawSymbol: 'asml.as', apiKey: 'KEY', eulerpoolKey: 'EKEY' })
 		);
 	});
+	it('builds the peer-group screen for the chosen sector over the country set, and only then', async () => {
+		const { data } = await run('?industry=Semiconductor&region=europe', true);
+		const screen = data.peerScreen as { industry: string; columns: { countries: string[] }[] } | null;
+		expect(screen?.industry).toBe('Semiconductor');
+		const set = (data.countrySet as { countries: string[] }).countries;
+		expect(screen?.columns.flatMap((c) => c.countries).every((c) => set.includes(c))).toBe(true);
+		expect((await run('?region=europe', true)).data.peerScreen).toBeNull();
+		expect((await run('?industry=Semiconductor', false)).data.peerScreen).toBeNull();
+	});
 	it('does not load the industry list for a visitor without a session', async () => {
 		const { data } = await run('?industry=Semiconductor', false);
 		expect(getIndustries).not.toHaveBeenCalled();

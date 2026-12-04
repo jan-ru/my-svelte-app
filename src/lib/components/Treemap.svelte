@@ -13,7 +13,9 @@
 		note = '',
 		groups,
 		measureLabel,
-		total
+		total,
+		height = 420,
+		caption = true
 	}: {
 		items: TreemapItem[];
 		/** Every item, for the data table, when `items` is one band of them; the "more" tile is never listed. */
@@ -29,10 +31,14 @@
 		measureLabel: string;
 		/** The global total the percentages in the table refer to. */
 		total: number;
+		/** The height of the 720-wide drawing: lower makes a wider map that fits on one screen beside the page header. */
+		height?: number;
+		/** Show the caption above the map; turn it off when the page already says what area and percentages mean. */
+		caption?: boolean;
 	} = $props();
 
 	const W = 720;
-	const H = 420;
+	const H = $derived(height);
 	const HEADER = 18;
 	const layout = $derived(
 		groups
@@ -79,9 +85,8 @@
 		activeItem
 			? `${activeItem.label}${groupLabel(activeItem.id) ? ` (${groupLabel(activeItem.id)})` : ''}: ${format(activeItem.value)} ${activeItem.value === 1 && measureLabel === 'companies' ? 'company' : measureLabel} (${percent(activeItem.value)} of global)`
 			: (selectable
-					? 'Click a tile to select it, or a selected tile to remove it. Hover or focus a tile for its name and share.'
-					: 'Hover over, focus or tap a tile for its name and share.') +
-					(more ? ` The grey tile is ${more.label}: click it to see them.` : '')
+					? 'Click a tile to select or remove it; hover for its name and share.'
+					: 'Hover or tap a tile for its name and share.') + (more ? ` Grey: ${more.label}, click to see them.` : '')
 	);
 	const LINE = 12;
 	const columns = $derived([
@@ -99,7 +104,8 @@
 {#snippet tile(r: { id: string; x: number; y: number; w: number; h: number }, item: TreemapItem)}
 	{@const room = Math.floor((r.h - 6) / LINE)}
 	{@const lines = wrap(item.label, r.w, Math.min(2, room))}
-	{@const value = lines.length > 0 && room > lines.length ? fit(tileFormat(item.value), r.w, 5.8) : ''}
+	{@const value =
+		lines.length > 0 && room > lines.length ? fit(`${tileFormat(item.value)} · ${percent(item.value)}`, r.w, 5.8) : ''}
 	{@const on = selected.includes(r.id)}
 	<!-- a <g> root keeps the snippet in the SVG namespace: with <title> in it, Svelte would otherwise build HTML
 	elements on client-side navigation, which draw nothing and cannot be clicked -->
@@ -109,13 +115,14 @@
 			y={r.y}
 			width={r.w}
 			height={r.h}
-			fill={item.fill ?? '#B3D6FF'}
+			class="cell"
+			class:on
+			style:fill={item.fill ?? 'var(--chart-fill)'}
 			fill-opacity={dim && !on && r.id !== MORE_ID ? 0.45 : 1}
-			stroke={on ? '#1D2D3E' : '#FFFFFF'}
 			stroke-width={on ? 3 : 2}
 		/>
 		{#if r.w > 6 && r.h > 6}
-			<rect class="edge" x={r.x + 1.5} y={r.y + 1.5} width={r.w - 3} height={r.h - 3} fill="none" stroke="#1D2D3E" />
+			<rect class="edge" x={r.x + 1.5} y={r.y + 1.5} width={r.w - 3} height={r.h - 3} fill="none" />
 		{/if}
 		<title
 			>{item.label}{groupLabel(item.id) ? ` (${groupLabel(item.id)})` : ''}: {format(item.value)} ({percent(
@@ -123,10 +130,10 @@
 			)})</title
 		>
 		{#each lines as line, i (i)}
-			<text x={r.x + 5} y={r.y + 5 + LINE * (i + 1) - 2} fill="#1D2D3E" font-size="11" font-weight="600">{line}</text>
+			<text x={r.x + 5} y={r.y + 5 + LINE * (i + 1) - 2} class="label" font-size="11" font-weight="600">{line}</text>
 		{/each}
 		{#if value}
-			<text x={r.x + 5} y={r.y + 5 + LINE * (lines.length + 1) - 2} fill="#1D2D3E" font-size="10">{value}</text>
+			<text x={r.x + 5} y={r.y + 5 + LINE * (lines.length + 1) - 2} class="label" font-size="10">{value}</text>
 		{/if}
 	</g>
 {/snippet}
@@ -137,16 +144,18 @@
 	head: string
 )}
 	<g>
-		<rect x={g.x} y={g.y} width={g.w} height={g.h} fill={meta.fill} stroke="#FFFFFF" stroke-width="2" />
+		<rect class="cell" x={g.x} y={g.y} width={g.w} height={g.h} style:fill={meta.fill} stroke-width="2" />
 		<title>{meta.label}: {format(g.value)} ({percent(g.value)})</title>
 		{#if head}
-			<text x={g.x + 5} y={g.y + 13} fill={readableOn(meta.fill)} font-size="11" font-weight="700">{head}</text>
+			<text x={g.x + 5} y={g.y + 13} style:fill={readableOn(meta.fill)} font-size="11" font-weight="700">{head}</text>
 		{/if}
 	</g>
 {/snippet}
 
 <figure>
-	<figcaption>Area shows {measureLabel}. Percentages are of the global total.{note ? ` ${note}` : ''}</figcaption>
+	{#if caption}
+		<figcaption>Area shows {measureLabel}. Percentages are of the global total.{note ? ` ${note}` : ''}</figcaption>
+	{/if}
 	<svg viewBox="0 0 {W} {H}" role={linked ? 'group' : 'img'} aria-label={summary}>
 		{#each layout.groups as g (g.id)}
 			{@const meta = groupById.get(g.id)}
@@ -200,7 +209,18 @@
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-md);
 	}
+	/* Structural colours read tokens, so they can follow a theme; the data fills (size.ts) stay fixed colours. */
+	.cell {
+		stroke: var(--chart-tile-border);
+	}
+	.cell.on {
+		stroke: var(--chart-label);
+	}
+	.label {
+		fill: var(--chart-label);
+	}
 	.edge {
+		stroke: var(--chart-label);
 		stroke-opacity: 0.25;
 		stroke-width: 1;
 		pointer-events: none;

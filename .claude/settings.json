@@ -1,15 +1,4 @@
 {
-	"extraKnownMarketplaces": {
-		"svelte": {
-			"source": {
-				"source": "github",
-				"repo": "sveltejs/ai-tools"
-			}
-		}
-	},
-	"enabledPlugins": {
-		"svelte@svelte": true
-	},
 	"permissions": {
 		"allow": [
 			"Bash(npm run check)",
@@ -36,5 +25,17 @@
 			"mcp__claude_ai_Claude_Docs__read",
 			"mcp__claude_ai_Vercel__list_deployments"
 		]
+	},
+	"enabledPlugins": {
+		"svelte@svelte": true,
+		"cloudflare@anthropic-plugin-directory": true
+	},
+	"extraKnownMarketplaces": {
+		"svelte": {
+			"source": {
+				"source": "github",
+				"repo": "sveltejs/ai-tools"
+			}
+		}
 	}
 }

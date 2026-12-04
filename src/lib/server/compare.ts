@@ -1,7 +1,9 @@
 import { MULTIPLES, type Family } from '../catalog';
 import type { Selection } from '../params';
 import { createCache } from './cache';
+import { errorType, logEvent } from './events';
 import { MissingColumnError, fetchWorkbook, pickColumn, type Cell, type WorkbookData } from './nyu';
+import { observed } from './source-call';
 
 export interface Comparison {
 	/** Most recent "Date updated" among the workbooks used. */
@@ -14,10 +16,13 @@ export interface Comparison {
 
 export type WorkbookLoader = (family: Family, regionId: string) => Promise<WorkbookData>;
 
-const cache = createCache<WorkbookData>({ ttlMs: 24 * 60 * 60 * 1000 });
+const cache = createCache<WorkbookData>({
+	ttlMs: 24 * 60 * 60 * 1000,
+	label: { source: 'nyu', operation: 'workbook' }
+});
 
 export const loadWorkbook: WorkbookLoader = (family, regionId) =>
-	cache.get(`${family}:${regionId}`, () => fetchWorkbook(family, regionId));
+	cache.get(`${family}:${regionId}`, () => observed('nyu', 'workbook', () => fetchWorkbook(family, regionId)));
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -37,7 +42,12 @@ export async function getComparison(selection: Selection, load: WorkbookLoader =
 			try {
 				loaded.set(key, await load(family, regionId));
 			} catch (error) {
-				console.error(`could not load NYU workbook ${key}`, error);
+				logEvent('error', 'nyu_load_failed', {
+					part: 'workbook',
+					family,
+					region: regionId,
+					error_type: errorType(error)
+				});
 				loaded.set(key, error instanceof Error ? error : new Error(String(error)));
 			}
 		})

@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { formatShare, searchSbi, trace, type Crosswalk } from './crosswalk';
+import {
+	CHAIN,
+	chainSummary,
+	confidence,
+	formatCompanies,
+	formatShare,
+	matchRank,
+	naceCode,
+	searchNace2,
+	searchSbi,
+	splitMatches,
+	trace,
+	type Crosswalk,
+	type Match
+} from './crosswalk';
 
 const data: Crosswalk = {
 	generated: '2026-10-25',
@@ -13,7 +27,7 @@ const data: Crosswalk = {
 		'5811': { level: 4, section: 'J', nl: 'Boeken', en: 'Book publishing' }
 	},
 	sbi25ToNace2: { '1011': ['1010'], '1012': ['1010'], '5811': ['5811'] },
-	nace2Titles: {},
+	nace2Titles: { '1010': 'Slachterijen en vleesverwerking', '5811': 'Uitgeverijen van boeken' },
 	nace2ToIsic4: { '1010': '1010', '5811': '5811' },
 	isic4ToIsic31: { '1010': ['1511'], '5811': ['2211', '2212'] },
 	isic31Titles: { '1511': 'Meat', '2211': 'Books', '2212': 'Newspapers' },
@@ -146,5 +160,115 @@ describe('formatShare', () => {
 	it('shows a share as a percentage with one decimal', () => {
 		expect(formatShare(0.125)).toBe('12.5%');
 		expect(formatShare(1)).toBe('100.0%');
+	});
+});
+
+describe('search ranking', () => {
+	it('ranks the exact code, a code prefix, the phrase, all words, then words in an "except" clause', () => {
+		expect(matchRank('582', 'Software publishing', '', '582')).toBe(0);
+		expect(matchRank('5821', 'Software publishing', '', '582')).toBe(1);
+		expect(matchRank('582', 'Software publishing', '', 'software')).toBe(2);
+		expect(matchRank('582', 'Publishing of software', '', 'software publishing')).toBe(3);
+		expect(matchRank('581', 'Publishing of books, except software publishing', '', 'software')).toBe(4);
+		expect(matchRank('581', 'Publishing of books', '', 'software')).toBeNull();
+		expect(matchRank('581', 'Publishing of books', '', ' ')).toBeNull();
+	});
+	it('puts the best match first and keeps the SBI level', () => {
+		const withExcept: Crosswalk = {
+			...data,
+			sbi25: {
+				'581': { level: 3, section: 'J', nl: '', en: 'Publishing of books, except software publishing' },
+				'582': { level: 3, section: 'J', nl: '', en: 'Software publishing' }
+			}
+		};
+		expect(searchSbi(withExcept, 'software')).toEqual([
+			{ code: '582', title: 'Software publishing', level: 3 },
+			{ code: '581', title: 'Publishing of books, except software publishing', level: 3 }
+		]);
+	});
+});
+
+describe('industry matches', () => {
+	const m = (industry: string, companies: number, share: number): Match => ({ industry, companies, share });
+
+	it('formats tiny shares and fractional counts without misleading zeros', () => {
+		expect(formatShare(0.0004)).toBe('<0.1%');
+		expect(formatShare(0)).toBe('0.0%');
+		expect(formatCompanies(0.6)).toBe('0.6');
+		expect(formatCompanies(3)).toBe('3');
+		expect(formatCompanies(1234.4)).toBe('1,234');
+	});
+	it('shows the top matches and folds the rest and the tiny ones away', () => {
+		const list = [m('A', 50, 0.5), m('B', 30, 0.3), m('C', 19.95, 0.1995), m('D', 0.05, 0.0005)];
+		expect(splitMatches(list, 2).top.map((x) => x.industry)).toEqual(['A', 'B']);
+		expect(splitMatches(list, 2).rest.map((x) => x.industry)).toEqual(['C', 'D']);
+		expect(splitMatches(list, 8, 0.001).top.map((x) => x.industry)).toEqual(['A', 'B', 'C']);
+	});
+	it('labels how clear the best match is', () => {
+		expect(confidence([])).toBeNull();
+		expect(confidence([m('A', 7, 0.7)])?.level).toBe('clear');
+		expect(confidence([m('A', 5, 0.52)])).toEqual({ level: 'mixed', label: 'mixed match', share: 0.52 });
+		expect(confidence([m('A', 2, 0.2)])?.level).toBe('weak');
+	});
+	it('summarises the chain with the codes reached at each step', () => {
+		const t = trace(data, '5811');
+		expect(t && chainSummary(t).map((s) => `${s.label}: ${String(s.count)}`)).toEqual([
+			'NACE 2.1: 1',
+			'SBI 2008: 1',
+			'ISIC 4: 1',
+			'ISIC 3.1: 2',
+			'NAICS: 2',
+			'SIC: 2'
+		]);
+	});
+});
+
+describe('NACE (#132)', () => {
+	it('finds a NACE Rev. 2 class by code, with or without the dot, and leads to its SBI 2025 classes', () => {
+		const hits = searchNace2(data, '10.10');
+		expect(hits.map((h) => h.code)).toEqual(['1010']);
+		expect(hits[0]?.title).toBe('Slachterijen en vleesverwerking');
+		expect(hits[0]?.sbi25.map((s) => s.code)).toEqual(['1011', '1012']);
+		expect(hits[0]?.sbi25[0]?.title).toBe('Processing and preserving of meat');
+		expect(searchNace2(data, '1010').map((h) => h.code)).toEqual(['1010']);
+	});
+	it('finds it by words of its Dutch title, and nothing for an empty query', () => {
+		expect(searchNace2(data, 'boeken').map((h) => h.code)).toEqual(['5811']);
+		expect(searchNace2(data, '')).toEqual([]);
+		expect(searchNace2(data, 'zzz')).toEqual([]);
+	});
+	it('puts both revisions side by side in a trace, with the Rev. 2 titles', () => {
+		const t = trace(data, '10');
+		expect(t?.nace).toEqual([
+			{
+				nace21: { code: '1011', title: 'Processing and preserving of meat' },
+				nace2: [{ code: '1010', title: 'Slachterijen en vleesverwerking' }]
+			},
+			{
+				nace21: { code: '1012', title: 'Processing of poultry meat' },
+				nace2: [{ code: '1010', title: 'Slachterijen en vleesverwerking' }]
+			}
+		]);
+		expect(t?.nace2).toEqual([{ code: '1010', title: 'Slachterijen en vleesverwerking' }]);
+	});
+	it('writes a code as NACE does', () => {
+		expect(naceCode('6419')).toBe('64.19');
+		expect(naceCode('641')).toBe('64.1');
+		expect(naceCode('64')).toBe('64');
+		expect(naceCode('K')).toBe('K');
+	});
+	it('lists the chain in order, from SBI 2025 to the Damodaran industry, with a hop between every two', () => {
+		expect(CHAIN.map((s) => s.id)).toEqual([
+			'sbi25',
+			'nace21',
+			'nace2',
+			'isic4',
+			'isic31',
+			'naics',
+			'sic',
+			'damodaran'
+		]);
+		expect(CHAIN.slice(0, -1).every((s) => s.hop !== null)).toBe(true);
+		expect(CHAIN.at(-1)?.hop).toBeNull();
 	});
 });

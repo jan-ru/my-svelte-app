@@ -20,10 +20,13 @@ const env = vi.hoisted((): Env => ({
 	EULERPOOL_API_KEY: undefined
 }));
 vi.mock('$app/env/private', () => env);
-vi.mock('#lib/server/financials', () => ({ loadFinancials: vi.fn(async () => ({ kind: 'stub' })) }));
+vi.mock('#lib/server/financials', () => ({
+	loadFinancials: vi.fn(async () => ({ kind: 'stub' })),
+	loadIdentity: vi.fn(async () => null)
+}));
 
 import { BYPASS_COOKIE } from '#lib/server/access';
-import { loadFinancials } from '#lib/server/financials';
+import { loadFinancials, loadIdentity } from '#lib/server/financials';
 import { load } from './+page.server';
 
 async function redirected(run: () => unknown): Promise<{ status: number; location: string }> {
@@ -74,6 +77,10 @@ describe('load', () => {
 		try {
 			await run('?symbol=ABN.AS&source=eulerpool', { authed: true, interactive: true }).result();
 			expect(loadFinancials).toHaveBeenLastCalledWith(
+				expect.objectContaining({ authed: true, apiKey: 'FKEY', eulerpoolKey: 'EKEY' })
+			);
+			// the heading's name and exchange come from the same source, with the same keys
+			expect(loadIdentity).toHaveBeenLastCalledWith(
 				expect.objectContaining({ authed: true, apiKey: 'FKEY', eulerpoolKey: 'EKEY' })
 			);
 		} finally {

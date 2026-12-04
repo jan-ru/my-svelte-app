@@ -24,10 +24,12 @@ const sources = (dir: string): string[] =>
 		return /\.(ts|svelte)$/.test(entry.name) ? [path] : [];
 	});
 
-const users = (): string[] =>
-	[...sources('src'), ...sources('scripts')]
+// Every file under src/ and scripts/ is read once, when the first test asks, and both tests use the result (#215).
+let scanned: readonly string[] | undefined;
+const users = (): readonly string[] =>
+	(scanned ??= [...sources('src'), ...sources('scripts')]
 		.filter((path) => path !== SELF && IMPORTS_EFFECT.test(readFileSync(join(ROOT, path), 'utf8')))
-		.sort();
+		.sort());
 
 describe('the Effect boundary', () => {
 	it('finds Effect in each allowed file, so the scan reads what it should', () => {

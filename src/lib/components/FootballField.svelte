@@ -55,7 +55,7 @@
 					width={Math.max(x(row.high) - x(row.low), 2)}
 					height={BAR_H}
 					rx="4"
-					fill={PALETTE[0]}
+					style:fill={PALETTE[0]}
 				/>
 				<line class="mid" x1={x(row.mid)} x2={x(row.mid)} y1={y - BAR_H / 2 - 3} y2={y + BAR_H / 2 + 3} />
 				{#if row.sector !== null}

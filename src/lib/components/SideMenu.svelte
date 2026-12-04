@@ -2,14 +2,33 @@
 	let {
 		label,
 		items
-	}: { label: string; items: readonly { readonly href: string; readonly label: string; readonly current: boolean }[] } =
-		$props();
+	}: {
+		label: string;
+		/** `disabled`, when set, is the reason the item cannot be used: it is shown greyed out, not as a link. */
+		items: readonly {
+			readonly href: string;
+			readonly label: string;
+			readonly current: boolean;
+			readonly disabled?: string;
+		}[];
+	} = $props();
 </script>
 
 <nav class="side" aria-label={label}>
 	<ul>
 		{#each items as item (item.href)}
-			<li><a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a></li>
+			<li>
+				{#if item.disabled === undefined}
+					<a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>
+				{:else}
+					<span
+						class="disabled"
+						aria-disabled="true"
+						aria-current={item.current ? 'page' : undefined}
+						title={item.disabled}>{item.label}<span class="sr-only">: {item.disabled}</span></span
+					>
+				{/if}
+			</li>
 		{/each}
 	</ul>
 </nav>
@@ -28,7 +47,8 @@
 		display: flex;
 		flex-direction: column;
 	}
-	a {
+	a,
+	.disabled {
 		display: block;
 		padding: 6px 14px;
 		color: inherit;
@@ -38,10 +58,18 @@
 	a:hover {
 		background: var(--surface-hover);
 	}
-	a[aria-current='page'] {
+	.disabled {
+		color: var(--text-disabled);
+		cursor: not-allowed;
+	}
+	a[aria-current='page'],
+	.disabled[aria-current='page'] {
 		font-weight: var(--weight-semibold);
 		color: var(--blue-80);
 		background: var(--blue-05);
 		border-left-color: var(--color-primary);
+	}
+	.disabled[aria-current='page'] {
+		color: var(--text-disabled);
 	}
 </style>
