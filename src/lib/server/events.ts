@@ -10,7 +10,8 @@
 
 /** Every event this app logs, and what it records. The name is the key: stable, so saved searches keep working. */
 export const EVENTS = {
-	source_call: 'One call to a data source (FMP, Yahoo, Eulerpool): source, operation, outcome, duration_ms.',
+	source_call:
+		'One call to a data source (FMP, Yahoo, Eulerpool, NYU): source, operation, outcome, duration_ms; error_type for an outcome of error.',
 	cache_lookup: 'One lookup in a source cache: source, operation, result (hit, miss, joined, failed_recently).',
 	cache_stale_served: 'A refresh failed and the cached copy was served instead: source, operation, outcome.',
 	source_failed:
