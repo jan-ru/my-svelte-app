@@ -22,6 +22,7 @@
     "build:tokens": "node scripts/build-tokens.ts",
     "check:ts-only": "node scripts/check-no-js.ts",
     "check:sheetjs": "node scripts/check-sheetjs.ts",
+    "lighthouse:report": "node scripts/lighthouse-report.ts",
     "docs": "svelte-kit sync && typedoc",
     "overview": "node scripts/build-overview.ts"
   },

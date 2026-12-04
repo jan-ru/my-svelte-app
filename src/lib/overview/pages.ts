@@ -5,7 +5,8 @@ import { Marked } from 'marked';
 import type { Curated } from './curated.ts';
 import type { DecisionsView } from './adr.ts';
 import type { HistoryRow } from './changelog.ts';
-import type { QualityView } from './quality.ts';
+import { CATEGORIES, CATEGORY_LABELS, REGRESSION_POINTS, cellText } from '../lighthouse.ts';
+import type { LighthouseView, QualityView } from './quality.ts';
 import type { Item, LaneRow, RoadmapView } from './roadmap.ts';
 
 /** Escapes text for HTML. */
@@ -69,6 +70,31 @@ export function historyPage(curated: Curated, rows: readonly HistoryRow[]): stri
 
 const mark = (ok: boolean | undefined): string => (ok === undefined ? '○' : ok ? '●' : '✕');
 
+/** The per-page Lighthouse table, a regression marked; empty when the tag measured none. */
+export function lighthouseTable(view: LighthouseView | undefined): string {
+	if (!view) return '';
+	const head = `<tr><th>Page</th>${CATEGORIES.map((c) => `<th>${CATEGORY_LABELS[c]}</th>`).join('')}</tr>`;
+	const rows = view.comparison.rows
+		.map(
+			(row) =>
+				`<tr><td><code>${esc(row.path)}</code></td>${CATEGORIES.map((c) => {
+					const cell = row.cells[c];
+					return `<td${cell.regressed ? ' class="bad"' : ''}>${esc(cellText(cell))}</td>`;
+				}).join('')}</tr>`
+		)
+		.join('');
+	const basis = view.against
+		? `Changes are against ${esc(view.against)}. Each page is audited once, so performance moves between runs: only a drop of ${String(REGRESSION_POINTS.performance)} points or more is marked there, any drop in the other categories. Not a merge gate.`
+		: 'No earlier release has per-page scores, so there is nothing to compare with yet. Not a merge gate.';
+	const found =
+		view.comparison.regressions.length > 0
+			? ` ${String(view.comparison.regressions.length)} marked.`
+			: view.against
+				? ' No regressions.'
+				: '';
+	return `<h2>Lighthouse by page</h2><table class="lighthouse">${head}${rows}</table><p class="note">${basis}${found}</p>`;
+}
+
 /** The quality page. */
 export function qualityPage(intro: string, view: QualityView, health: string): string {
 	const rows = view.rows
@@ -81,7 +107,7 @@ export function qualityPage(intro: string, view: QualityView, health: string): s
 	return page(
 		'Quality',
 		`${measured}${view.runUrl ? ` · ${esc(view.runUrl)}` : ''}`,
-		`<div class="intro">${md(intro)}</div><table class="figures">${rows}</table><h2>Health at a glance</h2>${md(health)}`
+		`<div class="intro">${md(intro)}</div><table class="figures">${rows}</table>${lighthouseTable(view.lighthouse)}<h2>Health at a glance</h2>${md(health)}`
 	);
 }
 

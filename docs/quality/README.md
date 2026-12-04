@@ -18,7 +18,7 @@ What keeps the code healthy, what CI enforces and what to watch. The block marke
 | Tests | Coverage floor on `src/lib`: 95% statements, lines and functions, 85% branches | 🟢 | `npm run test:coverage` in CI |
 | Dependencies | No high or critical advisories in runtime dependencies | 🟢 | `npm audit --omit=dev --audit-level=high` in CI |
 | Browser | Every page loads in Chromium without page or CSP errors and with no serious axe violations; login and upload work, also with JavaScript off | 🟢 | `npm run test:e2e` (Playwright) in CI |
-| Public pages | Accessibility, best practices and SEO at least 0.9, performance 0.8 (warning) | 🟡 | Lighthouse CI, a non-required job |
+| Public pages | Accessibility, best practices and SEO at least 0.9, performance 0.8 (warning); each page's change against the last release is reported | 🟡 | Lighthouse CI, a non-required job; per page in `lighthouse.json` at each release ([workflows](../workflows.md#lighthouse-by-page)) |
 | Live data | The NYU workbooks still resolve every multiple | 🟡 | `check-data.yml`, monthly, not on PRs |
 | API docs | TypeDoc builds `src/lib` with warnings as errors | 🟢 | `docs.yml`, on PRs that touch it; deploys at a release tag or by hand |
 

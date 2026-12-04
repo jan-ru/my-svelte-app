@@ -1,6 +1,7 @@
 // src/lib/overview/quality.ts
 // The quality page of the release overview, from the metrics.json measured at the tag (src/lib/metrics.ts), so the
 // PDF and the metrics.json attached beside it always agree. Pure.
+import type { LighthouseComparison } from '../lighthouse.ts';
 import type { Metrics } from '../metrics.ts';
 
 /** The line-coverage floor of src/lib, as in vitest.config.ts (quality.test.ts keeps them equal). */
@@ -21,11 +22,19 @@ export interface QualityRow {
 	readonly ok: boolean | undefined;
 }
 
+/** The per-page Lighthouse scores measured at the tag, compared with the previous release when it has them (#224). */
+export interface LighthouseView {
+	/** The release compared with; undefined when none has a lighthouse.json. */
+	readonly against: string | undefined;
+	readonly comparison: LighthouseComparison;
+}
+
 /** What the quality page shows. */
 export interface QualityView {
 	readonly measuredAt: string | undefined;
 	readonly runUrl: string | undefined;
 	readonly rows: readonly QualityRow[];
+	readonly lighthouse?: LighthouseView;
 }
 
 /** A count of errors. With metrics but no count the step failed, and build-metrics left the count out. */
@@ -36,7 +45,7 @@ const errors = (label: string, n: number | undefined, measured: boolean): Qualit
 });
 
 /** The figures of a measured run, or every row "not measured". */
-export function qualityView(metrics: Metrics | undefined): QualityView {
+export function qualityView(metrics: Metrics | undefined, lighthouse?: LighthouseView): QualityView {
 	const q = metrics?.quality;
 	const tests = q?.tests;
 	const coverage = q?.coverage_pct;
@@ -44,6 +53,7 @@ export function qualityView(metrics: Metrics | undefined): QualityView {
 	return {
 		measuredAt: metrics?.measured_at,
 		runUrl: metrics?.source?.run_url,
+		...(lighthouse ? { lighthouse } : {}),
 		rows: [
 			{
 				label: 'Tests (Vitest and Playwright)',
