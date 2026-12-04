@@ -44,6 +44,9 @@ All choices live in the URL: `symbol` or `co`, `peer` (repeated), `m` (repeated)
 
 ## Sources
 
+- **Providers (#230, after OpenBB's provider extensions).** Each source is a provider in `PROVIDERS` (`src/lib/source.ts`, browser-safe): its label, full name, website, key variable, whether it serves US listings only, and the standard models it serves (`MODELS`: statement, profile, prices, news, ratios, estimates, priceTarget, earnings, peers, supplyChain, fairValue, quality). The side menu, the "only available from …" messages (`notOfferedMessage`) and the sources offered for a ticker are derived from it.
+- On the server, `src/lib/server/providers/` binds each provider's models to the existing fetch functions (`fmp.ts`, `yahoo.ts`, `eulerpool.ts` there). `ProviderBinding<S, ModelsOf<S>>` makes the binding match the declaration exactly: a model declared but not bound, or bound but not declared, does not compile. `registry.ts` wraps every fetcher in the model's shape check (`MODEL_CHECKS` in `models.ts`; a result out of shape becomes a `SourceError` with no upstream text), a cache (`MODEL_TTL_MS`) and the events of `sourceCall`. `providers.test.ts` is the registration test.
+- **Adding a source:** an entry in `PROVIDERS`, its key in `src/env.ts` and `keyOf`, a source module under `src/lib/server/` (ADR-013, source-boundary), a binding in `providers/` and a line in `registry`. The menu and messages follow.
 - The set of fetchers per source (`SourceFetchers`: FMP, Yahoo, Eulerpool), their caches, `fetchersOf` and `keyOf` are in `src/lib/server/financial-sources.ts`; the tab loaders are in `src/lib/server/financials.ts`.
 - Profile, news and prices go through the shared `fmpGet` in `src/lib/server/fmp.ts`. Links from API data must pass `safeUrl`.
 - A view never mixes data sources: `src/lib/source.ts` decides the source per ticker (a dot suffix means Yahoo only) and whether a period exists for it (`FMP_SUPPORTS_TTM`).
@@ -72,7 +75,8 @@ The Balance Sheet tab shows about 20 lines by default and every line with `?deta
 ## Adding a tab
 
 - One entry in `TABS` plus one loader in `TAB_LOADERS` (`src/lib/server/financials.ts`) and, if it needs new markup, a component in `src/lib/components/` that `+page.svelte` renders.
-- If the tab needs something not every source serves, declare it: the optional member in `SourceFetchers`, the same name in `CAPABILITIES` and in each source's list in `SOURCE_CAPABILITIES` (`src/lib/source.ts`), and the tab's entry in `TAB_NEEDS` (`src/lib/financials-nav.ts`). The side menu (`companyMenu`) then disables the tab, with the reason, for a source that lacks it; a visitor who opens it anyway still gets the tab's own "not provided" message. `financial-sources.test.ts` fails if `SOURCE_CAPABILITIES` and the fetchers drift apart.
+- If the tab needs a model not every source serves, add the model to MODELS if it is new (with its fetcher type, check and operation name in providers/models.ts, and its lifetime in MODEL_TTL_MS), list it under the providers that serve it in PROVIDERS, bind it in their providers/ files, add the optional member to SourceFetchers, and the tab's entry in TAB_NEEDS (src/lib/financials-nav.ts). The side menu (`companyMenu`) then disables the tab, with the reason, for a source that lacks it; a visitor who opens it anyway gets 
+otOfferedMessage. providers.test.ts fails if a declaration and its binding drift apart.
 - Components get a render test: Vitest compiles `.svelte` files through the plugin in `vitest.config.ts` and `svelte/server`'s `render` turns a component into HTML (see `financials-views.test.ts`). There is no DOM library.
 
 ## Valuation page (`/financials/valuation`)

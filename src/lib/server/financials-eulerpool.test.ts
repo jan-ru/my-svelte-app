@@ -85,7 +85,8 @@ describe('Eulerpool as the source', () => {
 			state: 'news',
 			symbol: 'ABN.AS',
 			items: [],
-			message: 'Eulerpool has no company news. Choose FMP or Yahoo Finance.'
+			message:
+				'Company news is only available from Financial Modeling Prep or Yahoo Finance, not Eulerpool. Choose FMP or Yahoo Finance.'
 		});
 	});
 	it.each(['ratios', 'estimates', 'earnings', 'peers'] as const)('says the %s tab is FMP only', async (tab) => {
@@ -176,7 +177,7 @@ describe('supply chain tab', () => {
 		});
 		const fmpView = await loadFinancials({ ...base, nav: { ...supply, source: undefined }, rawSymbol: 'aapl', ...f });
 		if (fmpView.state !== 'supply') throw new Error('expected supply');
-		expect(fmpView.message).toContain('not FMP');
+		expect(fmpView.message).toContain('not Financial Modeling Prep');
 		expect(f.eulerpool.supplyChain).not.toHaveBeenCalled();
 	});
 	it('says so when Eulerpool lists no links', async () => {

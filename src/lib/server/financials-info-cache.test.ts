@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./fmp-info', async (importActual) => ({
 	...(await importActual<typeof import('./fmp-info')>()),
-	fetchProfile: vi.fn(async () => ({ name: 'X' })),
+	// a profile in the model's shape would do as well; null (no profile found) is the smallest that passes the check
+	fetchProfile: vi.fn(async () => null),
 	fetchNews: vi.fn(async () => []),
 	fetchPrices: vi.fn(async () => [])
 }));

@@ -1,4 +1,4 @@
-import { parseSource, sourceCan, type Capability, type Source } from './source';
+import { parseSource, sourceCan, type Model, type Source } from './source';
 
 export const TABS = [
 	{ id: 'financials', label: 'Financials' },
@@ -11,8 +11,8 @@ export const TABS = [
 	{ id: 'price', label: 'Stock Price' },
 	{ id: 'company', label: 'Company Data' }
 ] as const;
-/** The capability a tab needs from the source; a tab not listed works with every source. */
-export const TAB_NEEDS: Readonly<Partial<Record<Tab, Capability>>> = {
+/** The model a tab needs beyond the ones every source serves (statement, profile, prices); a tab not listed works with every source. */
+export const TAB_NEEDS: Readonly<Partial<Record<Tab, Model>>> = {
 	ratios: 'ratios',
 	estimates: 'estimates',
 	earnings: 'earnings',
