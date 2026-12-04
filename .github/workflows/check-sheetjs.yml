@@ -1,0 +1,45 @@
+name: SheetJS check (scheduled)
+
+# Stage: scheduled, not tied to a change. See docs/workflows.md.
+# SheetJS (xlsx) comes from cdn.sheetjs.com, which Dependabot cannot watch (#222). This compares the installed version
+# with the newest release on git.sheetjs.com and asks GitHub's advisory database about it. When there is something to
+# do it opens an issue, or comments on the one still open. A source it cannot read fails the run, which emails the
+# repo owner.
+on:
+  schedule:
+    - cron: "30 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-sheetjs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # the script imports only node built-ins and src/lib/sheetjs.ts, so no npm ci
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-sheetjs.ts sheetjs-report.md
+      - name: Open or update the issue
+        if: steps.check.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.check.outputs.title }}
+        run: |
+          number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
+            --jq "map(select(.title == env.TITLE)) | .[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file sheetjs-report.md
+          else
+            gh issue create --title "$TITLE" --label lane:releases --body-file sheetjs-report.md
+          fi

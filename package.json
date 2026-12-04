@@ -21,6 +21,7 @@
     "build:gdp": "node scripts/build-gdp.ts",
     "build:tokens": "node scripts/build-tokens.ts",
     "check:ts-only": "node scripts/check-no-js.ts",
+    "check:sheetjs": "node scripts/check-sheetjs.ts",
     "docs": "svelte-kit sync && typedoc",
     "overview": "node scripts/build-overview.ts"
   },
