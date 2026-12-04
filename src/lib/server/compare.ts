@@ -3,6 +3,7 @@ import type { Selection } from '../params';
 import { createCache } from './cache';
 import { errorType, logEvent } from './events';
 import { MissingColumnError, fetchWorkbook, pickColumn, type Cell, type WorkbookData } from './nyu';
+import { observed } from './source-call';
 
 export interface Comparison {
 	/** Most recent "Date updated" among the workbooks used. */
@@ -21,7 +22,7 @@ const cache = createCache<WorkbookData>({
 });
 
 export const loadWorkbook: WorkbookLoader = (family, regionId) =>
-	cache.get(`${family}:${regionId}`, () => fetchWorkbook(family, regionId));
+	cache.get(`${family}:${regionId}`, () => observed('nyu', 'workbook', () => fetchWorkbook(family, regionId)));
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 

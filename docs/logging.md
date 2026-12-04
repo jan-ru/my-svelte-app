@@ -28,7 +28,7 @@ The safety net: a value under a sensitive key is written as `***REDACTED***`, wh
 
 | Event | When | Fields |
 | --- | --- | --- |
-| `source_call` | A call reached FMP, Yahoo or Eulerpool | `source`, `operation`, `outcome` (`ok` or the failure kind), `duration_ms` |
+| `source_call` | A call reached FMP, Yahoo, Eulerpool or NYU (a workbook download) | `source`, `operation`, `outcome` (`ok` or the failure kind), `duration_ms`; `error_type` when the outcome is `error` |
 | `cache_lookup` | A lookup in a source cache, or the NYU workbook cache | `source`, `operation`, `result` (`hit`, `miss`, `joined`, `failed_recently`) |
 | `cache_stale_served` | A refresh failed and the cached copy was served | `source`, `operation`, `outcome` |
 | `source_failed` | A part of a view could not be shown, and the visitor got a message | `source`, `part`, `outcome`, `detail` |
@@ -36,7 +36,7 @@ The safety net: a value under a sensitive key is written as `***REDACTED***`, wh
 | `login` | A sign-in finished | `outcome`, `reason` or `user_hash` |
 | `unexpected_error` | An error SvelteKit did not expect | `error_id` (the reference the visitor sees), `method`, `error_type`, `stack` |
 
-A source fetcher gets its cache and both of its events from `sourceCall(source, operation, ttl, keyOf, fetch)` in `source-call.ts`. Fetchers that tests inject bypass it, so tests see only the events of the code under test.
+A source fetcher gets its cache and both of its events from `sourceCall(source, operation, ttl, keyOf, fetch)` in `source-call.ts`. Fetchers that tests inject bypass it, so tests see only the events of the code under test. The NYU workbook cache (`compare.ts`) wraps its download in `observed('nyu', 'workbook', ...)` the same way.
 
 ## Not yet
 
