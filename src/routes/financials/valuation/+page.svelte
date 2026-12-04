@@ -6,6 +6,8 @@
 	import { page } from '$app/state';
 	import { MAX_SELECTION, MULTIPLES, REGIONS } from '#lib/catalog';
 	import BandOverrides from '#lib/components/BandOverrides.svelte';
+	import CaseBar from '#lib/components/CaseBar.svelte';
+	import CaseSection from '#lib/components/CaseSection.svelte';
 	import SideLayout from '#lib/components/SideLayout.svelte';
 	import SideMenu from '#lib/components/SideMenu.svelte';
 	import { companyHeading } from '#lib/company-heading';
@@ -21,7 +23,7 @@
 	import { fieldModel } from '#lib/football-field';
 	import { sourceLabel } from '#lib/source';
 	import { encodeCompany } from '#lib/valuation/company';
-	import { MAX_PEERS, VALUATION_PATH, uploadAction, valuationHref } from '#lib/valuation/nav';
+	import { MAX_PEERS, VALUATION_PATH, caseFileHref, kvkAction, uploadAction, valuationHref } from '#lib/valuation/nav';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -31,7 +33,9 @@
 	const heading = $derived(
 		view.state === 'ready' && view.identity
 			? `${companyHeading(view.symbol, view.identity)} valuation`
-			: 'Valuation versus peers'
+			: nav.case
+				? `${nav.case.name} valuation (case)`
+				: 'Valuation versus peers'
 	);
 	const title = $derived(
 		view.state === 'ready' && view.identity
@@ -45,6 +49,9 @@
 	const sectorLabel = $derived(nav.industry ? `${nav.industry}, ${regionLabel(nav.region)} (Damodaran)` : null);
 	const set = $derived(data.countrySet);
 	const regionOnlyHref = $derived(valuationHref({ ...nav, countries: [], setName: '' }));
+	const kvkActionHref = $derived(kvkAction(nav));
+	const leaveCaseHref = $derived(valuationHref({ ...nav, case: null, sbi: null, why: '' }));
+	const useSector = (industry: string): string => valuationHref({ ...nav, industry, why: '' });
 </script>
 
 <svelte:head>
@@ -77,6 +84,15 @@
 		{:else if view.state === 'unconfigured'}
 			<Callout variant="negative">The FMP key is not configured on this deployment.</Callout>
 		{:else}
+			{#if nav.case && data.caseView}
+				<CaseBar
+					extract={nav.case}
+					view={data.caseView}
+					industry={nav.industry}
+					countrySet={set?.label ?? null}
+					leaveHref={leaveCaseHref}
+				/>
+			{/if}
 			<form method="GET" class="controls">
 				{#if nav.source}<input type="hidden" name="source" value={nav.source} />{/if}
 				<div class="row">
@@ -108,7 +124,17 @@
 							>{/each}
 					</select>
 				</div>
-				<details class="custom-set" open={nav.countries.length > 0}>
+				{#if nav.case && data.caseView}
+					<CaseSection
+						extract={nav.case}
+						view={data.caseView}
+						industry={nav.industry}
+						why={nav.why}
+						useHref={useSector}
+						caseFileHref={caseFileHref(nav)}
+					/>
+				{/if}
+				<details id="country-set" class="custom-set" open={nav.countries.length > 0}>
 					<summary>
 						Custom countries{nav.countries.length > 0 ? ` (${String(nav.countries.length)})` : ''}
 						<span class="count">instead of the region, for example where the company has branches</span>
@@ -169,14 +195,26 @@
 				<a href="{VALUATION_PATH}/template">Download the template</a>
 				<span class="hint">The file is read once and not stored; its figures are kept in the page address.</span>
 			</form>
+			<form method="POST" action={kvkActionHref} enctype="multipart/form-data" class="upload">
+				<label for="kvk-file">KvK extract</label>
+				<input id="kvk-file" name="file" type="file" accept=".pdf,application/pdf" required />
+				<button type="submit">{nav.case ? 'Start a new case' : 'Start a case'}</button>
+				<span class="hint"
+					>Read once and not stored. Only the company name, KvK number and SBI codes are kept, in the page address;
+					names of owners and directors are not read.</span
+				>
+			</form>
 			{#if form?.message}<Callout variant="negative">{form.message}</Callout>{/if}
 
 			{#if view.state === 'invalid'}
 				<Callout variant="negative">
 					That is not a valid ticker. Use letters, digits, dots and dashes, for example BRK-B.
 				</Callout>
+			{:else if view.state === 'idle' && !nav.case}
+				<p>Enter a ticker to start, upload a private company's figures, or start a case from a KvK extract.</p>
 			{:else if view.state === 'idle'}
-				<p>Enter a ticker to start.</p>
+				<p class="meta">Upload the company's figures above to value it against the sector and peers.</p>
+				{@render setAndScreen('The company')}
 			{:else}
 				<p class="meta">
 					{#if view.source === 'manual'}Company figures from your upload.{:else}Source for {view.symbol}: {sourceLabel(
@@ -184,28 +222,7 @@
 						)}.{/if}
 					Peers with a dot in the ticker come from Yahoo Finance.
 				</p>
-				{#if set}
-					<p class="country-set">
-						<strong>Country set:</strong>
-						{set.label}{set.custom ? ` (${set.countries.join(', ')})` : ''}.
-						{#if set.company}{view.symbol || 'The company'} is in {set.company.country}, Damodaran region {regionLabel(
-								set.company.region
-							)}.{/if}
-						{#if nav.industry}{nav.industry}: {set.counts.inSet.toLocaleString('en')}
-							{plural(set.counts.inSet, 'company', 'companies')} in this set{set.custom
-								? `, ${set.counts.inRegion.toLocaleString('en')} in ${regionLabel(nav.region)}`
-								: ''}.{:else}{set.counts.inSet.toLocaleString('en')}
-							{plural(set.counts.inSet, 'company', 'companies')} in this set.{/if}
-					</p>
-					{#if set.custom}
-						<p class="meta">
-							Damodaran publishes multiples per region only, so the sector row stays Damodaran's published {regionLabel(
-								nav.region
-							)} figure. The custom set is counted, not turned into a multiple.
-						</p>
-					{/if}
-				{/if}
-				{#if set && data.peerScreen}<PeerScreen screen={data.peerScreen} setLabel={set.label} />{/if}
+				{@render setAndScreen(view.symbol || 'The company')}
 				{#if view.sectorMessage}<Callout variant="negative">{view.sectorMessage}</Callout>{/if}
 				{#if view.message}
 					<Callout variant="negative">{view.message}</Callout>
@@ -223,6 +240,29 @@
 		{/if}
 	</main>
 </SideLayout>
+
+{#snippet setAndScreen(who: string)}
+	{#if set}
+		<p class="country-set">
+			<strong>Country set:</strong>
+			{set.label}{set.custom ? ` (${set.countries.join(', ')})` : ''}.
+			{#if set.company}{who} is in {set.company.country}, Damodaran region {regionLabel(set.company.region)}.{/if}
+			{#if nav.industry}{nav.industry}: {set.counts.inSet.toLocaleString('en')}
+				{plural(set.counts.inSet, 'company', 'companies')} in this set{set.custom
+					? `, ${set.counts.inRegion.toLocaleString('en')} in ${regionLabel(nav.region)}`
+					: ''}.{:else}{set.counts.inSet.toLocaleString('en')}
+				{plural(set.counts.inSet, 'company', 'companies')} in this set.{/if}
+		</p>
+		{#if set.custom}
+			<p class="meta">
+				Damodaran publishes multiples per region only, so the sector row stays Damodaran's published {regionLabel(
+					nav.region
+				)} figure. The custom set is counted, not turned into a multiple.
+			</p>
+		{/if}
+	{/if}
+	{#if set && data.peerScreen}<PeerScreen screen={data.peerScreen} setLabel={set.label} />{/if}
+{/snippet}
 
 <style>
 	main {
