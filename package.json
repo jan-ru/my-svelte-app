@@ -83,6 +83,9 @@
     },
     "@vercel/speed-insights": {
       "@sveltejs/kit": "$@sveltejs/kit"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.1.2"
     }
   }
 }
