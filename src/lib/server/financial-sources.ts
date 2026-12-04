@@ -4,7 +4,7 @@ import type { Period } from '../financials-nav';
 import { oneYearWindow } from '../prices';
 import type { Source } from '../source';
 import type { Kind, NewsItem, Peer, PricePoint, PriceTarget, Profile, Statement, SupplyChain } from '../source-data';
-import { cached } from './cache';
+import { sourceCall } from './source-call';
 import {
 	fetchEulerpoolPrices,
 	fetchEulerpoolProfile,
@@ -54,12 +54,14 @@ const bySymbol = (symbol: string, _apiKey: string) => symbol;
 const byStatement = (kind: Kind, symbol: string, _apiKey: string, period: Period) => `${kind}:${symbol}:${period}`;
 const lastYear = () => oneYearWindow(new Date());
 
-export const cachedFetcher: StatementFetcher = cached(DAY_MS, byStatement, fetchStatement);
-export const cachedProfile: ProfileFetcher = cached(PROFILE_TTL_MS, bySymbol, (symbol, apiKey) =>
+export const cachedFetcher: StatementFetcher = sourceCall('fmp', 'statement', DAY_MS, byStatement, fetchStatement);
+export const cachedProfile: ProfileFetcher = sourceCall('fmp', 'profile', PROFILE_TTL_MS, bySymbol, (symbol, apiKey) =>
 	fetchProfile(symbol, apiKey)
 );
-export const cachedNews: NewsFetcher = cached(NEWS_TTL_MS, bySymbol, (symbol, apiKey) => fetchNews(symbol, apiKey));
-export const cachedPrices: PricesFetcher = cached(PRICES_TTL_MS, bySymbol, (symbol, apiKey) => {
+export const cachedNews: NewsFetcher = sourceCall('fmp', 'news', NEWS_TTL_MS, bySymbol, (symbol, apiKey) =>
+	fetchNews(symbol, apiKey)
+);
+export const cachedPrices: PricesFetcher = sourceCall('fmp', 'prices', PRICES_TTL_MS, bySymbol, (symbol, apiKey) => {
 	const { from, to } = lastYear();
 	return fetchPrices(symbol, apiKey, from, to);
 });
@@ -70,19 +72,23 @@ export const fmpFetchers: SourceFetchers = {
 	profile: cachedProfile,
 	news: cachedNews,
 	prices: cachedPrices,
-	ratios: cached(DAY_MS, bySymbol, (symbol, apiKey) => fetchRatios(symbol, apiKey)),
-	estimates: cached(DAY_MS, bySymbol, (symbol, apiKey) => fetchEstimates(symbol, apiKey)),
-	priceTarget: cached(DAY_MS, bySymbol, (symbol, apiKey) => fetchPriceTarget(symbol, apiKey)),
-	earnings: cached(EARNINGS_TTL_MS, bySymbol, (symbol, apiKey) => fetchEarnings(symbol, apiKey)),
-	peers: cached(DAY_MS, bySymbol, (symbol, apiKey) => fetchPeers(symbol, apiKey))
+	ratios: sourceCall('fmp', 'ratios', DAY_MS, bySymbol, (symbol, apiKey) => fetchRatios(symbol, apiKey)),
+	estimates: sourceCall('fmp', 'estimates', DAY_MS, bySymbol, (symbol, apiKey) => fetchEstimates(symbol, apiKey)),
+	priceTarget: sourceCall('fmp', 'price_target', DAY_MS, bySymbol, (symbol, apiKey) =>
+		fetchPriceTarget(symbol, apiKey)
+	),
+	earnings: sourceCall('fmp', 'earnings', EARNINGS_TTL_MS, bySymbol, (symbol, apiKey) => fetchEarnings(symbol, apiKey)),
+	peers: sourceCall('fmp', 'peers', DAY_MS, bySymbol, (symbol, apiKey) => fetchPeers(symbol, apiKey))
 };
 
 /** Everything Yahoo serves; ratios, estimates, earnings and peers are FMP only. */
 export const yahooFetchers: SourceFetchers = {
-	statement: cached(DAY_MS, byStatement, (kind, symbol, _apiKey, period) => fetchYahooStatement(kind, symbol, period)),
-	profile: cached(PROFILE_TTL_MS, bySymbol, (symbol) => fetchYahooProfile(symbol)),
-	news: cached(NEWS_TTL_MS, bySymbol, (symbol) => fetchYahooNews(symbol)),
-	prices: cached(PRICES_TTL_MS, bySymbol, (symbol) => {
+	statement: sourceCall('yahoo', 'statement', DAY_MS, byStatement, (kind, symbol, _apiKey, period) =>
+		fetchYahooStatement(kind, symbol, period)
+	),
+	profile: sourceCall('yahoo', 'profile', PROFILE_TTL_MS, bySymbol, (symbol) => fetchYahooProfile(symbol)),
+	news: sourceCall('yahoo', 'news', NEWS_TTL_MS, bySymbol, (symbol) => fetchYahooNews(symbol)),
+	prices: sourceCall('yahoo', 'prices', PRICES_TTL_MS, bySymbol, (symbol) => {
 		const { from, to } = lastYear();
 		return fetchYahooPrices(symbol, from, to);
 	})
@@ -90,10 +96,18 @@ export const yahooFetchers: SourceFetchers = {
 
 /** Everything Eulerpool serves: statements (annual only), profile, prices and the supply chain. Ratios, estimates, earnings, peers and news are not offered. */
 export const eulerpoolFetchers: SourceFetchers = {
-	statement: cached(DAY_MS, byStatement, (kind, symbol, apiKey) => fetchEulerpoolStatement(kind, symbol, apiKey)),
-	profile: cached(PROFILE_TTL_MS, bySymbol, (symbol, apiKey) => fetchEulerpoolProfile(symbol, apiKey)),
-	prices: cached(PRICES_TTL_MS, bySymbol, (symbol, apiKey) => fetchEulerpoolPrices(symbol, apiKey)),
-	supplyChain: cached(DAY_MS, bySymbol, (symbol, apiKey) => fetchEulerpoolSupplyChain(symbol, apiKey))
+	statement: sourceCall('eulerpool', 'statement', DAY_MS, byStatement, (kind, symbol, apiKey) =>
+		fetchEulerpoolStatement(kind, symbol, apiKey)
+	),
+	profile: sourceCall('eulerpool', 'profile', PROFILE_TTL_MS, bySymbol, (symbol, apiKey) =>
+		fetchEulerpoolProfile(symbol, apiKey)
+	),
+	prices: sourceCall('eulerpool', 'prices', PRICES_TTL_MS, bySymbol, (symbol, apiKey) =>
+		fetchEulerpoolPrices(symbol, apiKey)
+	),
+	supplyChain: sourceCall('eulerpool', 'supply_chain', DAY_MS, bySymbol, (symbol, apiKey) =>
+		fetchEulerpoolSupplyChain(symbol, apiKey)
+	)
 };
 
 /** The fetchers of a source, with single members replaced (tests inject these). */

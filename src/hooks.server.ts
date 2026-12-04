@@ -2,9 +2,21 @@ import { ADMIN_EMAILS, ALLOWED_EMAILS, ISR_BYPASS_TOKEN, PAGE_ACCESS, SESSION_SE
 import { SESSION_COOKIE, parseAllowed, verifySession } from '#lib/server/session';
 import { BYPASS_COOKIE, bypassToken, isInteractive, isRevalidation } from '#lib/server/access';
 import { SETTINGS_PATH, mayUse, parsePageAccess, routePathOf } from '#lib/server/page-access';
+import { configureEvents, errorType, logEvent, requestIdOf, stackFrames } from '#lib/server/events';
+import { getRequestEvent } from '$app/server';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 
+// Every event line carries the request it belongs to: its id and the route SvelteKit matched (never the raw URL, which
+// can hold a ticker). Outside a request getRequestEvent throws, and the sink then adds nothing.
+configureEvents({
+	context: () => {
+		const { locals, route } = getRequestEvent();
+		return { request_id: locals.requestId, route: route.id };
+	}
+});
+
 export const handle: Handle = async ({ event, resolve }) => {
+	event.locals.requestId = requestIdOf(event.request.headers);
 	// Fails closed: with no SESSION_SECRET or an empty ALLOWED_EMAILS, nobody is logged in. An address taken off the
 	// list ends its session at the next request after the redeploy (ADR-014).
 	const allowed = parseAllowed(ALLOWED_EMAILS);
@@ -54,6 +66,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 export const handleError: HandleServerError = ({ kind, error, event }) => {
 	if (kind !== 'unknown') return;
 	const errorId = crypto.randomUUID();
-	console.error(`unexpected error ${errorId} on ${event.request.method} ${event.url.pathname}`, error);
+	logEvent('error', 'unexpected_error', {
+		error_id: errorId,
+		method: event.request.method,
+		error_type: errorType(error),
+		stack: stackFrames(error)
+	});
 	return { message: 'Something went wrong.', errorId };
 };

@@ -19,9 +19,9 @@ export class SourceError extends Error {
 export const failureKind = (error: unknown): SourceErrorKind | 'error' =>
 	error instanceof SourceError ? error.kind : 'error';
 
-/** `, <detail>` for the log when the failure carries one, else an empty string. */
-export const failureDetail = (error: unknown): string =>
-	error instanceof SourceError && error.detail ? `, ${error.detail}` : '';
+/** The failure's detail for the log (a class name and HTTP status), or undefined when it carries none. */
+export const failureDetail = (error: unknown): string | undefined =>
+	error instanceof SourceError && error.detail ? error.detail : undefined;
 
 /**
  * What a visitor reads when a source failed to deliver something for `symbol`; `label` names the source and

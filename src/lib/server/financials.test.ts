@@ -446,7 +446,7 @@ describe('loadFinancials', () => {
 		};
 		await loadFinancials({ ...base, apiKey: 'TOPSECRET', fmp: { statement: fetcher } });
 		const logged = JSON.stringify(spy.mock.calls);
-		expect(logged).toContain('AAPL');
+		expect(logged).not.toContain('AAPL');
 		expect(logged).not.toContain('TOPSECRET');
 		expect(logged).not.toContain('apikey');
 	});
@@ -553,7 +553,7 @@ describe('company and news tabs', () => {
 		expect(c.profile).toBeNull();
 		expect(n.items).toEqual([]);
 		const logged = JSON.stringify(spy.mock.calls);
-		expect(logged).toContain('AAPL');
+		expect(logged).not.toContain('AAPL');
 		expect(logged).not.toContain('TOPSECRET');
 		expect(logged).not.toContain('apikey');
 	});

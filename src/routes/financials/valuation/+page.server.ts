@@ -11,6 +11,7 @@ import { BYPASS_COOKIE, bypassToRestore, sessionCookieOptions } from '#lib/serve
 import { signInConfig } from '#lib/server/session';
 import { fail, redirect } from '@sveltejs/kit';
 import { getIndustries } from '#lib/server/compare';
+import { errorType, logEvent } from '#lib/server/events';
 import { loadValuation } from '#lib/server/valuation';
 import { MAX_UPLOAD_BYTES, readTemplate, uploadTooLarge } from '#lib/server/valuation-template';
 import { encodeCompany, MAX_ENCODED } from '#lib/valuation/company';
@@ -30,7 +31,7 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders, cookies })
 	// the industry list is only needed once someone can use the page
 	const industries = locals.authed
 		? await getIndustries().catch((error: unknown) => {
-				console.error('valuation: could not load the NYU industry list', error);
+				logEvent('error', 'nyu_load_failed', { part: 'industry list', error_type: errorType(error) });
 				return [];
 			})
 		: [];

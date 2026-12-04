@@ -3,9 +3,10 @@
 // hiding the other, and neither feeds the valuation: the page shows them beside it, labelled as Eulerpool's.
 import type { FairValue, Insight, QualityScore } from '../insight';
 import { sourceKeyName } from '../source';
-import { cached } from './cache';
+import { logEvent } from './events';
 import { fetchEulerpoolFairValue, fetchEulerpoolQuality } from './eulerpool';
-import { failureKind, sourceFailureMessage } from './source-error';
+import { sourceCall } from './source-call';
+import { failureDetail, failureKind, sourceFailureMessage } from './source-error';
 
 export type FairValueFetcher = (symbol: string, apiKey: string) => Promise<FairValue | null>;
 export type QualityFetcher = (symbol: string, apiKey: string) => Promise<QualityScore | null>;
@@ -20,8 +21,12 @@ const bySymbol = (symbol: string, _apiKey: string) => symbol;
 
 /** Both estimates change slowly, so a day's cache per ticker keeps a month's quota for many views. */
 export const insightFetchers: InsightFetchers = {
-	fairValue: cached(INSIGHT_TTL_MS, bySymbol, (symbol, apiKey) => fetchEulerpoolFairValue(symbol, apiKey)),
-	quality: cached(INSIGHT_TTL_MS, bySymbol, (symbol, apiKey) => fetchEulerpoolQuality(symbol, apiKey))
+	fairValue: sourceCall('eulerpool', 'fair_value', INSIGHT_TTL_MS, bySymbol, (symbol, apiKey) =>
+		fetchEulerpoolFairValue(symbol, apiKey)
+	),
+	quality: sourceCall('eulerpool', 'quality', INSIGHT_TTL_MS, bySymbol, (symbol, apiKey) =>
+		fetchEulerpoolQuality(symbol, apiKey)
+	)
 };
 
 interface Attempt<T> {
@@ -33,7 +38,12 @@ async function attempt<T>(what: string, symbol: string, run: () => Promise<T | n
 	try {
 		return { value: await run(), error: null };
 	} catch (error) {
-		console.error(`Eulerpool ${what} for ${symbol} failed (${failureKind(error)})`);
+		logEvent('error', 'source_failed', {
+			source: 'eulerpool',
+			part: what,
+			outcome: failureKind(error),
+			detail: failureDetail(error)
+		});
 		return {
 			value: null,
 			error: sourceFailureMessage(error, symbol, 'Eulerpool', sourceKeyName('eulerpool') ?? undefined)
