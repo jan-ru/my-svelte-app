@@ -1,7 +1,17 @@
 // The fetch steps that FMP and Eulerpool share: fixed messages that name the source and never carry the error's text.
 // They are Effects (ADR-013); these run them through the one boundary to `SourceError`, as the sources do.
 import { describe, expect, it, vi } from 'vitest';
-import { MAX_BYTES, fetchE, readBodyE, readCapped, runSource, statusFailure, toSourceError } from './http';
+import {
+	MAX_BYTES,
+	fetchE,
+	readBodyE,
+	readBytesE,
+	readCapped,
+	readCappedBytes,
+	runSource,
+	statusFailure,
+	toSourceError
+} from './http';
 import { SourceError } from './source-error';
 
 const fetchWithTimeout = (fetchFn: typeof fetch, url: string, init: RequestInit, label: string) =>
@@ -81,5 +91,26 @@ describe('readBody', () => {
 	});
 	it('reads an empty response as empty text', async () => {
 		expect(await readCapped(new Response(null), MAX_BYTES)).toBe('');
+	});
+});
+
+describe('readBytes (#240)', () => {
+	const readBytes = (response: Response) => runSource(readBytesE(response, 'X'));
+	it('reads a binary body in full, across chunks', async () => {
+		const chunks = [new Uint8Array([0, 255]), new Uint8Array([1, 2, 3])];
+		const body = new ReadableStream<Uint8Array>({
+			pull(controller) {
+				const next = chunks.shift();
+				if (next) controller.enqueue(next);
+				else controller.close();
+			}
+		});
+		expect([...(await readBytes(new Response(body)))]).toEqual([0, 255, 1, 2, 3]);
+	});
+	it('refuses a body over the cap, declared or not', async () => {
+		const big = new Response(new Uint8Array(4), { headers: { 'content-length': String(MAX_BYTES + 1) } });
+		expect(await failure(readBytes(big))).toMatchObject({ message: 'X response too large' });
+		expect(await readCappedBytes(new Response(new Uint8Array(6)), 5)).toBeNull();
+		expect(await readCappedBytes(new Response(null), 5)).toEqual(new Uint8Array(0));
 	});
 });

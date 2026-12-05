@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_WORKBOOK_BYTES, MissingColumnError, fetchWorkbook, parseWorkbook, pickColumn } from './nyu';
+import { SourceError } from './source-error';
 import { makeWorkbook } from './testing/make-workbook';
 
 const PE_HEADER = ['Industry Name', 'Number of firms', 'Current PE', 'Trailing PE', 'Forward PE'];
@@ -135,6 +136,36 @@ describe('fetchWorkbook', () => {
 	it('rejects on a non-200 response and says which status', async () => {
 		const fakeFetch = (async () => new Response('nope', { status: 404 })) as typeof fetch;
 		await expect(fetchWorkbook('pe', 'us', fakeFetch)).rejects.toThrow(/404/);
+	});
+
+	it('rejects with a SourceError that names the status and never the URL (#240)', async () => {
+		for (const status of [401, 403, 404, 429, 503]) {
+			const fakeFetch = (async () => new Response('secret upstream text', { status })) as typeof fetch;
+			const error: unknown = await fetchWorkbook('pe', 'us', fakeFetch).catch((e: unknown) => e);
+			expect(error).toBeInstanceOf(SourceError);
+			expect(error).toMatchObject({
+				kind: 'unavailable',
+				message: `NYU returned ${String(status)}`,
+				detail: `status ${String(status)}`
+			});
+		}
+	});
+
+	it('says NYU could not be reached, with the class name only, when the fetch fails', async () => {
+		const fakeFetch = (() =>
+			Promise.reject(
+				new TypeError('fetch failed https://pages.stern.nyu.edu/~adamodar/pc/datasets/pe.xls')
+			)) as typeof fetch;
+		const error: unknown = await fetchWorkbook('pe', 'us', fakeFetch).catch((e: unknown) => e);
+		expect(error).toMatchObject({ kind: 'unavailable', message: 'NYU could not be reached', detail: 'TypeError' });
+		expect(JSON.stringify(error) + String(error)).not.toMatch(/stern|fetch failed/);
+	});
+
+	it('says the data is unavailable when the file is not a workbook with the expected sheet', async () => {
+		const fakeFetch = (async () => new Response('<html>Moved to https://example.test</html>')) as typeof fetch;
+		const error: unknown = await fetchWorkbook('pe', 'us', fakeFetch).catch((e: unknown) => e);
+		expect(error).toMatchObject({ kind: 'unavailable', message: 'NYU data is unavailable', detail: 'Error' });
+		expect(String(error)).not.toMatch(/Industry Averages|example\.test/);
 	});
 
 	it('rejects a file whose declared size is over the limit', async () => {

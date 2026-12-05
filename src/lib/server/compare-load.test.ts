@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const fetchWorkbook = vi.hoisted(() => vi.fn());
 vi.mock('./nyu', async (importOriginal) => ({ ...(await importOriginal<typeof import('./nyu')>()), fetchWorkbook }));
 
-import { loadWorkbook } from './compare';
+import type { Family } from '../catalog';
+import type { Selection } from '../params';
+import { getComparison, loadWorkbook } from './compare';
 import { configureEvents, resetEvents } from './events';
 
 /** The records the sink receives, without the time. */
@@ -48,6 +50,22 @@ describe('loadWorkbook events', () => {
 			outcome: 'error',
 			error_type: 'TypeError',
 			duration_ms: expect.any(Number)
+		});
+		expect(JSON.stringify(records)).not.toContain('stern');
+	});
+	it('logs a real download failure with its status as detail, and no URL (#240)', async () => {
+		const records = capture();
+		const { fetchWorkbook: real } = await vi.importActual<typeof import('./nyu')>('./nyu');
+		fetchWorkbook.mockImplementation((family: Family, region: string) =>
+			real(family, region, async () => new Response('down', { status: 503 }))
+		);
+		const selection: Selection = { multiples: ['pe_trailing'], regions: ['japan'], industries: ['Steel'] };
+		const comparison = await getComparison(selection);
+		expect(comparison.errors['pe_trailing:japan']).toBe('Data unavailable: NYU returned 503');
+		expect(records.find((r) => r.event === 'nyu_load_failed')).toMatchObject({
+			part: 'workbook',
+			outcome: 'unavailable',
+			detail: 'status 503'
 		});
 		expect(JSON.stringify(records)).not.toContain('stern');
 	});

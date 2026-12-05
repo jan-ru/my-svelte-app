@@ -2,7 +2,7 @@ import { buildLayout } from '#lib/layout';
 import { DISPLAY_PARAM, parseDisplay, parseParams } from '#lib/params';
 import { getComparison, getIndustries } from '#lib/server/compare';
 import { isrConfig, pageParams } from '#lib/server/access';
-import { errorType, logEvent } from '#lib/server/events';
+import { failureFields, logEvent } from '#lib/server/events';
 import type { PageServerLoad } from './$types';
 
 export const config = { maxDuration: 30, ...isrConfig(process.env.ISR_BYPASS_TOKEN) };
@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ url, locals, setHeaders }) => {
 	try {
 		industries = await getIndustries();
 	} catch (error) {
-		logEvent('error', 'nyu_load_failed', { part: 'industry list', error_type: errorType(error) });
+		logEvent('error', 'nyu_load_failed', { part: 'industry list', ...failureFields(error) });
 		loadError = 'The NYU data could not be loaded right now.';
 	}
 

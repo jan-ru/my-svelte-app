@@ -30,3 +30,4 @@ The ADRs 001 to 009 were written on 2026-11-01 from the code, `CLAUDE.md`, the s
 | ADR-013 | Extend Effect to the FMP and Eulerpool sources, behind their promise interfaces | Accepted | [0013-effect-in-every-source.md](0013-effect-in-every-source.md) |
 | ADR-014 | Sign in with Google, limited to a list of permitted addresses | Accepted | [0014-google-sign-in.md](0014-google-sign-in.md) |
 | ADR-015 | Per-page access from two environment variables, edited on an admin-only settings page | Accepted | [0015-page-access-from-the-environment.md](0015-page-access-from-the-environment.md) |
+| ADR-016 | Extend Effect to the NYU workbook source | Accepted | [0016-effect-in-the-nyu-source.md](0016-effect-in-the-nyu-source.md) |
