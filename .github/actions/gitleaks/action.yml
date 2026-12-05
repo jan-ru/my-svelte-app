@@ -1,6 +1,6 @@
 name: Install gitleaks
 description: >-
-  Puts the pinned gitleaks release on PATH, checked against its SHA-256 (jan-ru/system-health ADR-0011). Used by the
+  Puts the pinned gitleaks release on PATH, checked against its SHA-256 (jan-ru/control-tower ADR-0011). Used by the
   pull request step in ci.yml and the release count in release-assets.yml. To move to a new version, change both values
   together: the hash is the linux_x64 line of the release's gitleaks_<version>_checksums.txt.
 runs:

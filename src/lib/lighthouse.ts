@@ -1,6 +1,6 @@
 // src/lib/lighthouse.ts
 // Lighthouse scores per page, kept across releases so a drop is visible (#224). metrics.json carries the home page's
-// scores only (`LIGHTHOUSE_PATH`), in the shape jan-ru/system-health reads; this is the per-page record beside it:
+// scores only (`LIGHTHOUSE_PATH`), in the shape jan-ru/control-tower reads; this is the per-page record beside it:
 // `lighthouse.json`, attached to each release, and the comparison of two of them that the release PDF and CI's
 // Lighthouse job show. Pure; scripts/lighthouse-report.ts and scripts/build-overview.ts do the I/O. Lighthouse stays
 // out of the merge gate: a drop is reported, never enforced.

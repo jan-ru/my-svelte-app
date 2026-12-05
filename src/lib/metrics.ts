@@ -1,8 +1,8 @@
 // src/lib/metrics.ts
-// Builds the metrics.json that jan-ru/system-health collects (its schema/metrics.v1.schema.json, ADR-0003 there). Pure:
+// Builds the metrics.json that jan-ru/control-tower collects (its schema/metrics.v1.schema.json, ADR-0003 there). Pure:
 // it translates reports the tools already wrote and measures nothing itself. scripts/build-metrics.ts does the I/O.
 //
-// The rules are system-health's: a field left out was not measured, 0 means measured and zero, and nothing is ever
+// The rules are control-tower's: a field left out was not measured, 0 means measured and zero, and nothing is ever
 // filled in with 0 or null to stand for "unknown".
 
 /** Test counts, as the schema's `quality.tests`. */

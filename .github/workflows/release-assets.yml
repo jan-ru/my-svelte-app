@@ -85,7 +85,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
-  # OpenSSF Scorecard of the repository as it is during this run (jan-ru/system-health ADR-0005, ADR-0009): the
+  # OpenSSF Scorecard of the repository as it is during this run (jan-ru/control-tower ADR-0005, ADR-0009): the
   # command-line tool, a pinned release checked against its hash, in default mode, with this job's read-only token. No
   # checkout: it reads the repository through the API, so no code of this repository runs with the wider read scopes
   # it needs. `build` adds the result to metrics.json as `security.scorecard`. Measured, not a gate: whatever fails
@@ -173,7 +173,7 @@ jobs:
           # every tag and commit: Landed is a git range between tags
           fetch-depth: 0
           persist-credentials: false
-      # Secrets in the files tracked at the tag (jan-ru/system-health ADR-0011), counted before anything writes into the
+      # Secrets in the files tracked at the tag (jan-ru/control-tower ADR-0011), counted before anything writes into the
       # tree, with .gitleaks.toml. Measured, not a gate: a scan that fails leaves security.secrets_found out of
       # metrics.json. Redacted; the report stays in the runner's temp directory and is not uploaded.
       - uses: ./.github/actions/gitleaks
