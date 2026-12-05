@@ -213,7 +213,7 @@ jobs:
       - id: e2e
         if: env.TAG != ''
         continue-on-error: true
-        run: pnpm run build && pnpm run test:e2e -- --reporter=list,json
+        run: pnpm run build && pnpm run test:e2e --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: reports/test/playwright.json
       # Lighthouse at the tag, over the build the e2e step made, with the same pinned lhci and lighthouserc.json as
