@@ -3,7 +3,7 @@ import { MULTIPLES, REGIONS, type Family } from '../catalog';
 import { DEFAULT_SELECTION } from '../params';
 import { fetchWorkbook, pickColumn, type WorkbookData } from './nyu';
 
-// Fetches the real NYU files. Run with `npm run check:data`, e.g. each January.
+// Fetches the real NYU files. Run with `pnpm run check:data`, e.g. each January.
 const books = new Map<string, Promise<WorkbookData>>();
 function load(family: Family, regionId: string): Promise<WorkbookData> {
 	const key = `${family}:${regionId}`;

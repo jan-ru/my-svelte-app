@@ -32,7 +32,7 @@ The values span about five orders of magnitude (the United States' GDP is severa
 
 ## Rebuilding the GDP data
 
-`npm run build:gdp` (Node 24, needs network) writes `src/lib/data/gdp.json`. Rebuild it yearly, together with the other data. Never edit the JSON by hand.
+`pnpm run build:gdp` (Node 24, needs network) writes `src/lib/data/gdp.json`. Rebuild it yearly, together with the other data. Never edit the JSON by hand.
 
 The script makes two API calls:
 
@@ -52,7 +52,7 @@ When countries are selected, `/countries` shows a table with their inflation and
 - Inflation: World Bank `FP.CPI.TOTL.ZG` (consumer prices, annual %).
 - Real growth: World Bank `NY.GDP.MKTP.KD.ZG` (GDP growth, constant prices, annual %).
 
-`npm run build:gdp` also writes `src/lib/data/macro.json`, with the same country list and NYU mapping as `gdp.json`. It asks for the last seven calendar years and keeps the latest five years per country, counting back from that country's newest value, so a gap in the data stays visible as fewer years. Values are rounded to two decimals. The logic is in `src/lib/macro.ts`.
+`pnpm run build:gdp` also writes `src/lib/data/macro.json`, with the same country list and NYU mapping as `gdp.json`. It asks for the last seven calendar years and keeps the latest five years per country, counting back from that country's newest value, so a gap in the data stays visible as fewer years. Values are rounded to two decimals. The logic is in `src/lib/macro.ts`.
 
 ## Colours
 

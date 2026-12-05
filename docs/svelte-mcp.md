@@ -27,7 +27,7 @@ The server runs locally through `npx -y @sveltejs/mcp`, so nothing leaves the ma
 
 - `list-sections`: lists the documentation sections with their `use_cases`. Call it first when unsure.
 - `get-documentation`: fetches the full text of the sections that fit the task.
-- `svelte-autofixer`: analyses Svelte code and returns issues and suggestions. Run it on every component written, until it reports nothing. It does not replace `npm run check` and `npm run lint`.
+- `svelte-autofixer`: analyses Svelte code and returns issues and suggestions. Run it on every component written, until it reports nothing. It does not replace `pnpm run check` and `pnpm run lint`.
 - `playground-link`: a Svelte Playground link for a piece of code. Only on request, and never for code written to files in the repo.
 
 If the client supports it, the `svelte-task` prompt tells the model how best to use the server.

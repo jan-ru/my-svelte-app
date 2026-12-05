@@ -35,7 +35,7 @@ on:
       - scripts/build-overview.ts
       - .github/workflows/release-assets.yml
       - package.json
-      - package-lock.json
+      - pnpm-lock.yaml
       - scripts/release-notes.ts
       - src/lib/at.ts
       - src/lib/metrics.ts
@@ -190,29 +190,30 @@ jobs:
           count="$(jq -e 'if type == "array" then length else error("not a list") end' "$RUNNER_TEMP/gitleaks.json")"
           echo "count=$count" >> "$GITHUB_OUTPUT"
           if [ "$count" -gt 0 ]; then echo "::warning::gitleaks found $count secrets at $TAG"; fi
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
       # Measured at the tag only. Each step may fail: its outcome feeds metrics.json and the quality page.
       - id: check
         if: env.TAG != ''
         continue-on-error: true
-        run: npm run check
+        run: pnpm run check
       - id: lint
         if: env.TAG != ''
         continue-on-error: true
-        run: npm run lint
+        run: pnpm run lint
       - id: unit
         if: env.TAG != ''
         continue-on-error: true
-        run: npm run test:coverage -- --reporter=default --reporter=json --outputFile.json=reports/test/vitest.json
+        run: pnpm run test:coverage --reporter=default --reporter=json --outputFile.json=reports/test/vitest.json
       - id: e2e
         if: env.TAG != ''
         continue-on-error: true
-        run: npm run build && npm run test:e2e -- --reporter=list,json
+        run: pnpm run build && pnpm run test:e2e --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: reports/test/playwright.json
       # Lighthouse at the tag, over the build the e2e step made, with the same pinned lhci and lighthouserc.json as
@@ -223,7 +224,7 @@ jobs:
         if: env.TAG != ''
         continue-on-error: true
         run: |
-          npx --yes @lhci/cli@0.15.1 collect
+          pnpm dlx @lhci/cli@0.15.1 collect
           mkdir -p reports/lighthouse
           cp .lighthouseci/lhr-*.json reports/lighthouse/
       - name: metrics.json
@@ -235,7 +236,7 @@ jobs:
         run: |
           mkdir -p reports/test assets
           cp coverage/coverage-summary.json reports/test/ || true
-          npm audit --package-lock-only --json > reports/npm-audit.json || true
+          pnpm audit --json > reports/pnpm-audit.json || true
           GITHUB_SHA="$(git rev-parse HEAD)" GITHUB_REF="refs/tags/$TAG" node scripts/build-metrics.ts reports > assets/metrics.json
       # Every audited page's scores (#224), attached as lighthouse.json; metrics.json keeps the home page's only. The PDF
       # compares them with the previous release's. A failed Lighthouse run leaves the file out.
@@ -323,6 +324,7 @@ jobs:
         with:
           ref: refs/tags/${{ needs.plan.outputs.tag }}
           persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -330,7 +332,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          npx --yes vercel@66.6.0 deploy --prod --yes --token="$VERCEL_TOKEN" \
+          pnpm dlx vercel@66.6.0 deploy --prod --yes --token="$VERCEL_TOKEN" \
             --meta githubCommitSha="$(git rev-parse HEAD)" --meta githubCommitRef="$TAG"
 
   # The API reference, from the release as well.

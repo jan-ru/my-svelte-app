@@ -1,6 +1,6 @@
 // src/lib/overview/curated.ts
 // The hand-written parts of the release overview: docs/overview.md (and the health table of docs/quality/README.md).
-// Found by heading and by table header, and refused when missing, so an edit that breaks the PDF fails npm test. Pure.
+// Found by heading and by table header, and refused when missing, so an edit that breaks the PDF fails pnpm test. Pure.
 
 /** The text under `## <heading>`, up to the next `## `, trimmed; throws when the heading is missing. */
 export function sectionBody(markdown: string, heading: string, file: string): string {

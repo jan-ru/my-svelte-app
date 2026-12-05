@@ -66,6 +66,7 @@
   "engines": {
     "node": "24.x"
   },
+  "packageManager": "pnpm@10.28.0",
   "imports": {
     "#lib": "./src/lib/index.ts",
     "#lib/*.svelte": "./src/lib/*.svelte",
@@ -79,16 +80,12 @@
   "author": "JRM",
   "license": "MIT",
   "description": "Fetch multiples from NYU database",
-  "overrides": {
-    "playwright-core": "$@playwright/test",
-    "@vercel/analytics": {
-      "@sveltejs/kit": "$@sveltejs/kit"
-    },
-    "@vercel/speed-insights": {
-      "@sveltejs/kit": "$@sveltejs/kit"
-    },
-    "@mapbox/node-pre-gyp": {
-      "tar": "^8.1.2"
+  "pnpm": {
+    "overrides": {
+      "playwright-core": "$@playwright/test",
+      "@vercel/analytics>@sveltejs/kit": "$@sveltejs/kit",
+      "@vercel/speed-insights>@sveltejs/kit": "$@sveltejs/kit",
+      "@mapbox/node-pre-gyp>tar": "^8.1.2"
     }
   }
 }

@@ -1,5 +1,5 @@
 // playwright.config.ts
-// Browser smoke tests against the production build (`npm run build` first). Not part of `npm test`, which stays offline.
+// Browser smoke tests against the production build (`pnpm run build` first). Not part of `pnpm test`, which stays offline.
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4174;
@@ -13,7 +13,7 @@ export default defineConfig({
 	use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
 	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 	webServer: {
-		command: `npm run preview -- --port ${PORT} --strictPort`,
+		command: `pnpm run preview --port ${PORT} --strictPort`,
 		port: PORT,
 		reuseExistingServer: !process.env.CI,
 		// test-only values: sign-in is configured, so /login offers it, and the tests log in by setting a signed session

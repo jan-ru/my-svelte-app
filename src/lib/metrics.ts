@@ -65,11 +65,11 @@ export interface MetricsInput {
 	readonly playwright?: unknown;
 	/** The `json-summary` coverage report (`coverage/coverage-summary.json`). */
 	readonly coverageSummary?: unknown;
-	/** `npm audit --json`. */
-	readonly npmAudit?: unknown;
+	/** `pnpm audit --json`. */
+	readonly pnpmAudit?: unknown;
 	/** Every Lighthouse result (`.lighthouseci/lhr-*.json`) of the run. */
 	readonly lighthouse?: readonly unknown[];
-	/** The outcome (`success`, `failure`, ...) of the `npm run check` (svelte-check) and `npm run lint` steps. */
+	/** The outcome (`success`, `failure`, ...) of the `pnpm run check` (svelte-check) and `pnpm run lint` steps. */
 	readonly checkOutcome?: string;
 	readonly lintOutcome?: string;
 	/** The `test` job's result: the merge gate. */
@@ -123,12 +123,12 @@ export function linePct(summary: unknown): number | undefined {
 	return typeof pct === 'number' && pct >= 0 && pct <= 100 ? round1(pct) : undefined;
 }
 
-/** npm audit's counts. npm calls medium `moderate`. */
-export function npmAuditCounts(report: unknown): Vulnerabilities | undefined {
+/** pnpm audit's counts. It calls medium `moderate`. */
+export function pnpmAuditCounts(report: unknown): Vulnerabilities | undefined {
 	const v = field(field(report, 'metadata'), 'vulnerabilities');
 	const [critical, high, medium, low] = ['critical', 'high', 'moderate', 'low'].map((key) => field(v, key));
 	if (!isCount(critical) || !isCount(high) || !isCount(medium) || !isCount(low)) return undefined;
-	return { scanner: 'npm-audit', critical, high, medium, low };
+	return { scanner: 'pnpm-audit', critical, high, medium, low };
 }
 
 /** The path of a URL, such as a Lighthouse result's `requestedUrl`; undefined when it is not one. */
@@ -194,7 +194,7 @@ export function buildMetrics(input: MetricsInput): Metrics {
 		type_errors: errorsFromOutcome(input.checkOutcome),
 		tests
 	});
-	const vulnerabilities = npmAuditCounts(input.npmAudit);
+	const vulnerabilities = pnpmAuditCounts(input.pnpmAudit);
 	const lighthouse = lighthouseScores(input.lighthouse ?? []);
 	const runUrl =
 		env.GITHUB_SERVER_URL && env.GITHUB_RUN_ID

@@ -39,31 +39,33 @@ jobs:
             git cat-file -e "$c^{commit}" || { echo "::error::Commit $c is not in the checkout"; exit 1; }
           done
           gitleaks git --redact --no-banner --log-opts="$BASE..$HEAD" .
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - id: check
-        run: npm run check
+        run: pnpm run check
       - id: lint
-        run: npm run lint
-      - run: npm run format:check
-      - run: npm run check:ts-only
+        run: pnpm run lint
+      - run: pnpm run format:check
+      - run: pnpm run check:ts-only
       # runtime dependencies only; dev tooling advisories don't ship to users
-      - run: npm audit --omit=dev --audit-level=high
+      - run: pnpm audit --prod --audit-level high
 
   unit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       # the json reporter keeps the counts for metrics.json; default and github-actions are Vitest's own defaults in CI
-      - run: npm run test:coverage -- --reporter=default --reporter=github-actions --reporter=json --outputFile.json=reports/vitest.json
+      - run: pnpm run test:coverage --reporter=default --reporter=github-actions --reporter=json --outputFile.json=reports/vitest.json
       # whatever ran keeps its report for the `metrics` job; a suite that never ran shows as not measured
       - name: Keep the reports for metrics.json
         if: always() && github.event_name == 'push' && github.repository == 'jan-ru/my-svelte-app'
@@ -80,23 +82,24 @@ jobs:
 
   # Browser smoke tests on the production build: page errors, CSP blocks, login, upload and axe (see e2e/).
   # Playwright's own image already holds Chromium and the system libraries it needs, so nothing is apt-installed (#215).
-  # Its tag must match @playwright/test in package-lock.json; src/lib/playwright-pin.test.ts checks that.
+  # Its tag must match @playwright/test in pnpm-lock.yaml; src/lib/playwright-pin.test.ts checks that.
   e2e:
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
-      # the runner's own user, so the checkout and npm's cache belong to it (Playwright's docs for GitHub Actions)
+      # the runner's own user, so the checkout and pnpm's store belong to it (Playwright's docs for GitHub Actions)
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # the image brings its own Node (26); the project builds on its pinned LTS line
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm run test:e2e -- --reporter=github,list,json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm run test:e2e --reporter=github,list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: reports/playwright.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -140,15 +143,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
       # serves the production build with `vite preview` and audits the public pages (see lighthouserc.json)
       - id: lhci
-        run: npx --yes @lhci/cli@0.15.1 autorun
+        run: pnpm dlx @lhci/cli@0.15.1 autorun
       # Every page's scores against the latest release's lighthouse.json, as a table in the job summary; a drop is a
       # warning, never a failure (#224). Runs also when autorun failed an assertion, which is when it matters most.
       - name: Lighthouse by page, against the latest release
@@ -181,6 +185,7 @@ jobs:
     needs: [test, lighthouse]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
@@ -198,10 +203,10 @@ jobs:
           name: metrics-input-lighthouse
           path: reports/lighthouse
       # every dependency, as cap-tools counts them, so the counts compare; the `test` gate audits runtime ones only.
-      # npm audit exits non-zero when it finds anything; the counts are what matter here. It reads only the lockfile.
+      # pnpm audit exits non-zero when it finds anything; the counts are what matter here. It reads only the lockfile.
       - run: |
           mkdir -p reports
-          npm audit --package-lock-only --json > reports/npm-audit.json || true
+          pnpm audit --json > reports/pnpm-audit.json || true
       - name: Build metrics.json
         env:
           CHECK_OUTCOME: ${{ needs.test.outputs.check }}

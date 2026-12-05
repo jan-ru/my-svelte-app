@@ -11,7 +11,7 @@ const METRICS: Metrics = {
 	measured_at: '2026-11-29T10:00:00Z',
 	source: { run_url: 'https://github.com/jan-ru/my-svelte-app/actions/runs/1' },
 	quality: { coverage_pct: 99, lint_errors: 0, type_errors: 0, tests: { passed: 1024, failed: 0, skipped: 2 } },
-	security: { vulnerabilities: { scanner: 'npm audit', critical: 0, high: 0, medium: 1, low: 3 } }
+	security: { vulnerabilities: { scanner: 'pnpm audit', critical: 0, high: 0, medium: 1, low: 3 } }
 };
 
 describe('qualityView', () => {
@@ -52,7 +52,7 @@ describe('qualityView', () => {
 		]);
 	});
 	it('labels the advisories row as all dependencies', () => {
-		expect(qualityView(METRICS).rows.at(-1)?.label).toBe('Advisories, all dependencies (npm audit)');
+		expect(qualityView(METRICS).rows.at(-1)?.label).toBe('Advisories, all dependencies (pnpm audit)');
 	});
 });
 
