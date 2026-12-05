@@ -39,11 +39,13 @@ jobs:
             git cat-file -e "$c^{commit}" || { echo "::error::Commit $c is not in the checkout"; exit 1; }
           done
           gitleaks git --redact --no-banner --log-opts="$BASE..$HEAD" .
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: pnpm
+      # Corepack, bundled with Node 24, runs the pnpm that package.json's packageManager
+      # pins: no third-party setup action. setup-node's pnpm cache needs pnpm on PATH
+      # before Corepack provides it, so it is not used.
+      - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - id: check
         run: pnpm run check
@@ -58,11 +60,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: pnpm
+      - run: corepack enable
       - run: pnpm install --frozen-lockfile
       # the json reporter keeps the counts for metrics.json; default and github-actions are Vitest's own defaults in CI
       - run: pnpm run test:coverage --reporter=default --reporter=github-actions --reporter=json --outputFile.json=reports/vitest.json
@@ -92,11 +93,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # the image brings its own Node (26); the project builds on its pinned LTS line
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: pnpm
+      - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - run: pnpm run test:e2e --reporter=github,list,json
@@ -143,11 +143,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: pnpm
+      - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       # serves the production build with `vite preview` and audits the public pages (see lighthouserc.json)
@@ -185,10 +184,10 @@ jobs:
     needs: [test, lighthouse]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
+      - run: corepack enable
       # a job that died before uploading leaves no reports: what it measures shows as not measured.
       # `unit` and `e2e` each upload theirs; merged, they are the one reports/test/ that build-metrics.ts reads.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
