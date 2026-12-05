@@ -40,11 +40,13 @@ jobs:
           persist-credentials: false
       - id: sha
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: pnpm
+      # Corepack, bundled with Node 24, runs the pnpm that package.json's packageManager
+      # pins: no third-party setup action. setup-node's pnpm cache needs pnpm on PATH
+      # before Corepack provides it, so it is not used.
+      - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm run docs
       # Keep the reference out of search results; delete this step to let search engines index it.
