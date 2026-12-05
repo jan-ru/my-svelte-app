@@ -15,7 +15,7 @@ What runs automatically, grouped by the stage it belongs to. Each GitHub workflo
 | | Production deploy of the app to Vercel | `release-assets.yml`, `deploy` job; `vercel.json` turns off Vercel's deploys of `main` | After the release | n/a |
 | | API reference to Cloudflare Pages | `docs.yml`, called by `release-assets.yml` | After the release, or by hand | n/a |
 | | Overview PDF preview | `release-assets.yml`, `build` job | PR that touches the overview's inputs | No |
-| | `metrics.json` for jan-ru/system-health | `ci.yml`, `metrics` job | Every push to `main`, after `test` and `lighthouse` | n/a |
+| | `metrics.json` for jan-ru/control-tower | `ci.yml`, `metrics` job | Every push to `main`, after `test` and `lighthouse` | n/a |
 | **Scheduled** (runs on a clock, not on a change) | NYU data check | `check-data.yml` | Monthly on the 1st at 06:00 UTC, or by hand | n/a |
 | | SheetJS check: a newer release or an advisory opens an issue ([quality](quality/README.md#what-to-watch)) | `check-sheetjs.yml` | Monthly on the 1st at 06:30 UTC, or by hand | n/a |
 | | Dependency updates (npm and GitHub Actions) | `dependabot.yml` | 1st and 15th, 05:00 UTC; security updates independently | n/a |
@@ -50,7 +50,7 @@ A fourth job, `test`, waits for the three and passes only if all three passed; i
 
 A failed `e2e` run uploads the Playwright report as an artifact for 7 days.
 
-The secret scan ([jan-ru/system-health ADR-0011](https://github.com/jan-ru/system-health/blob/main/docs/adr/0011-secret-scanning.md)) runs first, on pull requests only, over exactly the commits the pull request adds (its base to its head). It uses the gitleaks release pinned in `.github/actions/gitleaks/action.yml`, checked against its SHA-256, and the allowlists in `.gitleaks.toml`, each with the reason its matches are not secrets. Any finding fails `test`. The output is redacted and no report is kept. A false positive goes into `.gitleaks.toml` in the same pull request, where it is reviewed like any change to the gate. A real secret that reached a pull request is already on GitHub, so revoke it.
+The secret scan ([jan-ru/control-tower ADR-0011](https://github.com/jan-ru/control-tower/blob/main/docs/adr/0011-secret-scanning.md)) runs first, on pull requests only, over exactly the commits the pull request adds (its base to its head). It uses the gitleaks release pinned in `.github/actions/gitleaks/action.yml`, checked against its SHA-256, and the allowlists in `.gitleaks.toml`, each with the reason its matches are not secrets. Any finding fails `test`. The output is redacted and no report is kept. A false positive goes into `.gitleaks.toml` in the same pull request, where it is reviewed like any change to the gate. A real secret that reached a pull request is already on GitHub, so revoke it.
 
 ## Deployment
 
@@ -73,9 +73,9 @@ flowchart LR
 - **A tag is the only way to production.** It builds the release assets, creates the release, then deploys the app and the API reference ([RELEASING.md](../RELEASING.md)).
 - **One repository.** For one day (2026-11-19) development ran in a private copy that published snapshots here; that was undone the same day ([ADR-011](adr/0011-one-public-repository.md)).
 
-## Metrics for system-health
+## Metrics for control-tower
 
-jan-ru/system-health collects one `metrics.json` per repository (its ADR-0002: it pulls the file, nothing here pushes). Since 2026.11.23 it reads the file attached to each release (system-health #16), which `release-assets.yml` builds at the tag with the same script. On every push to `main`, the `metrics` job in `ci.yml` runs after `test` and `lighthouse`, whatever their result. `scripts/build-metrics.ts` builds the file from the reports those jobs kept, using `src/lib/metrics.ts`, and the job uploads it as the artifact `metrics` for 90 days. The format is system-health's `schema/metrics.v1.schema.json`. A field that was not measured is left out, never written as 0:
+jan-ru/control-tower collects one `metrics.json` per repository (its ADR-0002: it pulls the file, nothing here pushes). Since 2026.11.23 it reads the file attached to each release (control-tower #16), which `release-assets.yml` builds at the tag with the same script. On every push to `main`, the `metrics` job in `ci.yml` runs after `test` and `lighthouse`, whatever their result. `scripts/build-metrics.ts` builds the file from the reports those jobs kept, using `src/lib/metrics.ts`, and the job uploads it as the artifact `metrics` for 90 days. The format is control-tower's `schema/metrics.v1.schema.json`. A field that was not measured is left out, never written as 0:
 
 | Field | From |
 |---|---|
@@ -83,8 +83,8 @@ jan-ru/system-health collects one `metrics.json` per repository (its ADR-0002: i
 | `quality.tests` | Vitest plus Playwright; a test that passed on retry counts as passed |
 | `quality.type_errors`, `quality.lint_errors` | `0` when `pnpm run check` or `pnpm run lint` passed (both fail on any error); left out when they failed |
 | `security.vulnerabilities` | `pnpm audit` over every dependency, the same scope cap-tools reports, so the counts compare. The `test` gate itself audits runtime dependencies only |
-| `security.scorecard` | OpenSSF Scorecard of the repository during a release run: the `scorecard` job in `release-assets.yml` runs the command-line tool (pinned, checked against its SHA-256) in default mode with its read-only token and no checkout, and `build` adds the result (jan-ru/system-health ADR-0005 and ADR-0009). Each check scored `-1` is left out; the whole field is left out when Scorecard fails or decides nothing. Releases only, not the `main` file of `ci.yml` |
-| `security.secrets_found` | The number of secrets gitleaks finds in the files tracked at the tag, with `.gitleaks.toml`: the `build` job of `release-assets.yml` scans the checkout before anything is installed or built (jan-ru/system-health ADR-0011). Measured, not a gate. Left out when the scan fails, including a manual run for a tag from before the scan existed. Releases only |
+| `security.scorecard` | OpenSSF Scorecard of the repository during a release run: the `scorecard` job in `release-assets.yml` runs the command-line tool (pinned, checked against its SHA-256) in default mode with its read-only token and no checkout, and `build` adds the result (jan-ru/control-tower ADR-0005 and ADR-0009). Each check scored `-1` is left out; the whole field is left out when Scorecard fails or decides nothing. Releases only, not the `main` file of `ci.yml` |
+| `security.secrets_found` | The number of secrets gitleaks finds in the files tracked at the tag, with `.gitleaks.toml`: the `build` job of `release-assets.yml` scans the checkout before anything is installed or built (jan-ru/control-tower ADR-0011). Measured, not a gate. Left out when the scan fails, including a manual run for a tag from before the scan existed. Releases only |
 | `performance.lighthouse` | The Lighthouse scores of the home page `/`: from the `lighthouse` job on `main`, and from `lhci collect` over the tag's build in `release-assets.yml` for a release. Left out when Lighthouse failed |
 | `gates` | `test`, the one required check |
 
@@ -92,7 +92,7 @@ The steps that keep reports and the `metrics` job run only in `jan-ru/my-svelte-
 
 ## Lighthouse by page
 
-`metrics.json` keeps the home page's scores, in the shape system-health reads. Every audited page (`lighthouserc.json`) is kept beside it, so a drop on any page shows over time (#224):
+`metrics.json` keeps the home page's scores, in the shape control-tower reads. Every audited page (`lighthouserc.json`) is kept beside it, so a drop on any page shows over time (#224):
 
 - **At a release**, `release-assets.yml` writes `lighthouse.json`, the four category scores of each page at the tag, and attaches it to the release. The quality page of the PDF shows them as a table, each change against the previous release's `lighthouse.json`, and the run adds a warning per regression.
 - **On every PR and push to `main`**, the `lighthouse` job compares its run with the latest release's `lighthouse.json` and writes the same table into the job summary, with a warning per regression. It runs also when `lhci autorun` failed an assertion.

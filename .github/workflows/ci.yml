@@ -24,7 +24,7 @@ jobs:
         with:
           # a pull request needs its base and head commits for the secret scan below
           fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
-      # No secret in the commits this pull request adds (jan-ru/system-health ADR-0011), with .gitleaks.toml.
+      # No secret in the commits this pull request adds (jan-ru/control-tower ADR-0011), with .gitleaks.toml.
       # Redacted, and no report is kept. Pull requests only: a push to main brings commits already scanned here.
       - uses: ./.github/actions/gitleaks
         if: github.event_name == 'pull_request'
@@ -173,10 +173,10 @@ jobs:
           retention-days: 1
           if-no-files-found: ignore
 
-  # metrics.json for jan-ru/system-health, which pulls it (its ADR-0002: nothing here pushes). Runs on pushes to `main`
+  # metrics.json for jan-ru/control-tower, which pulls it (its ADR-0002: nothing here pushes). Runs on pushes to `main`
   # of this repository (not of forks), after the other jobs and whatever their result: a failed suite is a gap in the
-  # file (not measured), never a 0. The format is system-health's schema/metrics.v1.schema.json;
-  # scripts/build-metrics.ts builds it. system-health reads the artifact `metrics` of the newest run on `main`.
+  # file (not measured), never a 0. The format is control-tower's schema/metrics.v1.schema.json;
+  # scripts/build-metrics.ts builds it. control-tower reads the artifact `metrics` of the newest run on `main`.
   metrics:
     runs-on: ubuntu-latest
     timeout-minutes: 5

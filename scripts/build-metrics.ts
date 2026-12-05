@@ -1,4 +1,4 @@
-// Writes the metrics.json that jan-ru/system-health collects, from the reports CI kept (see src/lib/metrics.ts).
+// Writes the metrics.json that jan-ru/control-tower collects, from the reports CI kept (see src/lib/metrics.ts).
 //
 //   node scripts/build-metrics.ts <reports-dir> > metrics.json
 //

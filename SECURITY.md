@@ -30,7 +30,7 @@ Out of scope:
 
 ## What is in place
 
-- **Secrets** live only in Vercel's environment variables and are never committed. GitHub's secret scanning and push protection are on, and gitleaks scans the commits of every pull request in the required `test` check ([jan-ru/system-health ADR-0011](https://github.com/jan-ru/system-health/blob/main/docs/adr/0011-secret-scanning.md)).
+- **Secrets** live only in Vercel's environment variables and are never committed. GitHub's secret scanning and push protection are on, and gitleaks scans the commits of every pull request in the required `test` check ([jan-ru/control-tower ADR-0011](https://github.com/jan-ru/control-tower/blob/main/docs/adr/0011-secret-scanning.md)).
 - **Dependencies:** Dependabot checks for npm and GitHub Actions version updates on the 1st and 15th of each month at 05:00 UTC; security updates are independent of that schedule. `pnpm audit` of the runtime dependencies is part of `test`. Actions are pinned by commit.
 - **The pages** carry a Content-Security-Policy and further security headers ([docs/configuration.md](docs/configuration.md#security-headers)), and the end-to-end tests fail on a CSP block.
 - **Each release** records its OpenSSF Scorecard result, its advisories and the secrets count in `metrics.json` ([docs/workflows.md](docs/workflows.md)).
