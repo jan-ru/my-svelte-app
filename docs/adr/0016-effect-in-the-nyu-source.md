@@ -5,7 +5,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-016: Extend Effect to the NYU workbook source
 
-- **Accepted:** 2026-12-05, with the pull request for #240. Extends [ADR-013](0013-effect-in-every-source.md): its rules
+- **Accepted:** 2026-12-05, with #241 (for #240). Extends [ADR-013](0013-effect-in-every-source.md): its rules
   are unchanged, and its list of files that may import Effect gains `nyu.ts`.
 - **Component:** `src/lib/server/nyu.ts`, `http.ts`, `compare.ts`, `effect-boundary.test.ts`
 
