@@ -8,6 +8,8 @@
 // sensitive key are blanked whatever a call site passes, and only flat values are accepted, so a raw error or request
 // can never be dumped into a line.
 
+import { SourceError, failureDetail, failureKind } from './source-error';
+
 /** Every event this app logs, and what it records. The name is the key: stable, so saved searches keep working. */
 export const EVENTS = {
 	source_call:
@@ -16,7 +18,8 @@ export const EVENTS = {
 	cache_stale_served: 'A refresh failed and the cached copy was served instead: source, operation, outcome.',
 	source_failed:
 		'A view part that a source failed to deliver, shown to the visitor as a message: source, part, outcome.',
-	nyu_load_failed: 'The NYU (Damodaran) data could not be loaded: part, error_type.',
+	nyu_load_failed:
+		'The NYU (Damodaran) data could not be loaded: part, outcome, detail for a source failure, error_type otherwise.',
 	login: 'A sign-in finished: outcome (allowed, refused, failed), reason, user_hash.',
 	unexpected_error: 'An error SvelteKit did not expect: error_id, method, error_type, stack (frames only).'
 } as const satisfies Readonly<Record<string, string>>;
@@ -93,6 +96,16 @@ export function eventRecord(
 /** The class name of a thrown value, the one part of an unknown error that is safe to log. */
 export const errorType = (error: unknown): string =>
 	error instanceof Error ? error.name : error === null ? 'null' : typeof error;
+
+/**
+ * The fields of a failure: a `SourceError`'s kind and detail (a class name or status), or `error` with the class name
+ * of anything else. Never a message.
+ */
+export const failureFields = (error: unknown): Fields => ({
+	outcome: failureKind(error),
+	detail: failureDetail(error),
+	error_type: error instanceof SourceError ? undefined : errorType(error)
+});
 
 /** An error's stack without its first line, which holds the message (and so possibly upstream text). */
 export const stackFrames = (error: unknown): string | undefined =>

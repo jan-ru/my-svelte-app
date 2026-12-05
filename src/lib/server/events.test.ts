@@ -9,6 +9,7 @@ import {
 	configureEvents,
 	errorType,
 	eventRecord,
+	failureFields,
 	isSensitive,
 	logEvent,
 	redact,
@@ -17,6 +18,7 @@ import {
 	stackFrames,
 	type Level
 } from './events';
+import { SourceError } from './source-error';
 
 const NOW = new Date('2026-12-04T10:00:00.000Z');
 
@@ -94,6 +96,21 @@ describe('eventRecord', () => {
 	});
 	it('redacts the context as well', () => {
 		expect(eventRecord('info', 'login', {}, { url: 'https://x.test/?apikey=K' }, NOW)).toMatchObject({ url: REDACTED });
+	});
+});
+
+describe('failureFields (#240)', () => {
+	it('gives a SourceError’s kind and detail, and anything else’s class name, never a message', () => {
+		expect(failureFields(new SourceError('unavailable', 'NYU returned 503', 'status 503'))).toEqual({
+			outcome: 'unavailable',
+			detail: 'status 503',
+			error_type: undefined
+		});
+		expect(failureFields(new TypeError('fetch failed https://pages.stern.nyu.edu/x.xls'))).toEqual({
+			outcome: 'error',
+			detail: undefined,
+			error_type: 'TypeError'
+		});
 	});
 });
 

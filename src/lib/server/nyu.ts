@@ -1,10 +1,15 @@
+// The NYU Stern (Damodaran) workbooks: download, parse and pick a column. The download is an Effect on the shared
+// failures of http.ts (ADR-013, ADR-016), so a failure reaches the caller as a `SourceError` with a fixed message,
+// never the URL or the text of a fetch or SheetJS error. `parseWorkbook` and `pickColumn` stay plain functions.
+import * as Effect from 'effect/Effect';
 import * as XLSX from 'xlsx';
 import { at } from '../at';
 import { workbookUrl, type Family } from '../catalog';
+import { MAX_BYTES, Unavailable, attempt, fetchE, readBytesE, runSource } from './http';
 
 const SHEET = 'Industry Averages';
-export const FETCH_TIMEOUT_MS = 10_000;
-export const MAX_WORKBOOK_BYTES = 5 * 1024 * 1024;
+const LABEL = 'NYU';
+export const MAX_WORKBOOK_BYTES = MAX_BYTES;
 
 export interface Cell {
 	value: number | null;
@@ -88,17 +93,24 @@ export function pickColumn(wb: WorkbookData, column: string, group?: string): Ma
 	return new Map(wb.rows.map((r) => [r.industry, { value: r.values[index] ?? null, firms: r.firms }]));
 }
 
-export async function fetchWorkbook(
-	family: Family,
-	regionId: string,
-	fetchFn: typeof fetch = fetch
-): Promise<WorkbookData> {
-	const url = workbookUrl(family, regionId);
-	const response = await fetchFn(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-	if (!response.ok) throw new Error(`NYU returned ${response.status} for ${url}`);
-	const declared = Number(response.headers.get('content-length'));
-	if (declared > MAX_WORKBOOK_BYTES) throw new Error(`NYU file too large (${declared} bytes): ${url}`);
-	const bytes = new Uint8Array(await response.arrayBuffer());
-	if (bytes.byteLength > MAX_WORKBOOK_BYTES) throw new Error(`NYU file too large (${bytes.byteLength} bytes): ${url}`);
-	return parseWorkbook(bytes);
-}
+/** The program behind `fetchWorkbook`: every failure is one of http.ts's, with fixed text. */
+const workbook = (family: Family, regionId: string, fetchFn: typeof fetch) =>
+	Effect.gen(function* () {
+		const response = yield* fetchE(fetchFn, workbookUrl(family, regionId), {}, LABEL);
+		// NYU needs no key, so every status that is not a success is "unavailable", with the status for the log
+		if (!response.ok) {
+			const status = String(response.status);
+			return yield* Effect.fail(
+				new Unavailable({ message: `${LABEL} returned ${status}`, detail: `status ${status}` })
+			);
+		}
+		const bytes = yield* readBytesE(response, LABEL);
+		return yield* attempt(() => parseWorkbook(bytes), `${LABEL} data`);
+	});
+
+/**
+ * Downloads and parses one workbook. Rejects with a `SourceError` whose message is safe to show (for example
+ * "NYU returned 503" or "NYU data is unavailable"); its `detail` holds a class name or a status, never upstream text.
+ */
+export const fetchWorkbook = (family: Family, regionId: string, fetchFn: typeof fetch = fetch): Promise<WorkbookData> =>
+	runSource(workbook(family, regionId, fetchFn));

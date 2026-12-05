@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Selection } from '../params';
 import { getComparison, getIndustries, type WorkbookLoader } from './compare';
 import type { WorkbookData } from './nyu';
+import { SourceError } from './source-error';
 
 function book(
 	header: string[],
@@ -70,13 +71,21 @@ describe('getComparison', () => {
 
 	it('reports a failed workbook without losing the others', async () => {
 		const load: WorkbookLoader = vi.fn(async (_family, region) => {
-			if (region === 'europe') throw new Error('down');
+			if (region === 'europe') throw new SourceError('unavailable', 'NYU returned 503', 'status 503');
 			return peBook;
 		});
 		const result = await getComparison(select({ regions: ['us', 'europe'] }), load);
-		expect(result.errors['pe_trailing:europe']).toMatch(/down/);
+		expect(result.errors['pe_trailing:europe']).toBe('Data unavailable: NYU returned 503');
 		expect(result.cells.pe_trailing?.us?.Software?.value).toBe(25);
 		expect(result.cells.pe_trailing?.europe).toBeUndefined();
+	});
+
+	it('never shows the text of an error that is not a SourceError, which can carry a URL (#240)', async () => {
+		const load: WorkbookLoader = () =>
+			Promise.reject(new TypeError('fetch failed https://pages.stern.nyu.edu/~adamodar/pc/datasets/pe.xls'));
+		const result = await getComparison(select({}), load);
+		expect(result.errors['pe_trailing:us']).toBe('Data unavailable: the NYU file could not be loaded');
+		expect(JSON.stringify(result.errors)).not.toMatch(/stern|fetch failed/);
 	});
 
 	it('reports a missing column', async () => {

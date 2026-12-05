@@ -11,25 +11,37 @@ export const FETCH_TIMEOUT_MS = 10_000;
 export const MAX_BYTES = 5 * 1024 * 1024;
 
 /**
- * The body as text, or null as soon as it passes `maxBytes`. Reads the stream, so a body with no or a wrong
+ * The body as bytes, or null as soon as it passes `maxBytes`. Reads the stream, so a body with no or a wrong
  * content-length is never held in memory past the cap.
  */
-export async function readCapped(response: Response, maxBytes: number): Promise<string | null> {
-	if (!response.body) return '';
+export async function readCappedBytes(response: Response, maxBytes: number): Promise<Uint8Array | null> {
+	if (!response.body) return new Uint8Array(0);
 	const reader = response.body.getReader();
-	const decoder = new TextDecoder();
+	const chunks: Uint8Array[] = [];
 	let size = 0;
-	let text = '';
 	for (;;) {
 		const { done, value } = await reader.read();
-		if (done) return text + decoder.decode();
+		if (done) break;
 		size += value.byteLength;
 		if (size > maxBytes) {
 			await reader.cancel();
 			return null;
 		}
-		text += decoder.decode(value, { stream: true });
+		chunks.push(value);
 	}
+	const bytes = new Uint8Array(size);
+	let offset = 0;
+	for (const chunk of chunks) {
+		bytes.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return bytes;
+}
+
+/** The body as text, or null as soon as it passes `maxBytes` (see `readCappedBytes`). */
+export async function readCapped(response: Response, maxBytes: number): Promise<string | null> {
+	const bytes = await readCappedBytes(response, maxBytes);
+	return bytes === null ? null : new TextDecoder().decode(bytes);
 }
 
 // The failures of a source, one per `SourceError` kind. `message` is what a visitor may read: fixed text naming the
@@ -100,16 +112,28 @@ export const fetchE = (
 		catch: (error) => new Unavailable({ message: `${label} could not be reached`, detail: nameOf(error) })
 	});
 
-/** The body as text, at most `MAX_BYTES`, judged by the declared length first and then by what arrives. */
-export const readBodyE = (response: Response, label: string): Effect.Effect<string, Unavailable> => {
+/** A body read with `read`, at most `MAX_BYTES`, judged by the declared length first and then by what arrives. */
+const readWithin = <A>(
+	response: Response,
+	label: string,
+	read: (response: Response, maxBytes: number) => Promise<A | null>
+): Effect.Effect<A, Unavailable> => {
 	const tooLarge = new Unavailable({ message: `${label} response too large` });
 	if (Number(response.headers.get('content-length')) > MAX_BYTES) return Effect.fail(tooLarge);
 	return Effect.tryPromise({
-		try: () => readCapped(response, MAX_BYTES),
+		try: () => read(response, MAX_BYTES),
 		// a timeout or reset mid-body
 		catch: (error) => new Unavailable({ message: `${label} response could not be read`, detail: nameOf(error) })
-	}).pipe(Effect.flatMap((text) => (text === null ? Effect.fail(tooLarge) : Effect.succeed(text))));
+	}).pipe(Effect.flatMap((body) => (body === null ? Effect.fail(tooLarge) : Effect.succeed(body))));
 };
+
+/** The body as text, at most `MAX_BYTES`. */
+export const readBodyE = (response: Response, label: string): Effect.Effect<string, Unavailable> =>
+	readWithin(response, label, readCapped);
+
+/** The body as bytes, at most `MAX_BYTES`, for a binary file such as a workbook. */
+export const readBytesE = (response: Response, label: string): Effect.Effect<Uint8Array, Unavailable> =>
+	readWithin(response, label, readCappedBytes);
 
 /** The failure for an HTTP status that is not a success, or null for one that is. */
 export function statusFailure(status: number, label: string): Config | Plan | RateLimited | Unavailable | null {

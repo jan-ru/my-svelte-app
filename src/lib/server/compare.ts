@@ -1,16 +1,20 @@
 import { MULTIPLES, type Family } from '../catalog';
 import type { Selection } from '../params';
 import { createCache } from './cache';
-import { errorType, logEvent } from './events';
+import { failureFields, logEvent } from './events';
 import { MissingColumnError, fetchWorkbook, pickColumn, type Cell, type WorkbookData } from './nyu';
 import { observed } from './source-call';
+import { SourceError } from './source-error';
 
 export interface Comparison {
 	/** Most recent "Date updated" among the workbooks used. */
 	updated: string | null;
 	/** cells[multipleId][regionId][industry] */
 	cells: Record<string, Record<string, Record<string, Cell>>>;
-	/** errors['<multipleId>:<regionId>'] = message. Those pairs have no entry in `cells`. */
+	/**
+	 * errors['<multipleId>:<regionId>'] = message, shown on the public page. Those pairs have no entry in `cells`. Only
+	 * text of our own: a `SourceError`'s message, a missing column's name, or a fixed sentence (#240).
+	 */
 	errors: Record<string, string>;
 }
 
@@ -24,7 +28,12 @@ const cache = createCache<WorkbookData>({
 export const loadWorkbook: WorkbookLoader = (family, regionId) =>
 	cache.get(`${family}:${regionId}`, () => observed('nyu', 'workbook', () => fetchWorkbook(family, regionId)));
 
-const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+/**
+ * What a visitor may read about a failed workbook: a `SourceError`'s message is safe by construction; any other
+ * error's text (a URL, a library's wording) is never shown.
+ */
+const messageOf = (error: unknown): string =>
+	error instanceof SourceError ? error.message : 'the NYU file could not be loaded';
 
 export async function getComparison(selection: Selection, load: WorkbookLoader = loadWorkbook): Promise<Comparison> {
 	const multiples = MULTIPLES.filter((m) => selection.multiples.includes(m.id));
@@ -46,7 +55,7 @@ export async function getComparison(selection: Selection, load: WorkbookLoader =
 					part: 'workbook',
 					family,
 					region: regionId,
-					error_type: errorType(error)
+					...failureFields(error)
 				});
 				loaded.set(key, error instanceof Error ? error : new Error(String(error)));
 			}

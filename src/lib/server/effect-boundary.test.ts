@@ -9,6 +9,7 @@ const ALLOWED = [
 	'src/lib/server/eulerpool.ts',
 	'src/lib/server/fmp.ts',
 	'src/lib/server/http.ts',
+	'src/lib/server/nyu.ts',
 	'src/lib/server/yahoo-parse.ts',
 	'src/lib/server/yahoo.ts'
 ];

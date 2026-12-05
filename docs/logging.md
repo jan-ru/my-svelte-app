@@ -32,7 +32,7 @@ The safety net: a value under a sensitive key is written as `***REDACTED***`, wh
 | `cache_lookup` | A lookup in a source cache, or the NYU workbook cache | `source`, `operation`, `result` (`hit`, `miss`, `joined`, `failed_recently`) |
 | `cache_stale_served` | A refresh failed and the cached copy was served | `source`, `operation`, `outcome` |
 | `source_failed` | A part of a view could not be shown, and the visitor got a message | `source`, `part`, `outcome`, `detail` |
-| `nyu_load_failed` | The NYU (Damodaran) data could not be loaded | `part`, `error_type`; for a workbook also `family`, `region` |
+| `nyu_load_failed` | The NYU (Damodaran) data could not be loaded | `part`, `outcome` (the failure kind, or `error`), `detail` (a status or class name) for a source failure, `error_type` otherwise; for a workbook also `family`, `region` |
 | `login` | A sign-in finished | `outcome`, `reason` or `user_hash` |
 | `unexpected_error` | An error SvelteKit did not expect | `error_id` (the reference the visitor sees), `method`, `error_type`, `stack` |
 
