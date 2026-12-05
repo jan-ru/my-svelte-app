@@ -73,8 +73,8 @@ const UPGRADE_STEPS = [
 	'## Upgrade steps',
 	'',
 	'1. Read the release notes on <https://git.sheetjs.com/sheetjs/sheetjs/tags> and the advisories above.',
-	'2. On a branch: `npm install https://cdn.sheetjs.com/xlsx-<version>/xlsx-<version>.tgz`. The lockfile records the new `integrity` hash; check it changed only for `xlsx`.',
-	'3. `npm test` (`valuation-template.test.ts` writes and reads workbooks) and `npm run check:data` (reads the real NYU workbooks through `nyu.ts`).',
+	'2. On a branch: `pnpm add https://cdn.sheetjs.com/xlsx-<version>/xlsx-<version>.tgz`. The lockfile records the new `integrity` hash; check it changed only for `xlsx`.',
+	'3. `pnpm test` (`valuation-template.test.ts` writes and reads workbooks) and `pnpm run check:data` (reads the real NYU workbooks through `nyu.ts`).',
 	'4. Open a PR; close this issue with it.',
 	'',
 	'Background: `docs/quality/README.md`, *What to watch*.'

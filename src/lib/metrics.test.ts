@@ -4,7 +4,7 @@ import {
 	errorsFromOutcome,
 	lighthouseScores,
 	linePct,
-	npmAuditCounts,
+	pnpmAuditCounts,
 	playwrightTests,
 	sumTests,
 	vitestTests,
@@ -23,7 +23,7 @@ const NOW = new Date('2026-11-20T10:00:00.123Z');
 const vitest = { numTotalTests: 12, numPassedTests: 10, numFailedTests: 0, numPendingTests: 1, numTodoTests: 1 };
 const playwright = { stats: { expected: 20, unexpected: 0, flaky: 1, skipped: 2 } };
 const coverageSummary = { total: { lines: { total: 100, covered: 98, pct: 98.74 } } };
-const npmAudit = { metadata: { vulnerabilities: { info: 0, low: 2, moderate: 1, high: 0, critical: 0, total: 3 } } };
+const pnpmAudit = { metadata: { vulnerabilities: { info: 0, low: 2, moderate: 1, high: 0, critical: 0, total: 3 } } };
 const lhr = (url: string, perf: number | null) => ({
 	requestedUrl: url,
 	categories: {
@@ -82,13 +82,13 @@ describe('linePct', () => {
 	});
 });
 
-describe('npmAuditCounts', () => {
+describe('pnpmAuditCounts', () => {
 	it('maps moderate to medium and names the scanner', () => {
-		expect(npmAuditCounts(npmAudit)).toEqual({ scanner: 'npm-audit', critical: 0, high: 0, medium: 1, low: 2 });
+		expect(pnpmAuditCounts(pnpmAudit)).toEqual({ scanner: 'pnpm-audit', critical: 0, high: 0, medium: 1, low: 2 });
 	});
 	it('rejects an audit that failed (an error object, no counts)', () => {
-		expect(npmAuditCounts({ error: { code: 'ENOLOCK' } })).toBeUndefined();
-		expect(npmAuditCounts([])).toBeUndefined();
+		expect(pnpmAuditCounts({ error: { code: 'ENOLOCK' } })).toBeUndefined();
+		expect(pnpmAuditCounts([])).toBeUndefined();
 	});
 });
 
@@ -128,7 +128,7 @@ describe('buildMetrics', () => {
 		vitest,
 		playwright,
 		coverageSummary,
-		npmAudit,
+		pnpmAudit,
 		lighthouse: [lhr('http://localhost:4173/', 0.97)],
 		checkOutcome: 'success',
 		lintOutcome: 'success',
@@ -144,7 +144,7 @@ describe('buildMetrics', () => {
 			measured_at: '2026-11-20T10:00:00Z',
 			source: { run_url: 'https://github.com/jan-ru/my-svelte-app/actions/runs/42' },
 			quality: { coverage_pct: 98.7, lint_errors: 0, type_errors: 0, tests: { passed: 31, failed: 0, skipped: 4 } },
-			security: { vulnerabilities: { scanner: 'npm-audit', critical: 0, high: 0, medium: 1, low: 2 } },
+			security: { vulnerabilities: { scanner: 'pnpm-audit', critical: 0, high: 0, medium: 1, low: 2 } },
 			performance: { lighthouse: { performance: 0.97, accessibility: 1, best_practices: 0.96, seo: 0.92 } },
 			gates: [{ name: 'test', passed: true }]
 		});

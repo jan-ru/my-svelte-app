@@ -1,7 +1,7 @@
 name: API docs (deploy)
 
 # Stage: deployment (the `build` job also gives development feedback on pull requests). See docs/workflows.md.
-# Builds the TypeDoc reference (`npm run docs`) and publishes it to Cloudflare Pages, project my-svelte-app-docs
+# Builds the TypeDoc reference (`pnpm run docs`) and publishes it to Cloudflare Pages, project my-svelte-app-docs
 # (https://my-svelte-app-docs.pages.dev/), the way finance-tools publishes its docs. The reference is published at a
 # release, not at every merge: what readers see is what was released. Pull requests that touch the documented code
 # only build it, so a doc warning shows up before merge. This is separate from the app's own deployment, which is
@@ -15,7 +15,7 @@ on:
         type: string
         required: true
   pull_request:
-    paths: [src/lib/**, typedoc.json, tsconfig.json, package.json, package-lock.json, .github/workflows/docs.yml]
+    paths: [src/lib/**, typedoc.json, tsconfig.json, package.json, pnpm-lock.yaml, .github/workflows/docs.yml]
   # Publishing by hand between releases: Actions -> Run workflow. "Use workflow from" picks what is published: `main`
   # for the current state, or a release tag to republish (or roll back to) that release.
   workflow_dispatch:
@@ -40,12 +40,13 @@ jobs:
           persist-credentials: false
       - id: sha
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run docs
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run docs
       # Keep the reference out of search results; delete this step to let search engines index it.
       - run: find docs/api -name '*.html' -exec perl -pi -e 's|<head>|<head><meta name="robots" content="noindex">|' {} +
       - if: github.event_name != 'pull_request'
@@ -56,7 +57,7 @@ jobs:
           retention-days: 1
 
   # A separate job with no checkout, as in finance-tools: the Cloudflare token never shares a job with the build, and
-  # wrangler-action installs wrangler into an empty directory rather than into this npm project.
+  # wrangler-action installs wrangler into an empty directory rather than into this pnpm project.
   deploy:
     if: github.event_name != 'pull_request'
     needs: build

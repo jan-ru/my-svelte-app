@@ -8,10 +8,13 @@ import { describe, expect, it } from 'vitest';
 // tag in ci.yml follows.
 const root = path.join(import.meta.dirname, '../..');
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
-const lock = JSON.parse(read('package-lock.json')) as { packages: Record<string, { version?: string } | undefined> };
+// The version pnpm-lock.yaml records for the project's own @playwright/test (under `importers`, `.`).
+const lockEntry = /\n {6}'@playwright\/test':\n {8}specifier: [^\n]+\n {8}version: ([^\s(]+)/.exec(
+	read('pnpm-lock.yaml')
+);
 
 describe('Playwright image pin', () => {
-	const installed = lock.packages['node_modules/@playwright/test']?.version;
+	const installed = lockEntry?.[1];
 	const images = [...read('.github/workflows/ci.yml').matchAll(/mcr\.microsoft\.com\/playwright:v([\d.]+)-/g)].map(
 		(m) => m[1]
 	);

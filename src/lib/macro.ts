@@ -1,4 +1,4 @@
-// Inflation and real GDP growth per country, from macro.json (written by `npm run build:gdp`).
+// Inflation and real GDP growth per country, from macro.json (written by `pnpm run build:gdp`).
 // Rates do not add up to a world total, so they are shown per selected country, not as tiles or shares.
 
 /** One yearly value of a World Bank rate, in percent. */

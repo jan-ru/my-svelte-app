@@ -7,7 +7,7 @@
 //   test/playwright.json          Playwright's json reporter
 //   test/coverage-summary.json    Vitest coverage, json-summary
 //   lighthouse/lhr-*.json         the Lighthouse results of `lhci collect`
-//   npm-audit.json                npm audit --json
+//   pnpm-audit.json               pnpm audit --json
 // The step and job results come from the environment: CHECK_OUTCOME, LINT_OUTCOME and TEST_RESULT.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,7 +43,7 @@ const metrics = buildMetrics({
 	vitest: readJson(path.join(dir, 'test', 'vitest.json')),
 	playwright: readJson(path.join(dir, 'test', 'playwright.json')),
 	coverageSummary: readJson(path.join(dir, 'test', 'coverage-summary.json')),
-	npmAudit: readJson(path.join(dir, 'npm-audit.json')),
+	pnpmAudit: readJson(path.join(dir, 'pnpm-audit.json')),
 	lighthouse,
 	checkOutcome: process.env.CHECK_OUTCOME,
 	lintOutcome: process.env.LINT_OUTCOME,

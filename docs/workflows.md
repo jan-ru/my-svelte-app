@@ -31,22 +31,22 @@ The gate runs as three jobs side by side (#215), and the same commands work loca
 ```sh
 # static
 gitleaks git --redact --log-opts="origin/main..HEAD" .   # pull requests only: no secret in the commits it adds
-npm run check          # svelte-check, strict
-npm run lint           # typescript-eslint strictTypeChecked, eslint-plugin-svelte
-npm run format:check   # Prettier
-npm run check:ts-only  # no .js, .mjs, .cjs or .jsx
-npm audit --omit=dev --audit-level=high
+pnpm run check          # svelte-check, strict
+pnpm run lint           # typescript-eslint strictTypeChecked, eslint-plugin-svelte
+pnpm run format:check   # Prettier
+pnpm run check:ts-only  # no .js, .mjs, .cjs or .jsx
+pnpm audit --prod --audit-level=high
 
 # unit
-npm run test:coverage  # Vitest, with the coverage floor on src/lib
+pnpm run test:coverage  # Vitest, with the coverage floor on src/lib
 
 # e2e
-npm run build
-npm run test:e2e       # every page in Chromium, with and without JavaScript, and axe
-                       # (locally, once: npx playwright install --with-deps chromium)
+pnpm run build
+pnpm run test:e2e       # every page in Chromium, with and without JavaScript, and axe
+                       # (locally, once: pnpm exec playwright install --with-deps chromium)
 ```
 
-A fourth job, `test`, waits for the three and passes only if all three passed; it is the check the ruleset requires. The `e2e` job runs in Playwright's own container image (`mcr.microsoft.com/playwright:v<version>-noble`), which already holds Chromium and the system libraries it needs, so CI installs nothing for the browser. The image brings Node 26, so the job still sets up the project's Node 24. Its tag must match the `@playwright/test` version in `package-lock.json`: `src/lib/playwright-pin.test.ts` fails until a Dependabot bump of the package is followed by the tag in `ci.yml`.
+A fourth job, `test`, waits for the three and passes only if all three passed; it is the check the ruleset requires. The `e2e` job runs in Playwright's own container image (`mcr.microsoft.com/playwright:v<version>-noble`), which already holds Chromium and the system libraries it needs, so CI installs nothing for the browser. The image brings Node 26, so the job still sets up the project's Node 24. Its tag must match the `@playwright/test` version in `pnpm-lock.yaml`: `src/lib/playwright-pin.test.ts` fails until a Dependabot bump of the package is followed by the tag in `ci.yml`.
 
 A failed `e2e` run uploads the Playwright report as an artifact for 7 days.
 
@@ -69,7 +69,7 @@ flowchart LR
 ```
 
 - **The app** goes to production only from a release: `release-assets.yml` uploads the tag to Vercel, which builds it with its production environment variables ([jan-ru/.github ADR-0001](https://github.com/jan-ru/.github/blob/main/docs/adr/0001-releases-from-one-shared-workflow.md)). `vercel.json` turns off Vercel's own deploys of `main`; every PR still gets a preview. The Vercel checks appear on a PR, but none of them is required.
-- **The API reference** goes to Cloudflare Pages (<https://my-svelte-app-docs.pages.dev/>) after a release, or by hand from `main` or a tag. A pull request that touches `src/lib/**`, `typedoc.json`, `tsconfig.json`, `package.json`, `package-lock.json` or `docs.yml` itself only builds it. Deployments run one at a time and a newer one waits for a running one.
+- **The API reference** goes to Cloudflare Pages (<https://my-svelte-app-docs.pages.dev/>) after a release, or by hand from `main` or a tag. A pull request that touches `src/lib/**`, `typedoc.json`, `tsconfig.json`, `package.json`, `pnpm-lock.yaml` or `docs.yml` itself only builds it. Deployments run one at a time and a newer one waits for a running one.
 - **A tag is the only way to production.** It builds the release assets, creates the release, then deploys the app and the API reference ([RELEASING.md](../RELEASING.md)).
 - **One repository.** For one day (2026-11-19) development ran in a private copy that published snapshots here; that was undone the same day ([ADR-011](adr/0011-one-public-repository.md)).
 
@@ -81,8 +81,8 @@ jan-ru/system-health collects one `metrics.json` per repository (its ADR-0002: i
 |---|---|
 | `quality.coverage_pct` | Vitest line coverage of `src/lib` (`coverage/coverage-summary.json`); left out when a unit test failed |
 | `quality.tests` | Vitest plus Playwright; a test that passed on retry counts as passed |
-| `quality.type_errors`, `quality.lint_errors` | `0` when `npm run check` or `npm run lint` passed (both fail on any error); left out when they failed |
-| `security.vulnerabilities` | `npm audit --package-lock-only` over every dependency, the same scope cap-tools reports, so the counts compare. The `test` gate itself audits runtime dependencies only |
+| `quality.type_errors`, `quality.lint_errors` | `0` when `pnpm run check` or `pnpm run lint` passed (both fail on any error); left out when they failed |
+| `security.vulnerabilities` | `pnpm audit` over every dependency, the same scope cap-tools reports, so the counts compare. The `test` gate itself audits runtime dependencies only |
 | `security.scorecard` | OpenSSF Scorecard of the repository during a release run: the `scorecard` job in `release-assets.yml` runs the command-line tool (pinned, checked against its SHA-256) in default mode with its read-only token and no checkout, and `build` adds the result (jan-ru/system-health ADR-0005 and ADR-0009). Each check scored `-1` is left out; the whole field is left out when Scorecard fails or decides nothing. Releases only, not the `main` file of `ci.yml` |
 | `security.secrets_found` | The number of secrets gitleaks finds in the files tracked at the tag, with `.gitleaks.toml`: the `build` job of `release-assets.yml` scans the checkout before anything is installed or built (jan-ru/system-health ADR-0011). Measured, not a gate. Left out when the scan fails, including a manual run for a tag from before the scan existed. Releases only |
 | `performance.lighthouse` | The Lighthouse scores of the home page `/`: from the `lighthouse` job on `main`, and from `lhci collect` over the tag's build in `release-assets.yml` for a release. Left out when Lighthouse failed |
@@ -97,12 +97,12 @@ The steps that keep reports and the `metrics` job run only in `jan-ru/my-svelte-
 - **At a release**, `release-assets.yml` writes `lighthouse.json`, the four category scores of each page at the tag, and attaches it to the release. The quality page of the PDF shows them as a table, each change against the previous release's `lighthouse.json`, and the run adds a warning per regression.
 - **On every PR and push to `main`**, the `lighthouse` job compares its run with the latest release's `lighthouse.json` and writes the same table into the job summary, with a warning per regression. It runs also when `lhci autorun` failed an assertion.
 
-A **regression** is a drop of 10 points or more in performance, or any drop in accessibility, best practices or SEO. Each page is audited once per run, and performance moves by several points between runs on a shared runner; the other three are checks that pass or fail, so they do not wobble. None of this is a merge gate: performance stays a warning in `lighthouserc.json`, and the other three keep their 0.9 floor there, which `autorun` reports on each PR and which the release review reads on the PDF. The code is `src/lib/lighthouse.ts` (pure) and `scripts/lighthouse-report.ts`; `npm run lighthouse:report -- .lighthouseci --against latest` runs the comparison locally after an `lhci` run.
+A **regression** is a drop of 10 points or more in performance, or any drop in accessibility, best practices or SEO. Each page is audited once per run, and performance moves by several points between runs on a shared runner; the other three are checks that pass or fail, so they do not wobble. None of this is a merge gate: performance stays a warning in `lighthouserc.json`, and the other three keep their 0.9 floor there, which `autorun` reports on each PR and which the release review reads on the PDF. The code is `src/lib/lighthouse.ts` (pure) and `scripts/lighthouse-report.ts`; `pnpm run lighthouse:report .lighthouseci --against latest` runs the comparison locally after an `lhci` run.
 
 ## Things to know
 
-- A merge deploys nothing. Production follows a release, and the shared release workflow refuses a tag whose PR did not pass `test`. The run of `test` on `main` after a merge is a signal after the fact; with the check strict it should only fail for a reason the tree does not explain, such as a flaky test or a new advisory in `npm audit`.
-- `npm audit` is part of `test` but its result depends on the day, not on the change: a new advisory in a runtime dependency fails every open PR until it is handled.
+- A merge deploys nothing. Production follows a release, and the shared release workflow refuses a tag whose PR did not pass `test`. The run of `test` on `main` after a merge is a signal after the fact; with the check strict it should only fail for a reason the tree does not explain, such as a flaky test or a new advisory in `pnpm audit`.
+- `pnpm audit` is part of `test` but its result depends on the day, not on the change: a new advisory in a runtime dependency fails every open PR until it is handled.
 - The ruleset binds to the job name `test`, which is now the final job that waits for `static`, `unit` and `e2e`. If it is renamed, change the ruleset in the same PR, or every PR waits for a check that never reports. A new gate job goes into its `needs` and its check.
 - Changing `docs.yml` triggers the API docs workflow, because the file is in its own path filter.
 - Actions are pinned by commit SHA with the version in a comment; Dependabot moves both together.

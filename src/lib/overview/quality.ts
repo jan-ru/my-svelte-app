@@ -68,7 +68,7 @@ export function qualityView(metrics: Metrics | undefined, lighthouse?: Lighthous
 			errors('Type errors (svelte-check)', q?.type_errors, metrics !== undefined),
 			errors('Lint errors (ESLint)', q?.lint_errors, metrics !== undefined),
 			{
-				label: 'Advisories, all dependencies (npm audit)',
+				label: 'Advisories, all dependencies (pnpm audit)',
 				value: v ? `${v.critical} critical, ${v.high} high, ${v.medium} moderate, ${v.low} low` : NOT_MEASURED,
 				ok: v ? v.critical + v.high === 0 : undefined
 			}

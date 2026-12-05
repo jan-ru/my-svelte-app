@@ -1,6 +1,6 @@
-# generated, vendored or written by npm
+# generated, vendored or written by pnpm
 package.json
-package-lock.json
+pnpm-lock.yaml
 src/lib/data/
 design/
 src/lib/styles/generated/

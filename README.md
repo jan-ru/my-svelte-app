@@ -24,13 +24,13 @@ Anonymous visitors see a cached default view of the public pages. Signing in wit
 
 ## Quick start
 
-Node.js 24.x (`nvm use` picks it from `.nvmrc`) and npm.
+Node.js 24.x (`nvm use` picks it from `.nvmrc`) and pnpm (`corepack enable` gives the version pinned in `packageManager`).
 
 ```sh
 git clone https://github.com/jan-ru/my-svelte-app.git
 cd my-svelte-app
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 The dev server runs at <http://localhost:5173>. Without environment variables the site still runs, uncached and with no login; [docs/configuration.md](docs/configuration.md) lists them.
