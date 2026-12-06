@@ -26,6 +26,27 @@
 
 **Format decision taken in this plan (spec lists contents, not encoding):** `valuation` is the Valuation page's query string (what `valuationHref` writes, without `?`), so the case, figures, peers, multiples, region, country set, industry and overrides are all in it. The peer-screen ticks are not in the URL today; PR 3 adds them to the URL, and then they are in the file without a format change.
 
+**Branch:** `client/file-format`, branched from `docs/client-files-spec`, so the spec and this plan ship in PR 1.
+
+**Note for PR 2:** the page must load pdf-lib with a dynamic `import('#lib/client/pdf-write')` only when Save is clicked, so the client pages carry no PDF code until it is needed.
+
+---
+
+### Task 0: Spike on real KvK extracts (blocks Task 2; Task 1 may go ahead)
+
+Every fixture in this plan is a PDF pdf-lib built itself, so the tests cannot show how real KvK extracts behave. The owner provides one signed and one unsigned extract. They stay on this machine: in the scratchpad, never committed, never uploaded, never logged.
+
+**Files:** a throwaway script in the session scratchpad only (for example `<scratchpad>/spike.ts`), run with `node`. Nothing in the repo.
+
+- [ ] **Step 1: For each extract, check and note (yes or no, plus sizes):**
+  1. Is `/Encrypt` in the trailer? (`PDFDocument.load` throws `EncryptedPDFError` when it is; pdf-lib 1.17.1 cannot decrypt.)
+  2. Does `PDFDocument.load(bytes, { updateMetadata: false })` succeed, and does `getForm().getFields()` list the fields without throwing?
+  3. Does the Task 2 write sequence (remove attachment, remove signatures, `attach`, `save`) succeed?
+  4. Do `unpdfText` and `parseKvkText` still read name, KvK number and SBI codes from the rewritten file?
+  5. Does pdf.js `getAttachments()` on the rewritten file find `valuation.json` with its content?
+  6. Is the rewritten file under `MAX_KVK_BYTES` (2 MB)?
+- [ ] **Step 2: Report to the owner.** If 1 is yes or 2–5 fail for either extract, stop: the library or the approach changes, and the spec gets a new decision before Task 2. Delete the script and copies afterwards.
+
 ---
 
 ### Task 1: The file format (`src/lib/client/file.ts`)
@@ -177,7 +198,11 @@ export interface ClientFile {
 	readonly version: 1;
 	/** From the `case` in `valuation`, for the summary. */
 	readonly extract: KvkExtract;
-	/** The Valuation page's query, without `?`; it always holds a `case`. */
+	/**
+	 * The Valuation page's query, without `?`; it always holds a `case`. It comes from a file the user supplies, so it
+	 * is untrusted: never put it into a URL or a redirect as it is. Always pass it through `parseValuationNav` with the
+	 * real industry and country lists, and build links with `valuationHref`.
+	 */
 	readonly valuation: string;
 	readonly industryFrom: IndustryFrom | null;
 }
@@ -280,7 +305,17 @@ Expected: `package.json` gets `"pdf-lib": "1.17.1"`; `pnpm-lock.yaml` changes on
 ```ts
 // src/lib/client/testing/pdf.ts
 // Small PDFs for tests, built with pdf-lib: never a real KvK extract.
-import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFSignature, PDFString, StandardFonts } from 'pdf-lib';
+import {
+	PDFArray,
+	PDFDict,
+	PDFDocument,
+	PDFHexString,
+	PDFName,
+	PDFRawStream,
+	PDFSignature,
+	PDFString,
+	StandardFonts
+} from 'pdf-lib';
 
 /** One page with a line of text per entry, so pdf.js can read the text back. */
 export async function textPdf(lines: readonly string[]): Promise<Uint8Array> {
@@ -322,6 +357,15 @@ export async function attachments(pdf: Uint8Array): Promise<readonly string[]> {
 		.map((n) => (n instanceof PDFString || n instanceof PDFHexString ? n.decodeText() : ''));
 }
 
+/** How many `/Type /EmbeddedFile` streams the file holds, referenced or not. */
+export async function embeddedFileStreams(pdf: Uint8Array): Promise<number> {
+	const doc = await PDFDocument.load(pdf);
+	return doc.context
+		.enumerateIndirectObjects()
+		.filter(([, obj]) => obj instanceof PDFRawStream && obj.dict.get(PDFName.of('Type')) === PDFName.of('EmbeddedFile'))
+		.length;
+}
+
 export async function signatureFieldCount(pdf: Uint8Array): Promise<number> {
 	const doc = await PDFDocument.load(pdf);
 	return doc
@@ -338,7 +382,7 @@ export async function signatureFieldCount(pdf: Uint8Array): Promise<number> {
 import { describe, expect, it } from 'vitest';
 import { CLIENT_ATTACHMENT } from './file';
 import { writeClientPdf } from './pdf-write';
-import { attachments, signatureFieldCount, signedPdf, textPdf } from './testing/pdf';
+import { attachments, embeddedFileStreams, signatureFieldCount, signedPdf, textPdf } from './testing/pdf';
 
 const now = new Date('2026-12-06T12:00:00Z');
 
@@ -356,6 +400,9 @@ describe('writeClientPdf', () => {
 		const second = await writeClientPdf(first.bytes, '{"version":1,"n":2}', now);
 		if (!second.ok) throw new Error('second save failed');
 		expect(await attachments(second.bytes)).toEqual([CLIENT_ATTACHMENT]);
+		// and the first save's data is gone from the file, not only from the attachment list
+		expect(await embeddedFileStreams(second.bytes)).toBe(1);
+		expect(new TextDecoder('latin1').decode(second.bytes)).not.toContain('"n":1');
 	});
 
 	it('removes signature fields, so viewers do not report a broken signature', async () => {
@@ -385,7 +432,7 @@ Expected: FAIL, "Failed to resolve import './pdf-write'".
 // Saves a client (docs/superpowers/specs/2026-12-06-client-files-design.md): the KvK PDF with `valuation.json`
 // embedded, written in the browser so the PDF does not go back to the server. Rewriting the file breaks any digital
 // signature, so signature fields are removed and viewers do not warn about it; the analyst keeps the original.
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFSignature } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef, PDFSignature } from 'pdf-lib';
 import { CLIENT_ATTACHMENT } from './file';
 
 export type PdfWrite = { readonly ok: true; readonly bytes: Uint8Array } | { readonly ok: false; readonly error: string };
@@ -397,23 +444,39 @@ const nameText = (value: unknown): string | null =>
 		? String((value as { decodeText(): unknown }).decodeText())
 		: null;
 
-/** Drops every earlier `valuation.json` from the document's attachment list (a flat name tree, as pdf-lib writes). */
+/** Deletes an indirect object, so `save` no longer writes it (pdf-lib writes every registered object). */
+const drop = (doc: PDFDocument, ref: unknown): void => {
+	if (ref instanceof PDFRef) doc.context.delete(ref);
+};
+
+/**
+ * Drops every earlier `valuation.json` from the document's attachment list (a flat name tree, as pdf-lib writes),
+ * together with its file specification and data stream, so older data does not stay inside the file.
+ */
 function removeAttachment(doc: PDFDocument): void {
 	const names = doc.catalog.lookupMaybe(PDFName.of('Names'), PDFDict);
 	const files = names?.lookupMaybe(PDFName.of('EmbeddedFiles'), PDFDict);
 	const list = files?.lookupMaybe(PDFName.of('Names'), PDFArray);
 	if (!list) return;
 	for (let i = list.size() - 2; i >= 0; i -= 2) {
-		if (nameText(list.get(i)) === CLIENT_ATTACHMENT) {
-			list.remove(i + 1);
-			list.remove(i);
-		}
+		if (nameText(list.get(i)) !== CLIENT_ATTACHMENT) continue;
+		const specRef = list.get(i + 1);
+		const ef = doc.context.lookupMaybe(specRef, PDFDict)?.lookupMaybe(PDFName.of('EF'), PDFDict);
+		drop(doc, ef?.get(PDFName.of('F')));
+		drop(doc, specRef);
+		list.remove(i + 1);
+		list.remove(i);
 	}
 }
 
 function removeSignatures(doc: PDFDocument): void {
 	const form = doc.getForm();
-	for (const field of form.getFields()) if (field instanceof PDFSignature) form.removeField(field);
+	for (const field of form.getFields()) {
+		if (!(field instanceof PDFSignature)) continue;
+		// the signature value (/V) holds the signer's certificate data; it goes with the field
+		drop(doc, field.acroField.dict.get(PDFName.of('V')));
+		form.removeField(field);
+	}
 	const acroForm = doc.catalog.lookupMaybe(PDFName.of('AcroForm'), PDFDict);
 	acroForm?.delete(PDFName.of('SigFlags'));
 	doc.catalog.delete(PDFName.of('Perms'));
@@ -440,7 +503,7 @@ export async function writeClientPdf(pdf: Uint8Array, json: string, now: Date): 
 - [ ] **Step 6: Run the tests to verify they pass**
 
 Run: `corepack pnpm vitest run src/lib/client/pdf-write.test.ts`
-Expected: PASS. If `form.removeField` throws for a signature field built by `signedPdf`, remove it low-level instead: filter the field's ref out of `AcroForm.Fields` and out of each page's `Annots`, then rerun. Do not weaken the test.
+Expected: PASS. If `form.removeField` throws for a signature field built by `signedPdf`, remove it low-level instead: filter the field's ref out of `AcroForm.Fields` and out of each page's `Annots`, then rerun. If `embeddedFileStreams` is 2, an old stream is still registered: find which ref `removeAttachment` misses (the filespec may hold the stream under `EF/UF` too) and drop it. Do not weaken the tests.
 
 - [ ] **Step 7: Lint, type-check, commit**
 
@@ -692,8 +755,10 @@ Expected: every command exits 0; coverage at or above 95/85/95/95; `docs` has no
 ```bash
 git add docs/superpowers/specs/2026-12-06-client-files-design.md
 git commit -m "docs: record the client file encoding"
-git push -u origin <branch>
-gh pr create --title "client: the client file format and reading/writing it in the KvK PDF" --body "<summary, checks run, and the line: Part 1 of 4 of docs/superpowers/specs/2026-12-06-client-files-design.md. No UI.>"
+git push -u origin client/file-format
+gh pr create --title "client: the client file format and reading/writing it in the KvK PDF" --body-file <scratchpad>/pr-body.md
 ```
+
+`pr-body.md` holds: "Part 1 of 4 of `docs/superpowers/specs/2026-12-06-client-files-design.md` (spec and plan included). No UI."; one bullet per new module (`client/file.ts`, `client/pdf-write.ts`, `server/client-pdf.ts`) and the pdf-lib choice; the Task 0 spike result in one line (no file names or company details); the Step 2 commands with their results; and the attribution line the session requires.
 
 Do not merge: the owner approves each PR.
