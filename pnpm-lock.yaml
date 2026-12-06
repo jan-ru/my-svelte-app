@@ -6,8 +6,8 @@ settings:
 
 overrides:
   playwright-core: 1.65.1
-  '@vercel/analytics>@sveltejs/kit': ^3.1.0
-  '@vercel/speed-insights>@sveltejs/kit': ^3.1.0
+  '@vercel/analytics>@sveltejs/kit': ^3.5.0
+  '@vercel/speed-insights>@sveltejs/kit': ^3.5.0
   '@mapbox/node-pre-gyp>tar': ^8.1.2
 
 importers:
@@ -22,10 +22,10 @@ importers:
         version: 5.3.0
       '@vercel/analytics':
         specifier: ^2.0.1
-        version: 2.0.1(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))
+        version: 2.0.1(@sveltejs/kit@3.5.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))
       '@vercel/speed-insights':
         specifier: ^2.1.1
-        version: 2.1.1(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))
+        version: 2.1.1(@sveltejs/kit@3.5.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))
       effect:
         specifier: 4.1.5
         version: 4.1.5
@@ -53,10 +53,10 @@ importers:
         version: 1.65.1
       '@sveltejs/adapter-vercel':
         specifier: ^7.0.1
-        version: 7.0.5(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))
+        version: 7.0.5(@sveltejs/kit@3.5.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))
       '@sveltejs/kit':
-        specifier: ^3.1.0
-        version: 3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))
+        specifier: ^3.5.0
+        version: 3.5.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.1
         version: 7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))
@@ -442,15 +442,15 @@ packages:
     peerDependencies:
       '@sveltejs/kit': ^3.0.0-next.0
 
-  '@sveltejs/kit@3.4.1':
-    resolution: {integrity: sha512-AQwy6NVRJYPuMJdz27jehqD8o2u1wn3nyMV0+RqiZuLNSHqVkihfoHcjzI2295CUiAVJL8I1mK1bJxTWtTX1kg==}
+  '@sveltejs/kit@3.5.0':
+    resolution: {integrity: sha512-vYCiOIdbBP6V6Uo3g/5Plqw8m4DI9UEezTwpR2xapDgbE8MS+aj7BOXzwL3NwfLx8AfficCxp0qb1aKyr8gaNw==}
     engines: {node: '>=22.17'}
     hasBin: true
     peerDependencies:
       '@opentelemetry/api': ^1.0.0
       '@sveltejs/vite-plugin-svelte': ^7.0.0
       svelte: ^5.57.1
-      typescript: ^6.0.0
+      typescript: ^6.0.0 || ^7.1.0
       vite: ^8.0.12
     peerDependenciesMeta:
       '@opentelemetry/api':
@@ -662,7 +662,7 @@ packages:
     resolution: {integrity: sha512-MTQG6V9qQrt1tsDeF+2Uoo5aPjqbVPys1xvnIftXSJYG2SrwXRHnqEvVoYID7BTruDz4lCd2Z7rM1BdkUehk2g==}
     peerDependencies:
       '@remix-run/react': ^2
-      '@sveltejs/kit': ^3.1.0
+      '@sveltejs/kit': ^3.5.0
       next: '>= 13'
       nuxt: '>= 3'
       react: ^18 || ^19 || ^19.0.0-rc
@@ -695,7 +695,7 @@ packages:
   '@vercel/speed-insights@2.1.1':
     resolution: {integrity: sha512-gaaFVQ4Rv5IfuGU5qpvN1h+A+XvezAJZOMHAziapyWqLPzq3dmS+hUNeuAJcD55zUYAfrJIMTbSh39+xElp0+Q==}
     peerDependencies:
-      '@sveltejs/kit': ^3.1.0
+      '@sveltejs/kit': ^3.5.0
       next: '>= 13'
       nuxt: '>= 3'
       react: ^18 || ^19 || ^19.0.0-rc
@@ -1096,9 +1096,6 @@ packages:
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
-
-  devalue@5.9.4:
-    resolution: {integrity: sha512-sPAT4pztbu6586/hrhOnMKS17IJrvg12mXiSPSS3W5qDeN2RGgvZ0diZCm31dBbnevfVmujNO3IM2wrS4Y2Rhg==}
 
   devalue@6.0.4:
     resolution: {integrity: sha512-8L3d5HaKt6/wnWKRtwmJu7qrLM6YiGb6mxktIFfgjQzQzIAR5vAZdHioZv/252Pp4SN/xu47oxe7RlwoZzWTTA==}
@@ -2557,23 +2554,23 @@ snapshots:
     dependencies:
       acorn: 8.19.0
 
-  '@sveltejs/adapter-vercel@7.0.5(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))':
+  '@sveltejs/adapter-vercel@7.0.5(@sveltejs/kit@3.5.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))':
     dependencies:
-      '@sveltejs/kit': 3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))
+      '@sveltejs/kit': 3.5.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))
       '@vercel/nft': 1.11.18
     transitivePeerDependencies:
       - encoding
       - rollup
       - supports-color
 
-  '@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))':
+  '@sveltejs/kit@3.5.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@rolldown/pluginutils': 1.0.1
       '@standard-schema/spec': 1.1.0
       '@sveltejs/vite-plugin-svelte': 7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))
       cookie: 2.0.1
-      devalue: 5.9.4
+      devalue: 6.0.4
       esm-env: 1.2.2
       magic-string: 1.4.3
       mrmime: 2.0.1
@@ -2839,9 +2836,9 @@ snapshots:
       d3-selection: 3.0.1
       d3-transition: 3.0.2(d3-selection@3.0.1)
 
-  '@vercel/analytics@2.0.1(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))':
+  '@vercel/analytics@2.0.1(@sveltejs/kit@3.5.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))':
     optionalDependencies:
-      '@sveltejs/kit': 3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))
+      '@sveltejs/kit': 3.5.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))
       svelte: 5.60.0(@typescript-eslint/types@8.73.0)
 
   '@vercel/nft@1.11.18':
@@ -2863,9 +2860,9 @@ snapshots:
       - rollup
       - supports-color
 
-  '@vercel/speed-insights@2.1.1(@sveltejs/kit@3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))':
+  '@vercel/speed-insights@2.1.1(@sveltejs/kit@3.5.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))':
     optionalDependencies:
-      '@sveltejs/kit': 3.4.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))
+      '@sveltejs/kit': 3.5.0(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.60.0(@typescript-eslint/types@8.73.0))(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1)))(svelte@5.60.0(@typescript-eslint/types@8.73.0))(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(yaml@2.9.1))
       svelte: 5.60.0(@typescript-eslint/types@8.73.0)
 
   '@vitest/coverage-v8@5.0.5(vitest@5.0.5)':
@@ -3251,8 +3248,6 @@ snapshots:
   depd@2.0.0: {}
 
   detect-libc@2.1.2: {}
-
-  devalue@5.9.4: {}
 
   devalue@6.0.4: {}
 
