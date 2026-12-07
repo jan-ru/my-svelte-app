@@ -14,6 +14,7 @@ import {
 	type StepKey
 } from '../crosswalk';
 import type { KvkActivity, KvkExtract } from './kvk';
+import type { ValuationNav } from './nav';
 
 /** Which SBI an extract's code is: KvK moved from SBI 2008 to SBI 2025, and both use four- or five-digit codes. */
 export type SbiVersion = '2025' | '2008' | 'unknown';
@@ -127,6 +128,23 @@ export function caseView(data: Crosswalk, extract: KvkExtract, choice: CaseChoic
 		chain: STEPS.map(({ key, short }) => ({ key, label: short, count: trace[key].length })),
 		needsReason,
 		reasonMissing: needsReason && choice.why === ''
+	};
+}
+
+/**
+ * A new case from an uploaded extract (#203): the main activity's classes, the sector they suggest and Damodaran's
+ * European figures (a KvK extract is a Dutch business). The rest of `nav` is kept; a ticker is dropped.
+ */
+export function startCase(data: Crosswalk, extract: KvkExtract, nav: ValuationNav): ValuationNav {
+	const suggested = caseView(data, extract, { sbi: null, industry: null, why: '' }).suggested;
+	return {
+		...nav,
+		symbol: '',
+		region: 'europe',
+		case: extract,
+		sbi: defaultSbi(data, extract),
+		why: '',
+		industry: suggested
 	};
 }
 
