@@ -4,6 +4,21 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+## [2026.12.07] — 2026-12-07
+
+7 merged PRs (#238, #241 to #246). The through-line is **one toolchain and one way to fail**: the project moves from npm to pnpm, the NYU workbook joins the other sources on Effect so its error text no longer reaches the public page, and each release now carries an SBOM, so its advisories stay current after the tag.
+
+### Explore
+
+- The NYU workbook download moves to Effect and the shared HTTP failures, like FMP, Yahoo and Eulerpool (#241, closes #240; ADR-016). A failed download shows a fixed message on the home page's chart instead of the upstream error, which could carry a URL, and its log line says what went wrong without the URL.
+
+### Development and operations
+
+- **pnpm instead of npm** (#238): `pnpm-lock.yaml` replaces `package-lock.json` with the same resolved versions, and every workflow and Vercel installs with pnpm. CI gets pnpm through Corepack, which runs the version `package.json` pins, instead of a third-party action (#242).
+- **An SBOM per release** (#246): each release attaches `sbom.cdx.json`, the CycloneDX bill of materials of the tag's lockfile. jan-ru/control-tower checks it against OSV on every collection, so an advisory published after a release still shows against it.
+- The docs name jan-ru/control-tower, formerly system-health (#243).
+- Dependencies: `@sveltejs/kit` 3.5.0 (#245), `@vercel/speed-insights` 2.1.1 and `actions/setup-node` 7.2.0 (#244).
+
 ## [2026.12.05] — 2026-12-05
 
 11 merged PRs (#196, #220, #225 to #229, #231, #232, #234, #235). The through-line is **a valuation that can start from a Dutch company's KvK extract, and logs that say what happened without saying who**: Valuation gains a peer-group screen and a case mode, Find industry takes NACE codes, and every log line is a structured, privacy-safe event.
