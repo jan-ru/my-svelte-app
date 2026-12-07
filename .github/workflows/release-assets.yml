@@ -252,18 +252,31 @@ jobs:
       # on every collection (its ADR-0008), so an advisory published after the tag still shows against this release.
       # Every dependency, dev ones included: svelte, @sveltejs/kit and vite are devDependencies whose code the build
       # ships, and `pnpm audit` above counts the same set. pnpm 10 has no `sbom` command, so a pinned pnpm 12 runs it
-      # with version switching off (it would otherwise hand over to the packageManager pin). Measured, not a gate: a
-      # failure leaves the file out and the release goes ahead.
+      # with version switching off (it would otherwise hand over to the packageManager pin).
+      #
+      # A package installed from outside the npm registry (xlsx, from cdn.sheetjs.com: SheetJS stopped publishing to npm
+      # at 0.18.5) keeps its entry but loses its pkg:npm purl, which would name an npm version that does not exist. OSV
+      # records npm xlsx's advisories as affecting every version, having no fixed one on npm, so the purl matched
+      # advisories that 0.20.3 fixes (GHSA-4r6h-8v6p-xvw6, GHSA-5pgg-2g8v-p4x9); a download_url qualifier does not
+      # change OSV's answer. Without a purl, control-tower counts the package as not checked and shows it (its
+      # ADR-0008); check-sheetjs.yml watches SheetJS's own releases and advisories. Measured, not a gate: a failure
+      # leaves the file out and the release goes ahead.
       - name: sbom.cdx.json
         if: env.TAG != ''
         continue-on-error: true
         env:
           npm_config_manage_package_manager_versions: "false"
         run: |
-          pnpm dlx pnpm@12.26.0 sbom --sbom-format cyclonedx --lockfile-only > "$RUNNER_TEMP/sbom.cdx.json"
-          jq -e '.bomFormat == "CycloneDX" and (.components | length) > 0' "$RUNNER_TEMP/sbom.cdx.json" > /dev/null
+          pnpm dlx pnpm@12.26.0 sbom --sbom-format cyclonedx --lockfile-only > "$RUNNER_TEMP/sbom.raw.json"
+          jq -e '.bomFormat == "CycloneDX" and (.components | length) > 0' "$RUNNER_TEMP/sbom.raw.json" > /dev/null
+          jq '.components |= map(
+                [.externalReferences[]? | select(.type == "distribution") | .url] as $from
+                | if (.purl // "" | startswith("pkg:npm/")) and ($from | length) > 0
+                     and ($from | any(startswith("https://registry.npmjs.org/")) | not)
+                  then del(.purl) else . end)' "$RUNNER_TEMP/sbom.raw.json" > "$RUNNER_TEMP/sbom.cdx.json"
           mv "$RUNNER_TEMP/sbom.cdx.json" assets/sbom.cdx.json
-          echo "sbom.cdx.json: $(jq '.components | length' assets/sbom.cdx.json) components"
+          echo "sbom.cdx.json: $(jq '.components | length' assets/sbom.cdx.json) components;" \
+            "outside the npm registry, no purl: $(jq -r '[.components[] | select(has("purl") | not) | .name] | join(", ")' assets/sbom.cdx.json)"
       # Beside the assets, not among them: the result goes into metrics.json, not onto the release.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: env.TAG != '' && needs.scorecard.outputs.built == 'true'
