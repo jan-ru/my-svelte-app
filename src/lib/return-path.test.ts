@@ -9,6 +9,9 @@ describe('returnPath', () => {
 		expect(returnPath('/companies?q=bank&page=2')).toBe('/companies?q=bank&page=2');
 		expect(returnPath('/financials?symbol=AAPL&tab=news')).toBe('/financials?symbol=AAPL&tab=news');
 	});
+	it('returns to the Client page with its client kept', () => {
+		expect(returnPath('/financials/client?case=abc&from=kvk')).toBe('/financials/client?case=abc&from=kvk');
+	});
 	it('drops a fragment', () => {
 		expect(returnPath('/about#sources')).toBe('/about');
 	});

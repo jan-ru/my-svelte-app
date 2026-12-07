@@ -7,7 +7,8 @@ export const RETURN_PATHS = [
 	'/industries',
 	'/about',
 	'/financials',
-	'/financials/valuation'
+	'/financials/valuation',
+	'/financials/client'
 ] as const;
 export type ReturnPath = (typeof RETURN_PATHS)[number];
 

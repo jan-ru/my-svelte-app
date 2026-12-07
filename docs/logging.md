@@ -34,6 +34,7 @@ The safety net: a value under a sensitive key is written as `***REDACTED***`, wh
 | `source_failed` | A part of a view could not be shown, and the visitor got a message | `source`, `part`, `outcome`, `detail` |
 | `nyu_load_failed` | The NYU (Damodaran) data could not be loaded | `part`, `outcome` (the failure kind, or `error`), `detail` (a status or class name) for a source failure, `error_type` otherwise; for a workbook also `family`, `region` |
 | `login` | A sign-in finished | `outcome`, `reason` or `user_hash` |
+| `client_opened` | A client PDF or KvK extract was opened on the Client page | `saved` (whether it held readable valuation data) |
 | `unexpected_error` | An error SvelteKit did not expect | `error_id` (the reference the visitor sees), `method`, `error_type`, `stack` |
 
 A source fetcher gets its cache and both of its events from `sourceCall(source, operation, ttl, keyOf, fetch)` in `source-call.ts`. Fetchers that tests inject bypass it, so tests see only the events of the code under test. The NYU workbook cache (`compare.ts`) wraps its download in `observed('nyu', 'workbook', ...)` the same way.
