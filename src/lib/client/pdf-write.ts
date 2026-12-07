@@ -1,7 +1,7 @@
 // Saves a client (docs/superpowers/specs/2026-12-06-client-files-design.md): the KvK PDF with `valuation.json`
 // embedded, written in the browser so the PDF does not go back to the server. Rewriting the file breaks any digital
 // signature, so signature fields are removed and viewers do not warn about it; the analyst keeps the original.
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef, PDFSignature } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef } from 'pdf-lib';
 import { CLIENT_ATTACHMENT } from './file';
 
 export type PdfWrite =
@@ -49,36 +49,40 @@ function removeRefs(array: PDFArray | undefined, refs: ReadonlySet<string>): voi
 }
 
 /** The signature field's own object plus its widgets, when they are separate objects. */
-function signatureRefs(field: PDFSignature): readonly PDFRef[] {
-	const kids = field.acroField.dict.lookupMaybe(PDFName.of('Kids'), PDFArray);
+function signatureRefs(field: PDFDict, ref: PDFRef): readonly PDFRef[] {
+	const kids = field.lookupMaybe(PDFName.of('Kids'), PDFArray);
 	const kidRefs = (kids?.asArray() ?? []).filter((kid): kid is PDFRef => kid instanceof PDFRef);
-	return [field.ref, ...kidRefs];
+	return [ref, ...kidRefs];
 }
 
 /**
- * Removes the signature fields low-level (`PDFForm.removeField` throws on a widget without an appearance stream):
- * out of `/AcroForm /Fields`, out of every page's `/Annots`, and out of the file.
+ * Removes the signature fields (`/FT /Sig`) low-level: out of `/AcroForm /Fields`, out of every page's `/Annots`, and
+ * out of the file. It reads the catalog directly and never calls `getForm()`, which would create an AcroForm and make
+ * `save` regenerate form appearances (and embed a font) in every file; `PDFForm.removeField` also throws on a widget
+ * without an appearance stream.
  */
 function removeSignatures(doc: PDFDocument): void {
-	const signatures = doc
-		.getForm()
-		.getFields()
-		.filter((f): f is PDFSignature => f instanceof PDFSignature);
-	const refs = signatures.flatMap(signatureRefs);
-	const tags = new Set(refs.map((ref) => ref.tag));
 	const acroForm = doc.catalog.lookupMaybe(PDFName.of('AcroForm'), PDFDict);
-	removeRefs(acroForm?.lookupMaybe(PDFName.of('Fields'), PDFArray), tags);
+	if (!acroForm) return;
+	const fields = acroForm.lookupMaybe(PDFName.of('Fields'), PDFArray);
+	const signatures = (fields?.asArray() ?? []).flatMap((ref) => {
+		const dict = ref instanceof PDFRef ? doc.context.lookupMaybe(ref, PDFDict) : undefined;
+		return ref instanceof PDFRef && dict?.get(PDFName.of('FT')) === PDFName.of('Sig') ? [{ ref, dict }] : [];
+	});
+	const refs = signatures.flatMap(({ ref, dict }) => signatureRefs(dict, ref));
+	const tags = new Set(refs.map((ref) => ref.tag));
+	removeRefs(fields, tags);
 	doc.getPages().forEach((page) => {
 		removeRefs(page.node.lookupMaybe(PDFName.of('Annots'), PDFArray), tags);
 	});
 	// the signature value (/V) holds the signer's certificate data; it goes with the field
-	signatures.forEach((field) => {
-		drop(doc, field.acroField.dict.get(PDFName.of('V')));
+	signatures.forEach(({ dict }) => {
+		drop(doc, dict.get(PDFName.of('V')));
 	});
 	refs.forEach((ref) => {
 		drop(doc, ref);
 	});
-	acroForm?.delete(PDFName.of('SigFlags'));
+	acroForm.delete(PDFName.of('SigFlags'));
 	doc.catalog.delete(PDFName.of('Perms'));
 }
 
@@ -93,7 +97,7 @@ export async function writeClientPdf(pdf: Uint8Array, json: string, now: Date): 
 			creationDate: now,
 			modificationDate: now
 		});
-		return { ok: true, bytes: await doc.save() };
+		return { ok: true, bytes: await doc.save({ updateFieldAppearances: false }) };
 	} catch {
 		return { ok: false, error: CANNOT_SAVE };
 	}

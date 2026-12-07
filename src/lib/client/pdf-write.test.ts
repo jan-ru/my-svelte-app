@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CLIENT_ATTACHMENT } from './file';
 import { writeClientPdf } from './pdf-write';
-import { attachments, embeddedFileStreams, signatureFieldCount, signedPdf, textPdf } from './testing/pdf';
+import { attachments, embeddedFileStreams, hasAcroForm, signatureFieldCount, signedPdf, textPdf } from './testing/pdf';
 
 const now = new Date('2026-12-06T12:00:00Z');
 
@@ -29,6 +29,14 @@ describe('writeClientPdf', () => {
 		const out = await writeClientPdf(signed, '{}', now);
 		if (!out.ok) throw new Error('save failed');
 		expect(await signatureFieldCount(out.bytes)).toBe(0);
+	});
+
+	it('adds no AcroForm to a file that had none', async () => {
+		const plain = await textPdf(['x']);
+		expect(await hasAcroForm(plain)).toBe(false);
+		const out = await writeClientPdf(plain, '{}', now);
+		if (!out.ok) throw new Error('save failed');
+		expect(await hasAcroForm(out.bytes)).toBe(false);
 	});
 
 	it('refuses something that is not a PDF with a fixed message', async () => {

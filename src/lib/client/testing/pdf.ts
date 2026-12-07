@@ -69,3 +69,9 @@ export async function signatureFieldCount(pdf: Uint8Array): Promise<number> {
 		.getFields()
 		.filter((f) => f instanceof PDFSignature).length;
 }
+
+/** Whether the catalog has an `/AcroForm`; reads the file without `getForm()`, which would create one. */
+export async function hasAcroForm(pdf: Uint8Array): Promise<boolean> {
+	const doc = await PDFDocument.load(pdf);
+	return doc.catalog.has(PDFName.of('AcroForm'));
+}
