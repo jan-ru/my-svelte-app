@@ -22,7 +22,7 @@ export const EVENTS = {
 		'The NYU (Damodaran) data could not be loaded: part, outcome, detail for a source failure, error_type otherwise.',
 	login: 'A sign-in finished: outcome (allowed, refused, failed), reason, user_hash.',
 	client_opened:
-		'A client PDF was opened on the Client page: saved (whether it held readable valuation data). Never a name, number or file name.',
+		'A client PDF or KvK extract was opened on the Client page: saved (whether it held readable valuation data). Never a name, number or file name.',
 	unexpected_error: 'An error SvelteKit did not expect: error_id, method, error_type, stack (frames only).'
 } as const satisfies Readonly<Record<string, string>>;
 

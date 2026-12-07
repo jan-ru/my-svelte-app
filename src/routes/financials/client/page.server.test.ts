@@ -14,6 +14,7 @@ vi.mock('#lib/server/compare', () => ({ getIndustries: vi.fn(async () => ['Softw
 import { serializeClientFile } from '#lib/client/file';
 import { writeClientPdf } from '#lib/client/pdf-write';
 import { textPdf } from '#lib/client/testing/pdf';
+import { getIndustries } from '#lib/server/compare';
 import { configureEvents, resetEvents } from '#lib/server/events';
 import { MAX_KVK_BYTES } from '#lib/server/kvk-pdf';
 import { parseValuationNav } from '#lib/valuation/nav';
@@ -96,6 +97,17 @@ describe('Open', () => {
 		expect(new URL(fresh, 'http://x.test').searchParams.get('from')).toBe('kvk');
 	});
 
+	it('refuses a saved client whose KvK number is not the one in its extract', async () => {
+		const nav = { ...parseValuationNav(new URLSearchParams()), case: extract };
+		const other = await textPdf(EXTRACT_LINES.map((line) => line.replace('12345678', '87654321')));
+		const saved = await writeClientPdf(other, serializeClientFile(nav, 'kvk') ?? '', new Date());
+		if (!saved.ok) throw new Error('save failed');
+		expect(await open(pdfFile(saved.bytes))).toMatchObject({
+			status: 400,
+			data: { message: "This file's saved client does not match its KvK extract." }
+		});
+	});
+
 	it('refuses without login, without a file, and a file that is not a PDF', async () => {
 		expect(await open(pdfFile(await textPdf(EXTRACT_LINES)), false)).toMatchObject({ status: 401 });
 		expect(await open(null)).toMatchObject({ status: 400 });
@@ -139,6 +151,30 @@ describe('load', () => {
 		const { result } = await run(href.location.split('?')[1] ?? '');
 		expect(result).toMatchObject({ authed: true, from: 'kvk', nav: { case: extract } });
 		expect(result.caseView).not.toBeNull();
+	});
+
+	const INDUSTRY = 'Software (System & Application)';
+	const query = `industry=${encodeURIComponent(INDUSTRY)}&from=industries`;
+
+	it('keeps the industry and says it was checked', async () => {
+		const { result } = await run(query);
+		expect(result).toMatchObject({ savedIndustry: INDUSTRY, industryCheck: 'ok', nav: { industry: INDUSTRY } });
+	});
+
+	it('keeps an industry the list no longer has, and says so', async () => {
+		vi.mocked(getIndustries).mockResolvedValueOnce(['Retail (General)']);
+		const { result } = await run(query);
+		expect(result).toMatchObject({ savedIndustry: INDUSTRY, industryCheck: 'gone', nav: { industry: null } });
+	});
+
+	it('keeps the industry when the list could not be loaded', async () => {
+		vi.mocked(getIndustries).mockRejectedValueOnce(new Error('upstream'));
+		const { result } = await run(query);
+		expect(result).toMatchObject({ savedIndustry: INDUSTRY, industryCheck: 'unchecked' });
+	});
+
+	it('has no industry to check when the address names none', async () => {
+		expect((await run('from=kvk')).result).toMatchObject({ savedIndustry: null, industryCheck: 'ok' });
 	});
 
 	it('gives nothing of the client to someone without access', async () => {

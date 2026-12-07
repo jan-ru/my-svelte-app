@@ -98,4 +98,4 @@ with the suggested Damodaran industry. The client then lives in the page address
 multiples and region, with a link to change them on the Valuation page. *Save client* needs JavaScript: its controls are
 disabled until the page's script has loaded. It loads pdf-lib and writes `valuation.json` into the PDF the tab opened
 (after a reload the tab no longer holds it, and Save asks for the PDF), removes signature fields and downloads
-`<name> (valuation).pdf`. Only `client_opened` with `saved` is logged. Clients come from unsigned extracts for now.
+`<name> (valuation).pdf`. The page logs no client data; its one event is `client_opened`, with only `saved`. Clients come from unsigned extracts for now.

@@ -19,6 +19,13 @@
 	let { data, form }: PageProps = $props();
 	const nav = $derived(data.nav);
 	const client = $derived(nav.case);
+	const industryNote = $derived(
+		data.industryCheck === 'gone'
+			? ' (no longer available)'
+			: data.industryCheck === 'unchecked'
+				? ' (could not be checked)'
+				: ''
+	);
 	const here = $derived(page.url.pathname + page.url.search);
 	// whether this tab still holds the PDF the client was opened from (gone after a reload)
 	const haveOpened = $derived(client !== null && openedFor(client.kvk) !== null);
@@ -82,7 +89,7 @@
 			const { writeClientPdf } = await import('#lib/client/pdf-write');
 			const saved = await saveClient(
 				new Uint8Array(await file.arrayBuffer()),
-				nav,
+				{ ...nav, industry: data.savedIndustry },
 				data.from,
 				new Date(),
 				writeClientPdf
@@ -133,12 +140,20 @@
 				action={openAction(nav, data.from)}
 				enctype="multipart/form-data"
 				class="upload"
+				aria-label="Open a client"
 				use:enhance={keepOpened}
 			>
 				<label for="client-file">Client PDF or KvK extract</label>
-				<input id="client-file" name="file" type="file" accept=".pdf,application/pdf" required />
+				<input
+					id="client-file"
+					name="file"
+					type="file"
+					accept=".pdf,application/pdf"
+					required
+					aria-describedby="open-hint"
+				/>
 				<button type="submit">{client ? 'Open another client' : 'Open client'}</button>
-				<span class="hint"
+				<span class="hint" id="open-hint"
 					>Read once and not stored. Only the company name, KvK number, SBI codes and the saved settings are kept, in
 					the page address.</span
 				>
@@ -165,7 +180,9 @@
 					</dd>
 					<dt>Damodaran industry</dt>
 					<dd>
-						{nav.industry ?? 'None chosen'}{#if data.from}, {INDUSTRY_FROM_LABEL[data.from]}{/if}{#if nav.why}. Reason: {nav.why}{/if}
+						{data.savedIndustry ? `${data.savedIndustry}${industryNote}` : 'None chosen'}{#if data.from}, {INDUSTRY_FROM_LABEL[
+								data.from
+							]}{/if}{#if nav.why}. Reason: {nav.why}{/if}
 					</dd>
 					<dt>Figures</dt>
 					<dd>{nav.company ? `${nav.company.name} (${nav.company.currency})` : 'None uploaded'}</dd>
@@ -179,7 +196,7 @@
 				<p><a href={valuationHref(nav)}>Change these on the Valuation page</a></p>
 
 				<h2>Save client</h2>
-				<form class="upload" onsubmit={save}>
+				<form class="upload" aria-label="Save client" onsubmit={save}>
 					{#if !haveOpened}
 						<label for="save-file">The client's PDF</label>
 						<input
@@ -189,12 +206,13 @@
 							accept=".pdf,application/pdf"
 							required
 							disabled={!hydrated}
+							aria-describedby="save-hint"
 						/>
 					{/if}
-					<button type="submit" disabled={saving || !hydrated}>Save client</button>
-					<span class="hint"
-						>Downloads {clientPdfName(client.name)} with these settings inside. Needs JavaScript; the PDF does not leave your
-						browser.</span
+					<button type="submit" disabled={saving || !hydrated} aria-describedby="save-hint">Save client</button>
+					<span class="hint" id="save-hint"
+						>{haveOpened ? 'Saves into the PDF you opened. ' : ''}Downloads {clientPdfName(client.name)} with these settings
+						inside. Needs JavaScript; the PDF does not leave your browser.</span
 					>
 				</form>
 				{#if saveMessage}<Callout variant="negative">{saveMessage}</Callout>{/if}

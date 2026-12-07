@@ -304,6 +304,37 @@ test('a client opens from a KvK extract, saves into the PDF and reopens with its
 	expect(errors).toEqual([]);
 });
 
+test('Save writes into the PDF kept from Open, without asking for it', async ({ page }) => {
+	const errors = watchErrors(page);
+	await logIn(page);
+	await page.goto('/financials/client');
+	const extract = await textPdf([
+		'Uittreksel Handelsregister Kamer van Koophandel',
+		'KvK-nummer 12345678',
+		'Statutaire naam Kept B.V.',
+		'SBI-code: 6201 - Ontwikkelen, produceren en uitgeven van software'
+	]);
+	await page
+		.getByLabel('Client PDF or KvK extract')
+		.setInputFiles({ name: 'uittreksel.pdf', mimeType: 'application/pdf', buffer: Buffer.from(extract) });
+	await page.getByRole('button', { name: 'Open client' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kept B.V.');
+	// the tab holds the PDF, so Save does not ask for one
+	await expect(page.getByLabel("The client's PDF")).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Save client' })).toBeEnabled();
+	const download = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Save client' }).click();
+	const saved = await download;
+	expect(saved.suggestedFilename()).toBe('Kept B.V. (valuation).pdf');
+	const savedPath = await saved.path();
+
+	await page.goto('/financials/client');
+	await page.getByLabel('Client PDF or KvK extract').setInputFiles(savedPath);
+	await page.getByRole('button', { name: 'Open client' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kept B.V.');
+	expect(errors).toEqual([]);
+});
+
 // Every view works without JavaScript (docs/financials.md, docs/overview.md): the pages are server-rendered and every control is a
 // plain link or form. `javaScriptEnabled: false` turns scripts off in the browser, so nothing here can be hydration.
 test.describe('without JavaScript', () => {
