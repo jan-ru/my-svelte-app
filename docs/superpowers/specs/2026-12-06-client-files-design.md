@@ -35,6 +35,8 @@ The original KvK PDF plus one embedded file, `valuation.json`, saved as `<compan
 - **Damodaran industry:** the industry name, how it was chosen (`kvk`, with the SBI → NACE → crosswalk chain, or `industries`, picked on /industries), and the one-line reason when it differs from the KvK suggestion.
 - **From the Valuation page:** the case (chosen SBI codes, included secondary activities, added classes), the company figures (what `co` holds today), the peer tickers, the peer-screen ticks (sector rows × countries), and the multiples choices (which multiples, region or country set, trailing or forward).
 
+Encoding (decided in PR 1): `valuation` is the Valuation page's query string, as `valuationHref` writes it, so the page's own parser checks it again when a file is opened; the extract is the `case` inside it. The peer-screen ticks join once PR 3 puts them in the URL.
+
 The view on /industries (measure, country, band) is not saved: it is a way of looking, not a client setting.
 
 `src/lib/client/file.ts` (pure) builds and parses this object: it checks the shape and the version, ignores unknown fields, and refuses a broken file or a newer version with a reason.
@@ -79,6 +81,8 @@ None of these clears an open client.
 - Client data appears in URLs inside the client area, as `co` and `case` do today, so it reaches browser history and request logs. Accepted.
 - Logging: a new event `client_opened` with only whether the file had saved data. Never a company name, KvK number, ticker, file name or upstream text.
 - The attachment holds only what the app uses.
+
+Known limit (PR 1): the server checks the attachment's size (`MAX_CLIENT_JSON`) only after pdf.js has unpacked it, so a compressed stream inside a 2 MB upload can take a lot of memory before it is refused. Reading the extract's text already unpacks page streams the same way, and only signed-in people with access can upload; a size cap while unpacking is left for a later PR.
 
 ## Testing
 
