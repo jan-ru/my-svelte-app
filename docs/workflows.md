@@ -11,7 +11,7 @@ What runs automatically, grouped by the stage it belongs to. Each GitHub workflo
 | | Vercel preview deployment | Vercel Git integration | Every PR | No |
 | | The same commands on your machine | `package.json` scripts | You | n/a |
 | **Merge gate** (must be green to merge) | `test` | `ci.yml` | PR, and again on push to `main` | **Yes**, the only required check |
-| **Deployment** (publishes a release) | Release: the tag, by hand ([RELEASING.md](../RELEASING.md)); then the overview PDF and `metrics.json` at the tag, and the full release through jan-ru/.github's shared workflow | `release-assets.yml`, `build` and `release` jobs | A release tag, or by hand for a tag (`dry_run` on by default) | n/a |
+| **Deployment** (publishes a release) | Release: the tag, by hand ([RELEASING.md](../RELEASING.md)); then the overview PDF, `metrics.json` and `sbom.cdx.json` at the tag, and the full release through jan-ru/.github's shared workflow | `release-assets.yml`, `build` and `release` jobs | A release tag, or by hand for a tag (`dry_run` on by default) | n/a |
 | | Production deploy of the app to Vercel | `release-assets.yml`, `deploy` job; `vercel.json` turns off Vercel's deploys of `main` | After the release | n/a |
 | | API reference to Cloudflare Pages | `docs.yml`, called by `release-assets.yml` | After the release, or by hand | n/a |
 | | Overview PDF preview | `release-assets.yml`, `build` job | PR that touches the overview's inputs | No |
