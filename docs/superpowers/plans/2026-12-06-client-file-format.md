@@ -43,7 +43,7 @@ Every fixture in this plan is a PDF pdf-lib built itself, so the tests cannot sh
   2. Does `PDFDocument.load(bytes, { updateMetadata: false })` succeed, and does `getForm().getFields()` list the fields without throwing?
   3. Does the Task 2 write sequence (remove attachment, remove signatures, `attach`, `save`) succeed?
   4. Do `unpdfText` and `parseKvkText` still read name, KvK number and SBI codes from the rewritten file?
-  5. Does pdf.js `getAttachments()` on the rewritten file find `valuation.json` with its content?
+  5. Does pdf.js `getAttachments()` on the rewritten file find `valuation.json` with its content? (Spike, 2026-12-07: it lists the name only; the bytes come from `getAttachmentContent(key)`. Task 3 reads them that way.)
   6. Is the rewritten file under `MAX_KVK_BYTES` (2 MB)?
 - [ ] **Step 2: Report to the owner.** If 1 is yes or 2–5 fail for either extract, stop: the library or the approach changes, and the spec gets a new decision before Task 2. Delete the script and copies afterwards.
 
@@ -666,9 +666,12 @@ export const unpdfAttachment: PdfAttachment = async (bytes, name) => {
 	const { getDocumentProxy } = await import('unpdf');
 	const pdf = await getDocumentProxy(bytes.slice(), { disableFontFace: true });
 	try {
+		// pdf.js 5 (unpdf 2.2.3) lists attachments without their bytes; the map key is the id for getAttachmentContent.
 		const all = await pdf.getAttachments();
-		const found = all === null ? undefined : [...all.values()].find((a) => a.filename === name);
-		return found?.content ?? null;
+		const found = all === null ? undefined : [...all.entries()].find(([, a]) => a.filename === name);
+		if (found === undefined) return null;
+		const [id, entry] = found;
+		return entry.content ?? (await pdf.getAttachmentContent(id));
 	} finally {
 		await pdf.cleanup();
 	}
