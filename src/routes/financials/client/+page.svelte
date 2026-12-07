@@ -1,1 +1,229 @@
-<h1>Client</h1>
+<!-- src/routes/financials/client/+page.svelte -->
+<script lang="ts">
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { page } from '$app/state';
+	import { MULTIPLES } from '#lib/catalog';
+	import { clientPdfName } from '#lib/client/file';
+	import { openedFor, rememberOpened } from '#lib/client/opened';
+	import { saveClient } from '#lib/client/save';
+	import { INDUSTRY_FROM_LABEL, caseKvkOf, openAction } from '#lib/client/view';
+	import Callout from '#lib/components/Callout.svelte';
+	import LoginPrompt from '#lib/components/LoginPrompt.svelte';
+	import SideLayout from '#lib/components/SideLayout.svelte';
+	import SideMenu from '#lib/components/SideMenu.svelte';
+	import { regionLabel } from '#lib/valuation/country-set';
+	import { valuationHref } from '#lib/valuation/nav';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+	const nav = $derived(data.nav);
+	const client = $derived(nav.case);
+	const here = $derived(page.url.pathname + page.url.search);
+	// whether this tab still holds the PDF the client was opened from (gone after a reload)
+	const haveOpened = $derived(client !== null && openedFor(client.kvk) !== null);
+	const multiples = $derived(
+		MULTIPLES.filter((m) => nav.multiples.includes(m.id))
+			.map((m) => m.label)
+			.join(', ') || 'None'
+	);
+	const region = $derived(
+		nav.countries.length > 0
+			? `${regionLabel(nav.region)}, custom set ${nav.setName || nav.countries.join(', ')}`
+			: regionLabel(nav.region)
+	);
+	const freshHref = $derived(
+		form && 'freshHref' in form && typeof form.freshHref === 'string' ? form.freshHref : undefined
+	);
+	let saveMessage = $state('');
+	let saving = $state(false);
+
+	/** Keeps the uploaded file in the tab, for the client the server opened, so Save does not ask for it again. */
+	const keepOpened: SubmitFunction = ({ formData }) => {
+		const file = formData.get('file');
+		return async ({ result, update }) => {
+			if (result.type === 'redirect' && file instanceof File) {
+				const kvk = caseKvkOf(result.location);
+				if (kvk !== null) rememberOpened(kvk, file);
+			}
+			await update();
+		};
+	};
+
+	function download(bytes: Uint8Array, name: string): void {
+		const url = URL.createObjectURL(new Blob([bytes.slice()], { type: 'application/pdf' }));
+		const link = document.createElement('a');
+		link.href = url;
+		link.download = name;
+		link.click();
+		setTimeout(() => {
+			URL.revokeObjectURL(url);
+		}, 1000);
+	}
+
+	async function save(event: SubmitEvent): Promise<void> {
+		event.preventDefault();
+		if (client === null) return;
+		const chosen = new FormData(event.currentTarget as HTMLFormElement).get('saveFile');
+		const file = openedFor(client.kvk) ?? (chosen instanceof File && chosen.size > 0 ? chosen : null);
+		if (file === null) {
+			saveMessage = "Choose the client's PDF to save into.";
+			return;
+		}
+		saving = true;
+		saveMessage = '';
+		try {
+			// pdf-lib is loaded only now, so the page carries no PDF code until Save is used
+			const { writeClientPdf } = await import('#lib/client/pdf-write');
+			const saved = await saveClient(
+				new Uint8Array(await file.arrayBuffer()),
+				nav,
+				data.from,
+				new Date(),
+				writeClientPdf
+			);
+			if (saved.ok) download(saved.bytes, saved.name);
+			else saveMessage = saved.error;
+		} finally {
+			saving = false;
+		}
+	}
+</script>
+
+<svelte:head>
+	<title>{client ? `${client.name} – client` : 'Client'} – Fetch valuation multiples</title>
+	<meta name="robots" content="noindex" />
+</svelte:head>
+
+<SideLayout>
+	{#snippet menu()}
+		<SideMenu
+			label="Client"
+			items={[
+				{ href: here, label: 'Overview', current: true },
+				{ href: valuationHref(nav), label: 'Valuation', current: false }
+			]}
+		/>
+	{/snippet}
+	<main>
+		<h1>{client ? client.name : 'Client'}</h1>
+		<p class="note">
+			Open a client from its KvK extract, or from a client PDF saved here before. Save puts the client's valuation
+			settings inside the PDF; nothing is stored on the server.
+		</p>
+
+		{#if !data.authed}
+			{#if data.configured && data.denied}
+				<Callout variant="critical">Your account does not have access to this page. Ask an administrator.</Callout>
+			{:else if data.configured}
+				<LoginPrompt from={here}>to open a client.</LoginPrompt>
+			{:else}
+				<Callout variant="negative">This page is not configured on this deployment.</Callout>
+			{/if}
+		{:else}
+			<form
+				method="POST"
+				action={openAction(nav, data.from)}
+				enctype="multipart/form-data"
+				class="upload"
+				use:enhance={keepOpened}
+			>
+				<label for="client-file">Client PDF or KvK extract</label>
+				<input id="client-file" name="file" type="file" accept=".pdf,application/pdf" required />
+				<button type="submit">{client ? 'Open another client' : 'Open client'}</button>
+				<span class="hint"
+					>Read once and not stored. Only the company name, KvK number, SBI codes and the saved settings are kept, in
+					the page address.</span
+				>
+			</form>
+			{#if form?.message}
+				<Callout variant="negative"
+					>{form.message}{#if freshHref}
+						<a href={freshHref}>Start fresh from the extract</a>{/if}</Callout
+				>
+			{/if}
+
+			{#if client}
+				<h2>Summary</h2>
+				<dl class="summary">
+					<dt>KvK number</dt>
+					<dd>{client.kvk}</dd>
+					<dt>SBI activities</dt>
+					<dd>
+						<ul>
+							{#each client.activities as activity (activity.code)}
+								<li>{activity.code} {activity.title}{activity.main ? ' (main)' : ''}</li>
+							{/each}
+						</ul>
+					</dd>
+					<dt>Damodaran industry</dt>
+					<dd>
+						{nav.industry ?? 'None chosen'}{#if data.from}, {INDUSTRY_FROM_LABEL[data.from]}{/if}{#if nav.why}. Reason: {nav.why}{/if}
+					</dd>
+					<dt>Figures</dt>
+					<dd>{nav.company ? `${nav.company.name} (${nav.company.currency})` : 'None uploaded'}</dd>
+					<dt>Peers</dt>
+					<dd>{nav.peers.length > 0 ? nav.peers.join(', ') : 'None'}</dd>
+					<dt>Multiples</dt>
+					<dd>{multiples}</dd>
+					<dt>Region</dt>
+					<dd>{region}</dd>
+				</dl>
+				<p><a href={valuationHref(nav)}>Change these on the Valuation page</a></p>
+
+				<h2>Save client</h2>
+				<form class="upload" onsubmit={save}>
+					{#if !haveOpened}
+						<label for="save-file">The client's PDF</label>
+						<input id="save-file" name="saveFile" type="file" accept=".pdf,application/pdf" required />
+					{/if}
+					<button type="submit" disabled={saving}>Save client</button>
+					<span class="hint"
+						>Downloads {clientPdfName(client.name)} with these settings inside. Needs JavaScript; the PDF does not leave your
+						browser.</span
+					>
+				</form>
+				{#if saveMessage}<Callout variant="negative">{saveMessage}</Callout>{/if}
+			{/if}
+		{/if}
+	</main>
+</SideLayout>
+
+<style>
+	main {
+		min-width: 0;
+		padding: 0 0 var(--space-12);
+	}
+	.note {
+		color: var(--text-secondary);
+	}
+	.upload {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		align-items: center;
+		margin: var(--space-3) 0;
+		padding: var(--space-3) var(--space-4);
+		background: var(--surface-card);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md);
+	}
+	.hint {
+		color: var(--text-secondary);
+		font-size: var(--text-sm);
+	}
+	.summary {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: var(--space-1) var(--space-4);
+	}
+	.summary dt {
+		font-weight: 600;
+	}
+	.summary dd {
+		margin: 0;
+	}
+	.summary ul {
+		margin: 0;
+		padding-left: var(--space-4);
+	}
+</style>

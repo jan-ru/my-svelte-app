@@ -2,6 +2,7 @@
 // Each page loads in a real browser with no script or CSP errors and no serious axe violations.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { textPdf } from '../src/lib/client/testing/pdf';
 import { SESSION_COOKIE, createSession } from '../src/lib/server/session';
 
 // These must equal the values in playwright.config.ts.
@@ -259,6 +260,47 @@ test('the Home pickers follow the Horizon grid: 4, 8, 12 and 16 columns', async 
 		.locator('.controls > div')
 		.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
 	expect(new Set(wideTops).size).toBe(1);
+	expect(errors).toEqual([]);
+});
+
+test('a client opens from a KvK extract, saves into the PDF and reopens with its settings', async ({ page }) => {
+	const errors = watchErrors(page);
+	await logIn(page);
+	await page.goto('/financials/client');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Client');
+	await expectAccessible(page);
+	const extract = await textPdf([
+		'Uittreksel Handelsregister Kamer van Koophandel',
+		'KvK-nummer 12345678',
+		'Statutaire naam E2E B.V.',
+		'SBI-code: 6201 - Ontwikkelen, produceren en uitgeven van software'
+	]);
+	await page
+		.getByLabel('Client PDF or KvK extract')
+		.setInputFiles({ name: 'uittreksel.pdf', mimeType: 'application/pdf', buffer: Buffer.from(extract) });
+	await page.getByRole('button', { name: 'Open client' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E B.V.');
+	await expect(page.getByText('12345678')).toBeVisible();
+	await expectAccessible(page);
+
+	// a setting changed in the address is what Save writes
+	await page.goto(`${page.url()}&peer=MSFT`);
+	await expect(page.getByText('MSFT')).toBeVisible();
+	// after a reload the tab no longer holds the PDF, so Save asks for it
+	await page
+		.getByLabel("The client's PDF")
+		.setInputFiles({ name: 'uittreksel.pdf', mimeType: 'application/pdf', buffer: Buffer.from(extract) });
+	const download = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Save client' }).click();
+	const saved = await download;
+	expect(saved.suggestedFilename()).toBe('E2E B.V. (valuation).pdf');
+	const savedPath = await saved.path();
+
+	await page.goto('/financials/client');
+	await page.getByLabel('Client PDF or KvK extract').setInputFiles(savedPath);
+	await page.getByRole('button', { name: 'Open client' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E B.V.');
+	await expect(page.getByText('MSFT')).toBeVisible();
 	expect(errors).toEqual([]);
 });
 
