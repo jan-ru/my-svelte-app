@@ -33,10 +33,17 @@ export const unpdfText: PdfText = async (bytes) => {
 	}
 };
 
+/** The size and file-type checks done before a PDF is parsed at all; a message, or null when it may be read. */
+export function checkKvkUpload(bytes: Uint8Array): string | null {
+	if (bytes.length > MAX_KVK_BYTES) return 'That file is too large for a KvK extract.';
+	if (!isPdf(bytes)) return 'Upload the KvK extract as a PDF.';
+	return null;
+}
+
 /** The case fields from an uploaded extract, or a message for the analyst. */
 export async function readKvkPdf(bytes: Uint8Array, pdfText: PdfText = unpdfText): Promise<KvkRead> {
-	if (bytes.length > MAX_KVK_BYTES) return { ok: false, error: 'That file is too large for a KvK extract.' };
-	if (!isPdf(bytes)) return { ok: false, error: 'Upload the KvK extract as a PDF.' };
+	const refused = checkKvkUpload(bytes);
+	if (refused !== null) return { ok: false, error: refused };
 	let read: { readonly pages: number; readonly text: string };
 	try {
 		read = await pdfText(bytes);
