@@ -24,21 +24,16 @@ jobs:
         with:
           # a pull request needs its base and head commits for the secret scan below
           fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
-      # No secret in the commits this pull request adds (jan-ru/control-tower ADR-0011), with .gitleaks.toml.
+      # No secret in the commits this pull request adds (jan-ru/control-tower ADR-0011), with .gitleaks.toml, by the
+      # shared action of jan-ru/.github (its ADR-0002), pinned by commit: the gitleaks version and its hash live there.
       # Redacted, and no report is kept. Pull requests only: a push to main brings commits already scanned here.
-      - uses: ./.github/actions/gitleaks
-        if: github.event_name == 'pull_request'
       - name: No secrets in this pull request's commits
         if: github.event_name == 'pull_request'
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: |
-          # gitleaks reports no leaks for a range git cannot resolve, so both ends must be here first
-          for c in "$BASE" "$HEAD"; do
-            git cat-file -e "$c^{commit}" || { echo "::error::Commit $c is not in the checkout"; exit 1; }
-          done
-          gitleaks git --redact --no-banner --log-opts="$BASE..$HEAD" .
+        uses: jan-ru/.github/actions/gitleaks@41584c334569a7e2c48df83759dee2fa9ae60a12 # 2026.12.08
+        with:
+          scan: commits
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
