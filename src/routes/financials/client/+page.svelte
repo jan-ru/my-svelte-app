@@ -1,5 +1,6 @@
 <!-- src/routes/financials/client/+page.svelte -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { page } from '$app/state';
 	import { MULTIPLES } from '#lib/catalog';
@@ -36,6 +37,11 @@
 	);
 	let saveMessage = $state('');
 	let saving = $state(false);
+	// Save needs scripts; until the page is hydrated its controls stay disabled, so a plain submit cannot reload the page
+	let hydrated = $state(false);
+	onMount(() => {
+		hydrated = true;
+	});
 
 	/** Keeps the uploaded file in the tab, for the client the server opened, so Save does not ask for it again. */
 	const keepOpened: SubmitFunction = ({ formData }) => {
@@ -83,6 +89,8 @@
 			);
 			if (saved.ok) download(saved.bytes, saved.name);
 			else saveMessage = saved.error;
+		} catch {
+			saveMessage = 'Could not save the client. Try again.';
 		} finally {
 			saving = false;
 		}
@@ -174,9 +182,16 @@
 				<form class="upload" onsubmit={save}>
 					{#if !haveOpened}
 						<label for="save-file">The client's PDF</label>
-						<input id="save-file" name="saveFile" type="file" accept=".pdf,application/pdf" required />
+						<input
+							id="save-file"
+							name="saveFile"
+							type="file"
+							accept=".pdf,application/pdf"
+							required
+							disabled={!hydrated}
+						/>
 					{/if}
-					<button type="submit" disabled={saving}>Save client</button>
+					<button type="submit" disabled={saving || !hydrated}>Save client</button>
 					<span class="hint"
 						>Downloads {clientPdfName(client.name)} with these settings inside. Needs JavaScript; the PDF does not leave your
 						browser.</span
