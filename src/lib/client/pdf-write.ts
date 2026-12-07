@@ -19,9 +19,18 @@ const drop = (doc: PDFDocument, ref: unknown): void => {
 	if (ref instanceof PDFRef) doc.context.delete(ref);
 };
 
+/** Removes the given objects from a PDF array (a page's `/Annots`, the form's `/Fields`), whichever way they sit in it. */
+function removeRefs(array: PDFArray | undefined, refs: ReadonlySet<string>): void {
+	if (!array) return;
+	for (let i = array.size() - 1; i >= 0; i--) {
+		const item = array.get(i);
+		if (item instanceof PDFRef && refs.has(item.tag)) array.remove(i);
+	}
+}
+
 /**
  * Drops every earlier `valuation.json` from the document's attachment list (a flat name tree, as pdf-lib writes),
- * together with its file specification and data stream, so older data does not stay inside the file.
+ * together with its file specification (and its `/AF` entry) and data stream, so older data does not stay inside the file.
  */
 function removeAttachment(doc: PDFDocument): void {
 	const names = doc.catalog.lookupMaybe(PDFName.of('Names'), PDFDict);
@@ -33,18 +42,12 @@ function removeAttachment(doc: PDFDocument): void {
 		const specRef = list.get(i + 1);
 		const ef = doc.context.lookupMaybe(specRef, PDFDict)?.lookupMaybe(PDFName.of('EF'), PDFDict);
 		drop(doc, ef?.get(PDFName.of('F')));
+		// pdf-lib's attach also lists the file specification in the catalog's /AF
+		if (specRef instanceof PDFRef)
+			removeRefs(doc.catalog.lookupMaybe(PDFName.of('AF'), PDFArray), new Set([specRef.tag]));
 		drop(doc, specRef);
 		list.remove(i + 1);
 		list.remove(i);
-	}
-}
-
-/** Removes the given objects from a PDF array (a page's `/Annots`, the form's `/Fields`), whichever way they sit in it. */
-function removeRefs(array: PDFArray | undefined, refs: ReadonlySet<string>): void {
-	if (!array) return;
-	for (let i = array.size() - 1; i >= 0; i--) {
-		const item = array.get(i);
-		if (item instanceof PDFRef && refs.has(item.tag)) array.remove(i);
 	}
 }
 

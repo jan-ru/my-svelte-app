@@ -3,7 +3,7 @@
 // Nothing is stored, logged or returned from the file except what `parseClientFile` and `parseKvkText` keep.
 import { CLIENT_ATTACHMENT, MAX_CLIENT_JSON, parseClientFile, type ClientFile } from '../client/file';
 import type { KvkExtract } from '../valuation/kvk';
-import { checkKvkUpload, readKvkPdf, unpdfText, type PdfText } from './kvk-pdf';
+import { MAX_KVK_PAGES, checkKvkUpload, readKvkPdf, unpdfText, type PdfText } from './kvk-pdf';
 
 /** Reads one document-level attachment by name (injected, so tests can fail it). */
 export type PdfAttachment = (bytes: Uint8Array, name: string) => Promise<Uint8Array | null>;
@@ -18,6 +18,8 @@ export const unpdfAttachment: PdfAttachment = async (bytes, name) => {
 	const { getDocumentProxy } = await import('unpdf');
 	const pdf = await getDocumentProxy(bytes.slice(), { disableFontFace: true });
 	try {
+		// too long for a KvK extract: no saved data, so `readKvkPdf` refuses it with its own message
+		if (pdf.numPages > MAX_KVK_PAGES) return null;
 		// pdf.js 5 (unpdf 2.2.3) lists attachments without their bytes; the map key is the id for getAttachmentContent.
 		const all = await pdf.getAttachments();
 		const found = all === null ? undefined : [...all.entries()].find(([, a]) => a.filename === name);

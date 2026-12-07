@@ -6,6 +6,8 @@ import {
 	PDFHexString,
 	PDFName,
 	PDFRawStream,
+	PDFRef,
+	PDFStream,
 	PDFSignature,
 	PDFString,
 	StandardFonts
@@ -74,4 +76,17 @@ export async function signatureFieldCount(pdf: Uint8Array): Promise<number> {
 export async function hasAcroForm(pdf: Uint8Array): Promise<boolean> {
 	const doc = await PDFDocument.load(pdf);
 	return doc.catalog.has(PDFName.of('AcroForm'));
+}
+
+/** How many references in the file point at an object that is not there (a dangling reference). */
+export async function danglingRefs(pdf: Uint8Array): Promise<number> {
+	const doc = await PDFDocument.load(pdf);
+	const count = (obj: unknown): number => {
+		if (obj instanceof PDFRef) return doc.context.lookup(obj) === undefined ? 1 : 0;
+		if (obj instanceof PDFStream) return count(obj.dict);
+		if (obj instanceof PDFDict) return obj.entries().reduce((n, [, value]) => n + count(value), 0);
+		if (obj instanceof PDFArray) return obj.asArray().reduce((n, value) => n + count(value), 0);
+		return 0;
+	};
+	return doc.context.enumerateIndirectObjects().reduce((n, [, obj]) => n + count(obj), 0);
 }

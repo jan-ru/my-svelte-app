@@ -36,11 +36,15 @@ export type ClientFileRead =
 
 const APP = 'fetch-valuation-multiples';
 
-/** The JSON for a client, or null outside case mode: a client always starts from a KvK extract. */
+/**
+ * The JSON for a client, or null outside case mode (a client always starts from a KvK extract) or when it would be
+ * over `MAX_CLIENT_JSON`, which `parseClientFile` refuses.
+ */
 export function serializeClientFile(nav: ValuationNav, industryFrom: IndustryFrom | null): string | null {
 	if (nav.case === null) return null;
 	const valuation = valuationHref(nav).split('?')[1] ?? '';
-	return JSON.stringify({ app: APP, version: CLIENT_FILE_VERSION, valuation, industryFrom }, null, '\t');
+	const json = JSON.stringify({ app: APP, version: CLIENT_FILE_VERSION, valuation, industryFrom }, null, '\t');
+	return json.length > MAX_CLIENT_JSON ? null : json;
 }
 
 const isRecord = (v: unknown): v is Readonly<Record<string, unknown>> =>

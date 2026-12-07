@@ -75,6 +75,12 @@ describe('serializeClientFile and parseClientFile', () => {
 		expect(parseClientFile(' '.repeat(MAX_CLIENT_JSON + 1))).toEqual({ ok: false, error: CLIENT_FILE_UNREADABLE });
 	});
 
+	it('does not write a file that parseClientFile would refuse for its size', () => {
+		// parsing caps every field, but a nav built by hand is not capped, so serializing checks the size itself
+		expect(serializeClientFile({ ...nav, why: 'x'.repeat(MAX_CLIENT_JSON) }, 'kvk')).toBeNull();
+		expect(serializeClientFile(nav, 'kvk')).not.toBeNull();
+	});
+
 	it('ignores unknown fields', () => {
 		const json = JSON.stringify({ ...JSON.parse(serializeClientFile(nav, 'kvk') ?? '{}'), note: 'later' });
 		expect(parseClientFile(json).ok).toBe(true);

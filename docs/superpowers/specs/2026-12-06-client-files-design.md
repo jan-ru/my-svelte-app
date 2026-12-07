@@ -1,6 +1,6 @@
 # Client files: a private workspace per client, saved inside the KvK PDF
 
-Date: 2026-12-06. Status: design approved in conversation, awaiting spec review.
+Date: 2026-12-06. Status: design approved; PR 1 (format) implemented.
 Related: #110 (menus), #203 (case mode), ADR-014 (login), ADR-015 (page access).
 
 ## Why
@@ -44,7 +44,7 @@ The view on /industries (measure, country, band) is not saved: it is a way of lo
 ## Pieces
 
 1. **`src/lib/client/file.ts`**: the format above. Pure.
-2. **Reading and writing the attachment.** Reading on the server, in the existing upload path (`server/kvk-pdf.ts`, unpdf), extended to read an embedded `valuation.json` if present. Writing in the browser with pdf-lib (to confirm in PR 1 that its attachment API covers adding and replacing an embedded file, and removing a signature field), so the PDF never goes back to the server.
+2. **Reading and writing the attachment.** Reading on the server, in the existing upload path: the new `server/client-pdf.ts` (unpdf) reads an embedded `valuation.json` if present, and `server/kvk-pdf.ts` exports `checkKvkUpload` for the shared limits. pdf.js 5 returns attachment bytes through `getAttachmentContent`. Writing in the browser with pdf-lib, so the PDF never goes back to the server. PR 1 found that pdf-lib's API replaces an attachment and removes a signature field in neither case; both are done by low-level object removal: the attachment's file specification, its embedded stream and its `/AF` entry; signature fields read from `/AcroForm /Fields` and removed from `/Fields` and the pages' `/Annots`. This never calls `getForm()`, and the file is saved with `updateFieldAppearances: false`. A real signed extract must be tested before Save ships in PR 2; the fixtures are hand-built.
 3. **Client page at `/financials/client`** (written `/client` below), beside Valuation, so it shares /financials' login, private caching and `$app/env/private` rule without new exceptions. Behind login and page access, never cached. It offers:
    - **Open client PDF**: a form upload that works without JavaScript.
    - **Summary**: name, KvK number, SBI codes, Damodaran industry and how it was chosen, figures, peers, multiples choices; each with a link to the page where it is changed; a "not saved yet" mark after a change.

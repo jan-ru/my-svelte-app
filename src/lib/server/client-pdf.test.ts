@@ -1,10 +1,11 @@
+import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { CLIENT_FILE_UNREADABLE, serializeClientFile } from '../client/file';
 import { writeClientPdf } from '../client/pdf-write';
 import { textPdf } from '../client/testing/pdf';
 import { parseValuationNav } from '../valuation/nav';
 import { openClientPdf, unpdfAttachment, type PdfAttachment } from './client-pdf';
-import { MAX_KVK_BYTES, type PdfText } from './kvk-pdf';
+import { MAX_KVK_BYTES, MAX_KVK_PAGES, type PdfText } from './kvk-pdf';
 
 const EXTRACT_LINES = [
 	'Uittreksel Handelsregister Kamer van Koophandel',
@@ -30,6 +31,14 @@ describe('openClientPdf', () => {
 		if (!saved.ok) throw new Error('save failed');
 		const opened = await openClientPdf(saved.bytes);
 		expect(opened).toMatchObject({ ok: true, kind: 'saved', file: { extract, industryFrom: 'kvk' } });
+	});
+
+	it('refuses a saved client that is over the page limit, as it does a plain extract', async () => {
+		const doc = await PDFDocument.create();
+		Array.from({ length: MAX_KVK_PAGES + 1 }).forEach(() => doc.addPage());
+		const saved = await writeClientPdf(await doc.save(), serializeClientFile(nav, 'kvk') ?? '', new Date());
+		if (!saved.ok) throw new Error('save failed');
+		expect(await openClientPdf(saved.bytes)).toEqual({ ok: false, error: 'That PDF is too long for a KvK extract.' });
 	});
 
 	it('falls back to the extract, with a message, when the attachment cannot be read', async () => {

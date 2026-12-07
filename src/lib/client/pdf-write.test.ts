@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { CLIENT_ATTACHMENT } from './file';
 import { writeClientPdf } from './pdf-write';
-import { attachments, embeddedFileStreams, hasAcroForm, signatureFieldCount, signedPdf, textPdf } from './testing/pdf';
+import {
+	attachments,
+	danglingRefs,
+	embeddedFileStreams,
+	hasAcroForm,
+	signatureFieldCount,
+	signedPdf,
+	textPdf
+} from './testing/pdf';
 
 const now = new Date('2026-12-06T12:00:00Z');
 
@@ -21,6 +29,8 @@ describe('writeClientPdf', () => {
 		expect(await attachments(second.bytes)).toEqual([CLIENT_ATTACHMENT]);
 		// and the first save's data stream is gone from the file, not only from the attachment list
 		expect(await embeddedFileStreams(second.bytes)).toBe(1);
+		// and the catalog's /AF list holds no reference to the dropped file specification
+		expect(await danglingRefs(second.bytes)).toBe(0);
 	});
 
 	it('removes signature fields, so viewers do not report a broken signature', async () => {
@@ -29,6 +39,7 @@ describe('writeClientPdf', () => {
 		const out = await writeClientPdf(signed, '{}', now);
 		if (!out.ok) throw new Error('save failed');
 		expect(await signatureFieldCount(out.bytes)).toBe(0);
+		expect(await danglingRefs(out.bytes)).toBe(0);
 	});
 
 	it('adds no AcroForm to a file that had none', async () => {
