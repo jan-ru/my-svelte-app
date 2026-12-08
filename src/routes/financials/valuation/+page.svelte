@@ -22,6 +22,7 @@
 	import ValuationTable from '#lib/components/ValuationTable.svelte';
 	import { fieldModel } from '#lib/football-field';
 	import { sourceLabel } from '#lib/source';
+	import { clientPageHref, kvkOf, loadClient, onValuationPage, storeClient } from '#lib/client/session';
 	import { encodeCompany } from '#lib/valuation/company';
 	import { MAX_PEERS, VALUATION_PATH, caseFileHref, kvkAction, uploadAction, valuationHref } from '#lib/valuation/nav';
 	import type { PageProps } from './$types';
@@ -52,6 +53,28 @@
 	const kvkActionHref = $derived(kvkAction(nav));
 	const leaveCaseHref = $derived(valuationHref({ ...nav, case: null, sbi: null, why: '' }));
 	const useSector = (industry: string): string => valuationHref({ ...nav, industry, why: '' });
+
+	// The open client (session.ts): this page updates it when it shows the same case, and links back to it.
+	// Browser only (an $effect never runs on the server); a locked page changes nothing.
+	let backToClient = $state<string | null>(null);
+	$effect(() => {
+		const caseKvk = nav.case?.kvk ?? null;
+		const stored = loadClient();
+		if (
+			!data.mayUseClient ||
+			view.state === 'locked' ||
+			caseKvk === null ||
+			stored === null ||
+			kvkOf(stored) !== caseKvk
+		) {
+			backToClient = null;
+			return;
+		}
+		// an empty industry list means it could not be loaded, so an industry the page dropped stays in the client
+		const next = onValuationPage(stored, valuationHref(nav).split('?')[1] ?? '', data.industries.length > 0);
+		if (next !== null) storeClient(next);
+		backToClient = clientPageHref(next ?? stored);
+	});
 </script>
 
 <svelte:head>
@@ -92,6 +115,7 @@
 					countrySet={set?.label ?? null}
 					leaveHref={leaveCaseHref}
 				/>
+				{#if backToClient}<p class="client-link"><a href={backToClient}>Back to the client</a></p>{/if}
 			{/if}
 			<form method="GET" class="controls">
 				{#if nav.source}<input type="hidden" name="source" value={nav.source} />{/if}
@@ -193,15 +217,18 @@
 				<input id="file" name="file" type="file" accept=".xlsx,.xls,.ods,.csv" required />
 				<button type="submit">Upload figures</button>
 				<a href="{VALUATION_PATH}/template">Download the template</a>
-				<span class="hint">The file is read once and not stored; its figures are kept in the page address.</span>
+				<span class="hint"
+					>The file is read once and not stored; its figures are kept in the page address, and while a client is open
+					also in this tab's storage.</span
+				>
 			</form>
 			<form method="POST" action={kvkActionHref} enctype="multipart/form-data" class="upload">
 				<label for="kvk-file">KvK extract</label>
 				<input id="kvk-file" name="file" type="file" accept=".pdf,application/pdf" required />
 				<button type="submit">{nav.case ? 'Start a new case' : 'Start a case'}</button>
 				<span class="hint"
-					>Read once and not stored. Only the company name, KvK number and SBI codes are kept, in the page address;
-					names of owners and directors are not read.</span
+					>Read once and not stored. Only the company name, KvK number and SBI codes are kept, in the page address (and
+					in this tab's storage while a client is open); names of owners and directors are not read.</span
 				>
 			</form>
 			{#if form?.message}<Callout variant="negative">{form.message}</Callout>{/if}

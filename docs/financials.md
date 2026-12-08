@@ -99,3 +99,9 @@ multiples and region, with a link to change them on the Valuation page. *Save cl
 disabled until the page's script has loaded. It loads pdf-lib and writes `valuation.json` into the PDF the tab opened
 (after a reload the tab no longer holds it, and Save asks for the PDF), removes signature fields and downloads
 `<name> (valuation).pdf`. The page logs no client data; its one event is `client_opened`, with only `saved`. Clients come from unsigned extracts for now.
+
+The open client is carried across pages in the tab's `sessionStorage` (`client/session.ts`). The Valuation page keeps it
+up to date for the same KvK number and shows *Back to the client* in its case block. On /industries, *Use <industry> for
+<client>* sets the client's industry and opens Valuation; it needs a client open in the tab, and appears only for people who may use the Client page, only in
+the browser, with exactly one industry selected, and never on the cached copy. The Client page shows *Not saved yet*
+while the open client differs from what was last saved, and *Close client* empties the tab's client. Logging out clears it too.

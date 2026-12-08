@@ -13,7 +13,8 @@ export const INDUSTRY_FROM_LABEL: Readonly<Record<IndustryFrom, string>> = {
 	industries: 'picked on Industries'
 };
 
-const clientQuery = (nav: ValuationNav, from: IndustryFrom | null): string => {
+/** The Client page's query for a client: the Valuation query plus `from`. */
+export const clientQuery = (nav: ValuationNav, from: IndustryFrom | null): string => {
 	const query = valuationHref(nav).split('?')[1] ?? '';
 	return from ? `${query}&from=${from}` : query;
 };

@@ -1,6 +1,6 @@
 # Client files: a private workspace per client, saved inside the KvK PDF
 
-Date: 2026-12-06. Status: design approved; PR 1 (format) implemented.
+Date: 2026-12-06. Status: design approved; PR 1 (format) implemented; PR 2 (Client page) merged; PR 3 (across pages) implemented.
 Related: #110 (menus), #203 (case mode), ADR-014 (login), ADR-015 (page access).
 
 ## Why
@@ -35,7 +35,7 @@ The original KvK PDF plus one embedded file, `valuation.json`, saved as `<compan
 - **Damodaran industry:** the industry name, how it was chosen (`kvk`, with the SBI → NACE → crosswalk chain, or `industries`, picked on /industries), and the one-line reason when it differs from the KvK suggestion.
 - **From the Valuation page:** the case (chosen SBI codes, included secondary activities, added classes), the company figures (what `co` holds today), the peer tickers, the peer-screen ticks (sector rows × countries), and the multiples choices (which multiples, region or country set, trailing or forward).
 
-Encoding (decided in PR 1): `valuation` is the Valuation page's query string, as `valuationHref` writes it, so the page's own parser checks it again when a file is opened; the extract is the `case` inside it. The peer-screen ticks join once PR 3 puts them in the URL.
+Encoding (decided in PR 1): `valuation` is the Valuation page's query string, as `valuationHref` writes it, so the page's own parser checks it again when a file is opened; the extract is the `case` inside it. The peer-screen ticks join once a later PR puts them in the URL (deferred from PR 3: they need new Valuation query fields).
 
 The view on /industries (measure, country, band) is not saved: it is a way of looking, not a client setting.
 

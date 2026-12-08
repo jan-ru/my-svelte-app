@@ -33,6 +33,7 @@ type Locals = {
 	interactive?: boolean;
 	denied?: boolean;
 	admin?: boolean;
+	mayUseClient?: boolean;
 	settings?: unknown;
 };
 
@@ -79,19 +80,19 @@ describe('handle', () => {
 		const { locals, cache } = await run('/companies', {
 			cookies: { [SESSION_COOKIE]: await session(), [BYPASS_COOKIE]: TOKEN }
 		});
-		expect(locals).toEqual({ authed: true, interactive: true, denied: false, admin: false });
+		expect(locals).toEqual({ authed: true, interactive: true, denied: false, admin: false, mayUseClient: true });
 		expect(cache).toBe('private, no-store');
 	});
 
 	it('keeps a session without the bypass cookie anonymous and leaves the loader header', async () => {
 		const { locals, cache } = await run('/companies', { cookies: { [SESSION_COOKIE]: await session() } });
-		expect(locals).toEqual({ authed: true, interactive: false, denied: false, admin: false });
+		expect(locals).toEqual({ authed: true, interactive: false, denied: false, admin: false, mayUseClient: true });
 		expect(cache).toBe(LOADER_HEADER);
 	});
 
 	it('ignores a forged bypass cookie without a session', async () => {
 		const { locals, cache } = await run('/companies', { cookies: { [BYPASS_COOKIE]: TOKEN } });
-		expect(locals).toEqual({ authed: false, interactive: false, denied: false, admin: false });
+		expect(locals).toEqual({ authed: false, interactive: false, denied: false, admin: false, mayUseClient: false });
 		expect(cache).toBe(LOADER_HEADER);
 	});
 
@@ -117,7 +118,7 @@ describe('handle', () => {
 		expect(anon.locals.interactive).toBe(false);
 		expect(anon.cache).toBe('private, no-store');
 		const authed = await run('/companies', { cookies: { [SESSION_COOKIE]: await session() } });
-		expect(authed.locals).toEqual({ authed: true, interactive: true, denied: false, admin: false });
+		expect(authed.locals).toEqual({ authed: true, interactive: true, denied: false, admin: false, mayUseClient: true });
 		expect(authed.cache).toBe('private, no-store');
 	});
 
@@ -134,7 +135,7 @@ describe('handle', () => {
 		const { locals } = await run('/companies', {
 			cookies: { [SESSION_COOKIE]: await session(), [BYPASS_COOKIE]: TOKEN }
 		});
-		expect(locals).toEqual({ authed: false, interactive: false, denied: false, admin: false });
+		expect(locals).toEqual({ authed: false, interactive: false, denied: false, admin: false, mayUseClient: false });
 	});
 });
 
@@ -195,6 +196,20 @@ describe('handle: page access (ADR-015)', () => {
 		const notAdmin = await run('/settings', { cookies: await signedIn() });
 		expect(notAdmin.locals).toMatchObject({ authed: false, admin: false });
 		expect(notAdmin.locals.settings).toBeUndefined();
+	});
+
+	it('says whether the person may use the Client page, on any page', async () => {
+		env.PAGE_ACCESS = 'person@example.test=/industries';
+		expect((await run('/industries', { cookies: await signedIn() })).locals.mayUseClient).toBe(false);
+		env.PAGE_ACCESS = 'person@example.test=/industries,/financials/client';
+		expect((await run('/industries', { cookies: await signedIn() })).locals.mayUseClient).toBe(true);
+		env.PAGE_ACCESS = undefined;
+		env.ADMIN_EMAILS = 'person@example.test';
+		expect((await run('/industries', { cookies: await signedIn() })).locals.mayUseClient).toBe(true);
+	});
+
+	it('never lets an anonymous visitor use the Client page', async () => {
+		expect((await run('/industries')).locals.mayUseClient).toBe(false);
 	});
 
 	it('needs an admin on ALLOWED_EMAILS to sign in at all', async () => {

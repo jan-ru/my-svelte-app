@@ -15,6 +15,9 @@ configureEvents({
 	}
 });
 
+// The Client page's route, as in ACCESS_PAGES (page-access.ts); hooks do not import the client view module.
+const CLIENT_ROUTE = '/financials/client';
+
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.requestId = requestIdOf(event.request.headers);
 	// Fails closed: with no SESSION_SECRET or an empty ALLOWED_EMAILS, nobody is logged in. An address taken off the
@@ -32,6 +35,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.authed = permitted;
 	event.locals.denied = email !== null && !permitted;
 	event.locals.admin = email !== null && admins.has(email);
+	// Use for client on /industries (and PR 4's top bar) needs to know this on other pages; the route is fixed, so the
+	// raw URL plays no part
+	event.locals.mayUseClient = email !== null && mayUse(email, CLIENT_ROUTE, admins, rules);
 	if (event.locals.admin && route === SETTINGS_PATH) {
 		event.locals.settings = { allowed: [...allowed].sort(), admins: [...admins].sort(), rules };
 	}

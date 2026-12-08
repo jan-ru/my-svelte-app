@@ -8,6 +8,7 @@ import {
 	SESSION_SECRET
 } from '$app/env/private';
 import { fail, redirect } from '@sveltejs/kit';
+import { OPENED_PARAM } from '#lib/client/session';
 import { clientHref, parseIndustryFrom } from '#lib/client/view';
 import type { CompanyData } from '#lib/companies';
 import type { Crosswalk } from '#lib/crosswalk';
@@ -65,12 +66,12 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders, cookies })
 	};
 };
 
-/** A new client from the extract: as the Valuation page's KvK upload starts a case. */
+/** A new client from the extract: as the Valuation page's KvK upload starts a case. Marked as newly opened. */
 const freshClient = (extract: Parameters<typeof startCase>[1]): string =>
-	clientHref(
+	`${clientHref(
 		startCase(crosswalkData, extract, parseValuationNav(new URLSearchParams(), [], companyData.countries)),
 		'kvk'
-	);
+	)}&${OPENED_PARAM}=new`;
 
 export const actions: Actions = {
 	/** Reads an uploaded client PDF or KvK extract once and opens the client; the file is never stored. */
@@ -94,7 +95,7 @@ export const actions: Actions = {
 			const extract = await readKvkPdf(bytes.slice());
 			if (!extract.ok || extract.extract.kvk !== nav.case?.kvk)
 				return fail(400, { message: "This file's saved client does not match its KvK extract." });
-			redirect(303, clientHref(nav, opened.file.industryFrom));
+			redirect(303, `${clientHref(nav, opened.file.industryFrom)}&${OPENED_PARAM}=saved`);
 		}
 		if (encodeCase(opened.extract).length > MAX_CASE_ENCODED)
 			return fail(400, { message: 'The extract lists too many activities.' });
