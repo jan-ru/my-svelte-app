@@ -36,6 +36,26 @@ saved and restored later. The server is stateless (ADR-001, ADR-002) and must st
 - A signed extract that is encrypted would be refused by pdf-lib with a fixed message; it has not been tested.
 - The attachment's size is checked after pdf.js unpacks it (a known limit, as for the extract's text).
 
+## Across pages (PR 3)
+
+- **The tab keeps the open client.** `sessionStorage` holds `{ query, saved }` (`src/lib/client/session.ts`): the client's
+  canonical query (multiples in catalog order) and the query last saved into its PDF. Its helpers never throw, so a
+  blocked or full store only means the client is not carried.
+- **The address is the truth.** A Client address with a query is shown as it is and stored. A bare Client address goes to
+  the stored client. Opening a file redirects with `opened=saved|new`, which the page strips after it stores the client.
+- **Valuation updates the stored client for the same KvK number only**, keeps `from`, and keeps an unchecked industry.
+  Another company's case never overwrites the open client. A "Back to the client" link sits inside the case block.
+- **Use for client** on /industries sets the open client's industry (`from=industries`) and opens Valuation. It is shown
+  only to people who may use the Client page (`locals.mayUseClient`, from the root layout on interactive requests), only
+  in the browser once the tab's client is read, only when exactly one industry is selected, and never on the cached
+  public copy of /industries.
+- **Not saved yet** compares the open client's query with the saved baseline; Save sets the baseline. **Close client**
+  empties the tab's client and returns to the empty Client page.
+
+Known limits: logout does not clear the tab's stored client (the pages that show it are closed after logout); the
+peer-screen ticks are not saved yet, they need new Valuation query fields; Use for client opened in a new tab (middle or
+cmd-click) does not record `from=industries`, because the click handler that stores the client does not run.
+
 ## Alternatives considered
 
 Storing clients on the server (needs a store; the server stays stateless); XMP metadata (meant for short fields, often
