@@ -87,3 +87,15 @@ otOfferedMessage. providers.test.ts fails if a declaration and its binding drift
 - A private company comes from an uploaded Excel template (`valuation/template.ts`, read in `server/valuation-template.ts`). The file is never stored and its figures travel in the URL as `co` (`valuation/company.ts`).
 - Beside the valuation, a listed company gets Eulerpool's fair value and AAQS quality score (`insight.ts` types and formatting, `server/insight.ts` loader cached for a day, `InsightPanel.svelte`). They come from Eulerpool whichever source the figures use, are labelled as its own model and never enter the calculation, so the view does not mix sources in any figure. Each part may fail or be missing on its own and the panel then says why.
 - Case mode reads a KvK extract once (`server/kvk-pdf.ts`, unpdf pinned) into name, KvK number and SBI activities only (`valuation/kvk.ts`); the case and its choices are in the URL (`valuation/case.ts`), the mapping is pure (`valuation/case-view.ts`) and the case file is `valuation/case/+server.ts`.
+
+## Client page (`/financials/client`)
+
+For work on one client (ADR-017). *Open client* takes the client's KvK extract, or a client PDF saved here before; the
+server reads it once (`server/client-pdf.ts`, the same 2 MB and 10-page limits as case mode) and stores nothing. A saved
+PDF brings back its settings from the embedded `valuation.json`; a plain extract starts a new client as case mode does,
+with the suggested Damodaran industry. The client then lives in the page address: the Valuation page's query plus
+`from` (how the industry was chosen). The summary lists the KvK number, SBI activities, industry, figures, peers,
+multiples and region, with a link to change them on the Valuation page. *Save client* needs JavaScript: its controls are
+disabled until the page's script has loaded. It loads pdf-lib and writes `valuation.json` into the PDF the tab opened
+(after a reload the tab no longer holds it, and Save asks for the PDF), removes signature fields and downloads
+`<name> (valuation).pdf`. The page logs no client data; its one event is `client_opened`, with only `saved`. Clients come from unsigned extracts for now.

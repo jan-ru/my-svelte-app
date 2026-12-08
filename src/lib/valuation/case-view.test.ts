@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Crosswalk } from '../crosswalk';
-import { activityViews, caseFileText, caseView, defaultSbi, sbiVersion } from './case-view';
+import { activityViews, caseFileText, caseView, defaultSbi, sbiVersion, startCase } from './case-view';
+import { parseValuationNav } from './nav';
 import type { KvkExtract } from './kvk';
 
 // SBI 2025 split SBI 2008's 6201 (software) into 6210 and 6220; 4711 (supermarkets) exists in both with the same code.
@@ -128,5 +129,27 @@ describe('caseFileText', () => {
 	it('says when no reason is needed or none was given', () => {
 		expect(file('Software (System & Application)', '')).toContain('(none needed: the suggested sector)');
 		expect(file('Information Services', '')).toContain('Reason for another sector: (none given)');
+	});
+});
+
+describe('startCase', () => {
+	const started: KvkExtract = {
+		name: 'Voorbeeld Software B.V.',
+		kvk: '12345678',
+		activities: [{ code: '62010', title: 'Ontwikkelen, produceren en uitgeven van software', main: true }]
+	};
+
+	it('starts from the main activity, its suggested sector and Europe, and drops the ticker', () => {
+		const base = { ...parseValuationNav(new URLSearchParams('symbol=AAPL&peer=MSFT')), why: 'old' };
+		const nav = startCase(data, started, base);
+		expect(nav).toMatchObject({
+			symbol: '',
+			region: 'europe',
+			case: started,
+			sbi: defaultSbi(data, started),
+			why: '',
+			industry: caseView(data, started, { sbi: null, industry: null, why: '' }).suggested,
+			peers: ['MSFT']
+		});
 	});
 });

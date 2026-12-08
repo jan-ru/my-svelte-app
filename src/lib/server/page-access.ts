@@ -11,7 +11,8 @@ export const ACCESS_PAGES = [
 	{ path: '/companies', label: 'Companies' },
 	{ path: '/classification', label: 'Find Industry' },
 	{ path: '/financials', label: 'Financials' },
-	{ path: '/financials/valuation', label: 'Valuation' }
+	{ path: '/financials/valuation', label: 'Valuation' },
+	{ path: '/financials/client', label: 'Client' }
 ] as const;
 
 export type AccessPage = (typeof ACCESS_PAGES)[number]['path'];

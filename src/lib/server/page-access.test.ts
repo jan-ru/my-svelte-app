@@ -25,6 +25,9 @@ describe('accessPageOf', () => {
 		expect(accessPageOf('/financials/valuation/template')).toBe('/financials/valuation');
 		expect(accessPageOf('/financials/other')).toBe('/financials');
 	});
+	it('gives the Client page its own permission, apart from Financials and Valuation', () => {
+		expect(accessPageOf('/financials/client')).toBe('/financials/client');
+	});
 	it('covers no other path', () => {
 		for (const p of ['/about', '/login', '/login/google/callback', '/financialsx', '/countriesx'])
 			expect(accessPageOf(p)).toBeNull();

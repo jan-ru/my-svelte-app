@@ -17,7 +17,7 @@ import { MAX_UPLOAD_BYTES, readTemplate, uploadTooLarge } from '#lib/server/valu
 import { MAX_KVK_BYTES, readKvkPdf } from '#lib/server/kvk-pdf';
 import crosswalk from '#lib/data/crosswalk.json';
 import type { Crosswalk } from '#lib/crosswalk';
-import { caseView, defaultSbi } from '#lib/valuation/case-view';
+import { caseView, startCase } from '#lib/valuation/case-view';
 import { encodeCase, MAX_CASE_ENCODED } from '#lib/valuation/case';
 import { encodeCompany, MAX_ENCODED } from '#lib/valuation/company';
 import { parseValuationNav, valuationHref } from '#lib/valuation/nav';
@@ -113,20 +113,7 @@ export const actions: Actions = {
 		if (!result.ok) return fail(400, { message: result.error });
 		if (encodeCase(result.extract).length > MAX_CASE_ENCODED)
 			return fail(400, { message: 'The extract lists too many activities.' });
-		const view = caseView(crosswalkData, result.extract, { sbi: null, industry: null, why: '' });
 		const nav = parseValuationNav(url.searchParams, [], companyData.countries);
-		// a KvK extract is a Dutch business, so the case starts from Damodaran's European figures
-		redirect(
-			303,
-			valuationHref({
-				...nav,
-				symbol: '',
-				region: 'europe',
-				case: result.extract,
-				sbi: defaultSbi(crosswalkData, result.extract),
-				why: '',
-				industry: view.suggested
-			})
-		);
+		redirect(303, valuationHref(startCase(crosswalkData, result.extract, nav)));
 	}
 };
