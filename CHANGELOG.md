@@ -4,6 +4,20 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+## [2026.12.08] — 2026-12-08
+
+6 merged PRs (#248 to #253). The through-line is **a client kept in its own KvK PDF**: a Dutch client opened from its KvK extract keeps every valuation setting inside that PDF, goes with you between Client, Valuation and Industries in the browser tab, and the server stores none of it.
+
+### Valuation
+
+- **Client files** (#251, #252, #253; ADR-017, part of #110): the new **Client** page (`/financials/client`) opens a KvK extract or a client PDF saved before, read once and never stored. It shows the client's KvK number, SBI activities, Damodaran industry and how it was chosen, figures, peers, multiples and region. **Save client** writes the settings as `valuation.json` inside the client's own PDF, in the browser, and downloads `<name> (valuation).pdf`; opening that file again brings every setting back. A saved file whose extract has another KvK number is refused. For now clients come from unsigned extracts; a signed one has not been tested.
+- **Across pages** (#253): the open client is kept in the browser tab. The Valuation page keeps it up to date and links *Back to the client*; on Industries, *Use <industry> for <client>* sets the client's industry and opens Valuation. The Client page marks a change as *Not saved yet*, and *Close client* or logging out clears it. Use for client is shown only to people who may use the Client page, never on the cached public copy. Only whether a file held saved settings is logged (`client_opened`).
+
+### Development and operations
+
+- Scorecard and gitleaks run from jan-ru/.github's shared actions, pinned by commit, so their versions and hashes move in one place (#249).
+- The SBOM keeps the npm purl of xlsx, which comes from SheetJS's CDN, so OSV is still asked about it (#248, reverted by #250).
+
 ## [2026.12.07] — 2026-12-07
 
 7 merged PRs (#238, #241 to #246). The through-line is **one toolchain and one way to fail**: the project moves from npm to pnpm, the NYU workbook joins the other sources on Effect so its error text no longer reaches the public page, and each release now carries an SBOM, so its advisories stay current after the tag.

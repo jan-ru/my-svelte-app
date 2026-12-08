@@ -30,6 +30,7 @@ flowchart TB
   subgraph PRIV["Behind the login"]
     F[Financials<br/>9 tabs, FMP, Yahoo or<br/>Eulerpool per ticker]
     V[Valuation<br/>picked peers, P25–P75,<br/>case from a KvK extract]
+    CL[Client<br/>settings saved inside<br/>its KvK PDF]
     S[Settings<br/>admins only:<br/>who may use which page]
   end
 
@@ -46,6 +47,8 @@ flowchart TB
   EP --> F
   XL --> V
   KVK --> V
+  KVK --> CL
+  CL <-->|carried in the tab| V
   F -->|same fetchers| V
   V --> OUT
   PUB -.-> LIB
@@ -56,7 +59,7 @@ flowchart TB
   classDef out fill:#e6f2ea,stroke:#5f9b72,color:#2f6b44
   classDef lib fill:#f4f0e6,stroke:#b8a77a,color:#222222
   class NYU,REF,FMP,YF,EP,XL,KVK ext
-  class M,C,CO,AB,F,V,S sys
+  class M,C,CO,AB,F,V,CL,S sys
   class OUT out
   class LIB lib
   style PUB fill:#f7fafd,stroke:#4a7bab
