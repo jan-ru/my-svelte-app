@@ -22,6 +22,7 @@
 	import ValuationTable from '#lib/components/ValuationTable.svelte';
 	import { fieldModel } from '#lib/football-field';
 	import { sourceLabel } from '#lib/source';
+	import { clientPageHref, kvkOf, loadClient, onValuationPage, storeClient } from '#lib/client/session';
 	import { encodeCompany } from '#lib/valuation/company';
 	import { MAX_PEERS, VALUATION_PATH, caseFileHref, kvkAction, uploadAction, valuationHref } from '#lib/valuation/nav';
 	import type { PageProps } from './$types';
@@ -52,6 +53,22 @@
 	const kvkActionHref = $derived(kvkAction(nav));
 	const leaveCaseHref = $derived(valuationHref({ ...nav, case: null, sbi: null, why: '' }));
 	const useSector = (industry: string): string => valuationHref({ ...nav, industry, why: '' });
+
+	// The open client (session.ts): this page updates it when it shows the same case, and links back to it.
+	// Browser only (an $effect never runs on the server); a locked page changes nothing.
+	let backToClient = $state<string | null>(null);
+	$effect(() => {
+		const caseKvk = nav.case?.kvk ?? null;
+		const stored = loadClient();
+		if (view.state === 'locked' || caseKvk === null || stored === null || kvkOf(stored) !== caseKvk) {
+			backToClient = null;
+			return;
+		}
+		// an empty industry list means it could not be loaded, so an industry the page dropped stays in the client
+		const next = onValuationPage(stored, valuationHref(nav).split('?')[1] ?? '', data.industries.length > 0);
+		if (next !== null) storeClient(next);
+		backToClient = clientPageHref(next ?? stored);
+	});
 </script>
 
 <svelte:head>
@@ -92,6 +109,7 @@
 					countrySet={set?.label ?? null}
 					leaveHref={leaveCaseHref}
 				/>
+				{#if backToClient}<p class="client-link"><a href={backToClient}>Back to the client</a></p>{/if}
 			{/if}
 			<form method="GET" class="controls">
 				{#if nav.source}<input type="hidden" name="source" value={nav.source} />{/if}
