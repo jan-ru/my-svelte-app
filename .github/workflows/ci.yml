@@ -48,6 +48,20 @@ jobs:
         run: pnpm run lint
       - run: pnpm run format:check
       - run: pnpm run check:ts-only
+      # Every tracked file owned by a feature in features.toml, and every spec statement citing a test that exists
+      # (jan-ru/control-tower ADR-0016). The check is control-tower's standard-library script, pinned by commit, so
+      # there is one implementation for every repository; it needs Python 3.13 or later.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jan-ru/control-tower
+          ref: 50c1199daf53395ea9a0993743bd2819c0c5227d
+          path: .control-tower
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Features
+        run: python3 .control-tower/scripts/features.py --root .
       # runtime dependencies only; dev tooling advisories don't ship to users
       - run: pnpm audit --prod --audit-level high
 

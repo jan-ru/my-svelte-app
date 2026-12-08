@@ -1,0 +1,150 @@
+# my-svelte-app's features (jan-ru/control-tower ADR-0016). Every tracked file is owned by at least one feature or
+# matched by `ignore`; the `features` step in ci.yml checks it with control-tower's scripts/features.py. A file may
+# belong to several features (hooks.server.ts serves login and page access). A spec's `## Behaviour` statements cite
+# Vitest tests as `path/to/x.test.ts::describe title::test title`.
+
+# Not code: documentation, whose links are not checked here.
+ignore = ["*.md", "LICENSE", "docs/**", ".gitignore"]
+
+[[feature]]
+id = "industry-comparison"
+name = "Compare Damodaran industry figures (the home page)"
+code = [
+  "src/routes/+page.svelte", "src/routes/+page.server.ts", "src/routes/page.server.test.ts",
+  "src/lib/layout*.ts", "src/lib/params*.ts", "src/lib/catalog*.ts", "src/lib/chart*.ts",
+  "src/lib/server/compare*.ts", "src/lib/server/nyu*.ts", "vitest.live.config.ts", ".github/workflows/check-data.yml",
+  "src/lib/components/CheckGroup.svelte", "src/lib/components/DisplaySwitch.svelte", "src/lib/components/IndustryPicker.svelte", "src/lib/components/PanelGrid.svelte", "src/lib/components/ChartPanel.svelte", "src/lib/components/GroupedBarChart.svelte", "src/lib/components/PanelTable.svelte", "src/lib/components/SelectionChips.svelte",
+]
+
+[[feature]]
+id = "size"
+name = "Countries and industries by size (/countries, /industries)"
+code = [
+  "src/routes/(explore)/countries/**", "src/routes/(explore)/industries/**", "src/lib/size/**",
+  "src/lib/gdp*.ts", "src/lib/macro*.ts", "src/lib/data/gdp*", "src/lib/data/macro*", "src/lib/data.test.ts",
+  "scripts/build-gdp.ts",
+  "src/lib/components/BandNav.svelte", "src/lib/components/MacroTable.svelte", "src/lib/components/SelectionBar.svelte", "src/lib/components/ShareBars.svelte", "src/lib/components/SizeSelector.svelte", "src/lib/components/Treemap.svelte",
+]
+
+[[feature]]
+id = "industry-classification"
+name = "Industry classification: codes to Damodaran industries and back (/classification)"
+spec = "docs/superpowers/specs/2026-12-08-industry-classification-design.md"
+code = [
+  "src/routes/(explore)/classification/**", "src/lib/crosswalk*.ts", "src/lib/data/crosswalk*", "src/lib/data.test.ts",
+  "scripts/build-crosswalk.ts",
+  "src/lib/components/ClassificationChain.svelte", "src/lib/components/ClassificationGlossary.svelte", "src/lib/components/CrosswalkTrace.svelte", "src/lib/components/ReverseTraceView.svelte",
+]
+
+[[feature]]
+id = "companies"
+name = "The company list (/companies)"
+code = [
+  "src/routes/(explore)/companies/**", "src/lib/companies*.ts", "src/lib/quote*.ts", "src/lib/data/companies*",
+  "src/lib/data.test.ts", "scripts/build-companies.ts",
+]
+
+[[feature]]
+id = "financials"
+name = "One company's financials, prices, profile, news and peers (/financials)"
+code = [
+  "src/routes/financials/+page.svelte", "src/routes/financials/+page.server.ts", "src/routes/financials/page.server.test.ts",
+  "src/lib/server/financials*.ts", "src/lib/server/financial-sources.ts",
+  "src/lib/condensed*.ts", "src/lib/statements*.ts", "src/lib/segments*.ts", "src/lib/financials-nav*.ts", "src/lib/company-heading*.ts", "src/lib/company-menu*.ts", "src/lib/company*.ts", "src/lib/symbol*.ts", "src/lib/source*.ts", "src/lib/source-data*.ts", "src/lib/supply-chain*.ts", "src/lib/prices*.ts",
+  "src/lib/components/FinancialTable.svelte", "src/lib/components/NewsList.svelte", "src/lib/components/PeersList.svelte", "src/lib/components/PriceView.svelte", "src/lib/components/ProfileView.svelte", "src/lib/components/SupplyChainView.svelte", "src/lib/components/LineChart.svelte", "src/lib/components/Status.svelte", "src/lib/components/SegmentedNav.svelte",
+  "src/lib/components/financials-views.test.ts",
+]
+
+[[feature]]
+id = "data-sources"
+name = "FMP, Yahoo, Eulerpool and NYU fetchers, behind the Effect and source boundaries"
+code = [
+  "src/lib/server/fmp*.ts", "src/lib/server/fmp-info*.ts", "src/lib/server/yahoo*.ts", "src/lib/server/yahoo-parse*.ts", "src/lib/server/eulerpool*.ts", "src/lib/server/eulerpool-parse*.ts", "src/lib/server/http*.ts", "src/lib/server/coerce*.ts", "src/lib/server/source-call*.ts", "src/lib/server/source-error*.ts", "src/lib/server/cache*.ts", "src/lib/server/insight*.ts",
+  "src/lib/server/effect-boundary.test.ts", "src/lib/server/source-boundary.test.ts", "src/lib/server/nyu-effect.test.ts", "src/lib/server/providers/**",
+  "src/lib/yahoo*.ts", "src/lib/safe-url*.ts", "src/lib/insight*.ts",
+]
+
+[[feature]]
+id = "valuation"
+name = "Valuation by multiples (/financials/valuation)"
+spec = "docs/superpowers/specs/2026-12-08-valuation-multiples-design.md"
+code = [
+  "src/routes/financials/valuation/**", "src/lib/valuation/**", "src/lib/server/valuation*.ts",
+  "src/lib/server/testing/make-workbook.ts", "src/lib/football-field*.ts",
+  "src/lib/components/BandOverrides.svelte", "src/lib/components/CaseBar.svelte", "src/lib/components/CaseSection.svelte", "src/lib/components/CompanyFigures.svelte", "src/lib/components/FootballField.svelte", "src/lib/components/InsightPanel.svelte", "src/lib/components/MultiplesTable.svelte", "src/lib/components/PeerPicker.svelte", "src/lib/components/PeerScreen.svelte", "src/lib/components/ValuationTable.svelte",
+  "src/lib/components/valuation-views.test.ts",
+]
+
+[[feature]]
+id = "client"
+name = "The Client page: a client's settings kept inside its KvK PDF (/financials/client)"
+code = ["src/routes/financials/client/**", "src/lib/client/**", "src/lib/server/client-pdf*.ts", "src/lib/server/kvk-pdf*.ts"]
+
+[[feature]]
+id = "login"
+name = "Sign in with Google and the session (ADR-014)"
+code = [
+  "src/routes/login/**", "src/lib/server/session*.ts", "src/lib/server/google*.ts", "src/lib/return-path*.ts",
+  "src/hooks.server.ts", "src/hooks.server.test.ts", "src/env.ts", ".env.example",
+  "src/lib/components/LoginForm.svelte", "src/lib/components/LoginPrompt.svelte", "src/lib/components/login-views.test.ts",
+]
+
+[[feature]]
+id = "page-access"
+name = "Page access per person, and the Settings page (ADR-015)"
+spec = "docs/superpowers/specs/2026-12-08-page-access-design.md"
+code = [
+  "src/lib/server/page-access*.ts", "src/lib/server/access*.ts", "src/routes/settings/**",
+  "src/hooks.server.ts", "src/hooks.server.test.ts", "src/app.d.ts",
+]
+
+[[feature]]
+id = "logging"
+name = "Structured events (docs/logging.md)"
+code = ["src/lib/server/events*.ts"]
+
+[[feature]]
+id = "site-shell"
+name = "The layout, navigation, about page, error page and shared components"
+code = [
+  "src/app.html", "src/routes/+layout.svelte", "src/routes/+layout.server.ts", "src/routes/layout.server.test.ts",
+  "src/routes/+error.svelte", "src/routes/(explore)/+layout.svelte", "src/routes/about/**", "static/**",
+  "src/lib/nav*.ts", "src/lib/icons*.ts", "src/lib/error-view*.ts", "src/lib/at*.ts", "src/lib/plural*.ts", "src/lib/table*.ts",
+  "src/lib/components/AppHeader.svelte", "src/lib/components/SiteFooter.svelte", "src/lib/components/SideLayout.svelte", "src/lib/components/SideMenu.svelte", "src/lib/components/Callout.svelte", "src/lib/components/DataTable.svelte", "src/lib/components/Icon.svelte", "src/lib/components/ErrorMessage.svelte",
+  "src/lib/components/site-views.test.ts",
+]
+
+[[feature]]
+id = "design-tokens"
+name = "The Horizon theme's tokens and grid, from the Figma exports"
+code = [
+  "design/horizon/**", "src/lib/styles/**", "src/lib/tokens-*.ts", "src/lib/grid-css.test.ts", "scripts/build-tokens.ts",
+]
+
+[[feature]]
+id = "release-overview"
+name = "Releases: the overview PDF, release notes, metrics and Lighthouse"
+code = [
+  "src/lib/overview/**", "scripts/build-overview.ts", "scripts/release-notes.ts", "scripts/build-metrics.ts",
+  "scripts/release-lighthouse.ts", "scripts/lighthouse-report.ts", "src/lib/metrics*.ts", "src/lib/lighthouse*.ts",
+  "lighthouserc.json", ".github/workflows/release-assets.yml",
+]
+
+[[feature]]
+id = "supply-chain"
+name = "Supply-chain checks: SheetJS from its CDN, secrets, Dependabot"
+code = [
+  "src/lib/sheetjs*.ts", "scripts/check-sheetjs.ts", ".github/workflows/check-sheetjs.yml", ".gitleaks.toml",
+  ".github/dependabot.yml",
+]
+
+[[feature]]
+id = "tooling"
+name = "Build, test, lint and CI configuration, and the browser smoke test"
+code = [
+  "package.json", "pnpm-lock.yaml", "tsconfig.json", "vite.config.ts", "vitest.config.ts", "eslint.config.ts",
+  "playwright.config.ts", "e2e/**", ".prettierrc", ".prettierignore", ".nvmrc", ".gitattributes", "vercel.json",
+  "typedoc.json", "opencode.json", ".opencode/**", ".pi/**", ".claude/**", "scripts/check-no-js.ts",
+  "src/lib/node-pin.test.ts", "src/lib/playwright-pin.test.ts", ".github/workflows/ci.yml", ".github/workflows/docs.yml",
+  "features.toml",
+]
