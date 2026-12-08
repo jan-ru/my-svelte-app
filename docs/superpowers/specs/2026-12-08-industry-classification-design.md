@@ -67,14 +67,65 @@ SBI 2025 classes it most likely covers. The result is a guide, not an official m
 - Company counts can be fractional (split group codes): under 10 and not whole they keep one decimal (`0.5`),
   otherwise they are rounded with thousands separators.
 
-## Testing
+## Behaviour
 
-- `crosswalk.test.ts`: search by code prefix (with or without a dot) and by words; the ranking order; traces for a
-  class, a division and a section; SIC group codes in both directions; reverse shares, the followed fraction and
-  dropped weight; `formatShare`.
-- `routes/(explore)/classification/page.server.test.ts`: anonymous requests ignore search, code and industry; the
-  reverse tab; NACE results only for signed-in requests.
-- `data.test.ts` (`crosswalk.json`): the committed file has the declared shape.
+Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-0016), as `file::describe::test`.
+
+- An anonymous request ignores `q`, `code` and `industry`; only `dir` is read.
+  `src/routes/(explore)/classification/page.server.test.ts::classification loader::ignores search, code and industry for anonymous visitors`
+- The reverse tab opens when asked for, or for a signed-in industry lookup.
+  `src/routes/(explore)/classification/page.server.test.ts::classification loader::opens the reverse tab for anyone who asks, and for a logged-in industry lookup`
+- A signed-in request searches SBI 2025, and NACE Rev. 2; an anonymous one never gets NACE results.
+  `src/routes/(explore)/classification/page.server.test.ts::classification loader::searches for logged-in requests`
+  `src/routes/(explore)/classification/page.server.test.ts::classification loader::finds NACE Rev. 2 codes for logged-in requests, never for anonymous ones`
+- SBI 2025 is searched by code prefix, with or without a dot, and by all words of the English or Dutch title; an empty
+  or unmatched query finds nothing.
+  `src/lib/crosswalk.test.ts::searchSbi::matches by code prefix, with or without a dot`
+  `src/lib/crosswalk.test.ts::searchSbi::matches all words in the English or Dutch title, case-insensitively`
+  `src/lib/crosswalk.test.ts::searchSbi::returns nothing for an empty or unmatched query`
+- Results rank the exact code, a code prefix, the phrase, all words, then words in an "except" clause.
+  `src/lib/crosswalk.test.ts::search ranking::ranks the exact code, a code prefix, the phrase, all words, then words in an "except" clause`
+  `src/lib/crosswalk.test.ts::search ranking::puts the best match first and keeps the SBI level`
+- NACE Rev. 2 is found by code or by words of its Dutch title, and leads to its SBI 2025 classes.
+  `src/lib/crosswalk.test.ts::NACE (#132)::finds a NACE Rev. 2 class by code, with or without the dot, and leads to its SBI 2025 classes`
+  `src/lib/crosswalk.test.ts::NACE (#132)::finds it by words of its Dutch title, and nothing for an empty query`
+- A trace follows a class through every hop and ranks the Damodaran industries; a division or section expands to its
+  classes, shared codes once; an unknown code gives no trace.
+  `src/lib/crosswalk.test.ts::trace::follows one class through every hop and aggregates Damodaran industries`
+  `src/lib/crosswalk.test.ts::trace::expands a division to its classes and de-duplicates shared codes`
+  `src/lib/crosswalk.test.ts::trace::expands a section letter to its classes`
+  `src/lib/crosswalk.test.ts::trace::returns null for an unknown code`
+- A trace shows NACE Rev. 2.1 and Rev. 2 side by side, writes codes as NACE does, and summarises the chain in order.
+  `src/lib/crosswalk.test.ts::NACE (#132)::puts both revisions side by side in a trace, with the Rev. 2 titles`
+  `src/lib/crosswalk.test.ts::NACE (#132)::writes a code as NACE does`
+  `src/lib/crosswalk.test.ts::NACE (#132)::lists the chain in order, from SBI 2025 to the Damodaran industry, with a hop between every two`
+  `src/lib/crosswalk.test.ts::industry matches::summarises the chain with the codes reached at each step`
+- A SIC group code counts for the real codes it stands for, forward and backward.
+  `src/lib/crosswalk.test.ts::SIC group codes::counts a group code for the real codes it stands for, going forward`
+  `src/lib/crosswalk.test.ts::SIC group codes::follows a group code through its real codes, going backwards`
+- The top matches are shown and the rest and the tiny ones folded away; the best match is labelled clear, mixed or
+  weak.
+  `src/lib/crosswalk.test.ts::industry matches::shows the top matches and folds the rest and the tiny ones away`
+  `src/lib/crosswalk.test.ts::industry matches::labels how clear the best match is`
+- The industries to pick from are each Damodaran industry once, sorted.
+  `src/lib/crosswalk.test.ts::industries::lists each Damodaran industry once, sorted`
+- The reverse walk lists the industry's SIC codes with company counts and ranks SBI 2025 classes by share, splitting
+  evenly at one-to-many hops; an unknown industry gives no result.
+  `src/lib/crosswalk.test.ts::reverseTrace::lists the industry SIC codes with company counts`
+  `src/lib/crosswalk.test.ts::reverseTrace::ranks SBI 2025 classes by share, splitting evenly at one-to-many hops`
+  `src/lib/crosswalk.test.ts::reverseTrace::returns null for an unknown industry`
+- Weight that cannot be followed drops out; the followed fraction is reported and the shares rescaled to it.
+  `src/lib/crosswalk.test.ts::reverseTrace::reports the fraction that could not be followed and rescales the shares`
+  `src/lib/crosswalk.test.ts::reverseTrace::drops weight that cannot be followed to an SBI class`
+- Shares have one decimal; tiny shares and fractional counts are formatted without misleading zeros.
+  `src/lib/crosswalk.test.ts::formatShare::shows a share as a percentage with one decimal`
+  `src/lib/crosswalk.test.ts::industry matches::formats tiny shares and fractional counts without misleading zeros`
+- The committed `crosswalk.json` has every table filled in, links every SBI class to NACE, and lists real industries
+  that the company list uses too.
+  `src/lib/data.test.ts::crosswalk.json::has every table filled in`
+  `src/lib/data.test.ts::crosswalk.json::links every SBI class to NACE codes`
+  `src/lib/data.test.ts::crosswalk.json::lists real industries with positive company counts`
+  `src/lib/data.test.ts::crosswalk.json::uses the same industries as the company list`
 
 ## Out of scope
 
