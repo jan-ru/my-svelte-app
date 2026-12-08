@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: jan-ru/control-tower
-          ref: c8e9b0eed0c8278356ecefbb6ae969d2ac7fc89a
+          ref: 50c1199daf53395ea9a0993743bd2819c0c5227d
           path: .control-tower
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
