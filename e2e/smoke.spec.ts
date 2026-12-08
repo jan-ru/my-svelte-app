@@ -298,6 +298,13 @@ test('a client opens from a KvK extract, saves into the PDF and reopens with its
 	const savedPath = await saved.path();
 	await expect(page.getByText('Not saved yet')).not.toBeVisible();
 
+	// the saved client stays saved through Valuation and back (the canonical round trip)
+	await page.getByRole('link', { name: 'Change these on the Valuation page' }).click();
+	await expect(page).toHaveURL(/\/financials\/valuation\?/);
+	await page.getByRole('link', { name: 'Back to the client' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E B.V.');
+	await expect(page.getByText('Not saved yet')).not.toBeVisible();
+
 	// the bare address would go back to the stored client, so close it first
 	await page.getByRole('link', { name: 'Close client' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Client');

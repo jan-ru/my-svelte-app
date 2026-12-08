@@ -9,8 +9,11 @@ import { VALUATION_PATH, parseValuationNav, type ValuationNav } from '../valuati
 import { CLIENT_PATH, clientQuery, parseIndustryFrom } from './view';
 
 export const CLIENT_STORAGE_KEY = 'client';
-/** A stored value longer than this is ignored; the address limits keep a real client far below it. */
-export const MAX_STORED = 16_384;
+/**
+ * A stored value longer than this is ignored. The value holds the query twice (`query` and `saved`), each up to about
+ * 9K with the longest figures (co), case, peers and reason, so a real client stays well below it.
+ */
+export const MAX_STORED = 65_536;
 
 export interface StoredClient {
 	/** The Client page's query, canonical: the Valuation query plus `from`. */

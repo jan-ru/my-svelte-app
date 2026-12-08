@@ -103,6 +103,25 @@ describe('parseStored', () => {
 		expect(parseStored(JSON.stringify({ query: 7, saved: null }))).toBeNull();
 		expect(parseStored('x'.repeat(MAX_STORED + 1))).toBeNull();
 	});
+
+	it('reads a client with the longest settings, which hold the query twice', () => {
+		// co (4000) and case (3000) alone make each query about 7K, and the stored value holds query and saved
+		const big = `${query}&co=${'a'.repeat(4000)}&why=${'b'.repeat(3000)}&csname=${'c'.repeat(1500)}`;
+		const raw = JSON.stringify({ query: big, saved: big });
+		expect(raw.length).toBeGreaterThan(16_384);
+		expect(raw.length).toBeLessThan(MAX_STORED);
+		expect(parseStored(raw)).not.toBeNull();
+	});
+
+	it('refuses a value just over the bound', () => {
+		const pad = 'p'.repeat(MAX_STORED - JSON.stringify({ query, saved: null, pad: '' }).length + 1);
+		const raw = JSON.stringify({ query, saved: null, pad });
+		expect(raw.length).toBe(MAX_STORED + 1);
+		expect(parseStored(raw)).toBeNull();
+		const fits = JSON.stringify({ query, saved: null, pad: pad.slice(1) });
+		expect(fits.length).toBe(MAX_STORED);
+		expect(parseStored(fits)).not.toBeNull();
+	});
 });
 
 describe('the stored client', () => {

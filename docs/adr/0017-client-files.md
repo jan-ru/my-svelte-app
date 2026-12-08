@@ -52,9 +52,14 @@ saved and restored later. The server is stateless (ADR-001, ADR-002) and must st
 - **Not saved yet** compares the open client's query with the saved baseline; Save sets the baseline. **Close client**
   empties the tab's client and returns to the empty Client page.
 
-Known limits: logout does not clear the tab's stored client (the pages that show it are closed after logout); the
-peer-screen ticks are not saved yet, they need new Valuation query fields; Use for client opened in a new tab (middle or
-cmd-click) does not record `from=industries`, because the click handler that stores the client does not run.
+Logout clears the tab's stored client and the kept PDF (the logout form's submit handler; without JavaScript it only
+logs out). The Client page also does nothing with storage for a logged-out or denied visitor, and the Valuation page
+stores and links the client only for people who may use the Client page.
+
+Known limits: the peer-screen ticks are not saved yet, they need new Valuation query fields; a Use for client link
+opened in a new tab (middle or cmd-click) may start without the open client, because a new tab usually has no stored
+client, and then it does not record `from=industries` either, because the click handler that stores the client does not
+run. A client stored by a tab whose logout did not run (a closed tab, an expired session) stays until the tab closes.
 
 ## Alternatives considered
 

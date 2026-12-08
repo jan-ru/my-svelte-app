@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
+	import { forgetOpened } from '#lib/client/opened';
+	import { forgetClient } from '#lib/client/session';
 	import { aboutLink, mainLinks } from '#lib/nav';
 	import { loginHref, logoutAction } from '#lib/return-path';
 
@@ -18,6 +20,12 @@
 	// The page to come back to after logging in or out, with its query so a selection or ticker survives.
 	const here = $derived(pathname + search);
 	const about = $derived(aboutLink(pathname));
+
+	// Logging out clears what this tab keeps of the open client; the form still submits as it is.
+	function forgetTab(): void {
+		forgetClient();
+		forgetOpened();
+	}
 </script>
 
 <nav aria-label="Main">
@@ -37,7 +45,7 @@
 		>
 	{/if}
 	{#if interactive}
-		<form method="POST" action={logoutAction(here)}>
+		<form method="POST" action={logoutAction(here)} onsubmit={forgetTab}>
 			<button type="submit" class="link">Log out</button>
 		</form>
 	{:else}

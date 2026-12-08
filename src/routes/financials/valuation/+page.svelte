@@ -60,7 +60,13 @@
 	$effect(() => {
 		const caseKvk = nav.case?.kvk ?? null;
 		const stored = loadClient();
-		if (view.state === 'locked' || caseKvk === null || stored === null || kvkOf(stored) !== caseKvk) {
+		if (
+			!data.mayUseClient ||
+			view.state === 'locked' ||
+			caseKvk === null ||
+			stored === null ||
+			kvkOf(stored) !== caseKvk
+		) {
 			backToClient = null;
 			return;
 		}
@@ -211,15 +217,18 @@
 				<input id="file" name="file" type="file" accept=".xlsx,.xls,.ods,.csv" required />
 				<button type="submit">Upload figures</button>
 				<a href="{VALUATION_PATH}/template">Download the template</a>
-				<span class="hint">The file is read once and not stored; its figures are kept in the page address.</span>
+				<span class="hint"
+					>The file is read once and not stored; its figures are kept in the page address, and while a client is open
+					also in this tab's storage.</span
+				>
 			</form>
 			<form method="POST" action={kvkActionHref} enctype="multipart/form-data" class="upload">
 				<label for="kvk-file">KvK extract</label>
 				<input id="kvk-file" name="file" type="file" accept=".pdf,application/pdf" required />
 				<button type="submit">{nav.case ? 'Start a new case' : 'Start a case'}</button>
 				<span class="hint"
-					>Read once and not stored. Only the company name, KvK number and SBI codes are kept, in the page address;
-					names of owners and directors are not read.</span
+					>Read once and not stored. Only the company name, KvK number and SBI codes are kept, in the page address (and
+					in this tab's storage while a client is open); names of owners and directors are not read.</span
 				>
 			</form>
 			{#if form?.message}<Callout variant="negative">{form.message}</Callout>{/if}

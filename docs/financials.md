@@ -102,6 +102,6 @@ disabled until the page's script has loaded. It loads pdf-lib and writes `valuat
 
 The open client is carried across pages in the tab's `sessionStorage` (`client/session.ts`). The Valuation page keeps it
 up to date for the same KvK number and shows *Back to the client* in its case block. On /industries, *Use <industry> for
-<client>* sets the client's industry and opens Valuation; it appears only for people who may use the Client page, only in
+<client>* sets the client's industry and opens Valuation; it needs a client open in the tab, and appears only for people who may use the Client page, only in
 the browser, with exactly one industry selected, and never on the cached copy. The Client page shows *Not saved yet*
-while the open client differs from what was last saved, and *Close client* empties the tab's client.
+while the open client differs from what was last saved, and *Close client* empties the tab's client. Logging out clears it too.
