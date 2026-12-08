@@ -208,3 +208,60 @@ describe('storage', () => {
 		}).not.toThrow();
 	});
 });
+
+describe('canonical form without m', () => {
+	// an address with no `m` gets the default multiples, which are not in catalog order
+	const bare = (() => {
+		const sp = new URLSearchParams(query);
+		sp.delete('m');
+		return sp.toString();
+	})();
+
+	it('is a fixed point of clientQueryOf', () => {
+		const once = clientQueryOf(bare);
+		expect(once).not.toBeNull();
+		expect(clientQueryOf(once ?? '')).toBe(once);
+	});
+
+	it('stays unsaved after a save and a reload when the address had no m', () => {
+		const storage = memory();
+		const fromBare = clientQueryOf(bare) ?? '';
+		storeClient(afterSave({ query: fromBare, saved: null }), storage);
+		const back = loadClient(storage);
+		expect(back).not.toBeNull();
+		expect(back && unsaved(back)).toBe(false);
+	});
+
+	it('canonicalises a stored saved query written from an address without m', () => {
+		const raw = JSON.stringify({ query: bare, saved: bare });
+		const back = parseStored(raw);
+		expect(back).toEqual({ query: clientQueryOf(bare), saved: clientQueryOf(bare) });
+		expect(back && unsaved(back)).toBe(false);
+	});
+
+	it('refuses a stored saved value that is not a client', () => {
+		expect(parseStored(JSON.stringify({ query, saved: 'symbol=AAPL' }))).toBeNull();
+	});
+});
+
+describe('storage that throws on access', () => {
+	it('neither throws nor returns a client when reading the tab storage itself throws', () => {
+		const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+		Object.defineProperty(globalThis, 'sessionStorage', {
+			configurable: true,
+			get() {
+				throw new Error('SecurityError');
+			}
+		});
+		try {
+			expect(loadClient()).toBeNull();
+			expect(() => {
+				storeClient({ query, saved: null });
+				forgetClient();
+			}).not.toThrow();
+		} finally {
+			if (descriptor) Object.defineProperty(globalThis, 'sessionStorage', descriptor);
+			else Reflect.deleteProperty(globalThis, 'sessionStorage');
+		}
+	});
+});

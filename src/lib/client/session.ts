@@ -3,8 +3,9 @@
 // ADR-017), so the Client page, the Valuation page and Use for client on /industries share it. Pure functions for
 // every rule, plus three storage helpers that never throw. Browser only: call the helpers from an $effect, onMount or
 // an event handler, never while rendering on the server.
+import { MULTIPLES } from '../catalog';
 import { decodeCase } from '../valuation/case';
-import { VALUATION_PATH, parseValuationNav } from '../valuation/nav';
+import { VALUATION_PATH, parseValuationNav, type ValuationNav } from '../valuation/nav';
 import { CLIENT_PATH, clientQuery, parseIndustryFrom } from './view';
 
 export const CLIENT_STORAGE_KEY = 'client';
@@ -31,8 +32,17 @@ export function clientQueryOf(search: string): string | null {
 	const sp = new URLSearchParams(search);
 	const industry = sp.get('industry');
 	const nav = parseValuationNav(sp, industry ? [industry] : [], sp.getAll('cs'));
-	return nav.case ? clientQuery(nav, parseIndustryFrom(sp.get('from'))) : null;
+	return nav.case ? clientQuery(inCatalogOrder(nav), parseIndustryFrom(sp.get('from'))) : null;
 }
+
+/**
+ * The multiples in catalog order. parseValuationNav gives the default list's order when `m` is absent and catalog
+ * order when it is present, so sorting here makes the canonical query a fixed point.
+ */
+const inCatalogOrder = (nav: ValuationNav): ValuationNav => ({
+	...nav,
+	multiples: MULTIPLES.map((m) => m.id).filter((id) => nav.multiples.includes(id))
+});
 
 const caseOf = (query: string) => decodeCase(new URLSearchParams(query).get('case'));
 export const kvkOf = (client: StoredClient): string | null => caseOf(client.query)?.kvk ?? null;
@@ -54,7 +64,11 @@ export function parseStored(raw: string | null): StoredClient | null {
 	const { query, saved } = value as { readonly query?: unknown; readonly saved?: unknown };
 	if (typeof query !== 'string' || (saved !== null && typeof saved !== 'string')) return null;
 	const canonical = clientQueryOf(query);
-	return canonical === null ? null : { query: canonical, saved };
+	if (canonical === null) return null;
+	if (saved === null) return { query: canonical, saved: null };
+	// `saved` is canonicalised like `query`, or a reload would call a saved client unsaved
+	const savedCanonical = clientQueryOf(saved);
+	return savedCanonical === null ? null : { query: canonical, saved: savedCanonical };
 }
 
 /** "Not saved yet": the settings differ from those last opened or saved, or were never saved. */
@@ -110,29 +124,30 @@ export function valuationPageHref(client: StoredClient): string {
 
 export type ClientStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
-// `globalThis.sessionStorage` is undefined on the server; the try blocks turn that, private mode and a full store into
-// "no client"
+// `globalThis.sessionStorage` is undefined on the server, and some browsers throw on reading it at all (storage
+// blocked, sandboxed frame). It is read inside each try, so those cases, private mode and a full store all come out as
+// "no client".
 const tabStorage = (): ClientStorage => globalThis.sessionStorage;
 
-export function loadClient(storage: ClientStorage = tabStorage()): StoredClient | null {
+export function loadClient(storage?: ClientStorage): StoredClient | null {
 	try {
-		return parseStored(storage.getItem(CLIENT_STORAGE_KEY));
+		return parseStored((storage ?? tabStorage()).getItem(CLIENT_STORAGE_KEY));
 	} catch {
 		return null;
 	}
 }
 
-export function storeClient(client: StoredClient, storage: ClientStorage = tabStorage()): void {
+export function storeClient(client: StoredClient, storage?: ClientStorage): void {
 	try {
-		storage.setItem(CLIENT_STORAGE_KEY, JSON.stringify(client));
+		(storage ?? tabStorage()).setItem(CLIENT_STORAGE_KEY, JSON.stringify(client));
 	} catch {
 		// the client stays in the page address; only the carrying between pages is lost
 	}
 }
 
-export function forgetClient(storage: ClientStorage = tabStorage()): void {
+export function forgetClient(storage?: ClientStorage): void {
 	try {
-		storage.removeItem(CLIENT_STORAGE_KEY);
+		(storage ?? tabStorage()).removeItem(CLIENT_STORAGE_KEY);
 	} catch {
 		// nothing stored, or storage blocked: nothing to forget
 	}
