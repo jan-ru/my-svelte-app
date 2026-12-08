@@ -286,6 +286,7 @@ test('a client opens from a KvK extract, saves into the PDF and reopens with its
 	// a setting changed in the address is what Save writes
 	await page.goto(`${page.url()}&peer=MSFT`);
 	await expect(page.getByText('MSFT')).toBeVisible();
+	await expect(page.getByText('Not saved yet')).toBeVisible();
 	// after a reload the tab no longer holds the PDF, so Save asks for it
 	await page
 		.getByLabel("The client's PDF")
@@ -295,8 +296,11 @@ test('a client opens from a KvK extract, saves into the PDF and reopens with its
 	const saved = await download;
 	expect(saved.suggestedFilename()).toBe('E2E B.V. (valuation).pdf');
 	const savedPath = await saved.path();
+	await expect(page.getByText('Not saved yet')).not.toBeVisible();
 
-	await page.goto('/financials/client');
+	// the bare address would go back to the stored client, so close it first
+	await page.getByRole('link', { name: 'Close client' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Client');
 	await page.getByLabel('Client PDF or KvK extract').setInputFiles(savedPath);
 	await page.getByRole('button', { name: 'Open client' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E B.V.');
@@ -328,7 +332,8 @@ test('Save writes into the PDF kept from Open, without asking for it', async ({ 
 	expect(saved.suggestedFilename()).toBe('Kept B.V. (valuation).pdf');
 	const savedPath = await saved.path();
 
-	await page.goto('/financials/client');
+	await page.getByRole('link', { name: 'Close client' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Client');
 	await page.getByLabel('Client PDF or KvK extract').setInputFiles(savedPath);
 	await page.getByRole('button', { name: 'Open client' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kept B.V.');

@@ -68,6 +68,7 @@ describe('Open', () => {
 		const url = locationOf(result);
 		expect(url.pathname).toBe('/financials/client');
 		expect(url.searchParams.get('from')).toBe('kvk');
+		expect(url.searchParams.get('opened')).toBe('new');
 		expect(url.searchParams.get('region')).toBe('europe');
 		expect(parseValuationNav(url.searchParams).case).toEqual(extract);
 	});
@@ -82,6 +83,7 @@ describe('Open', () => {
 		if (!saved.ok) throw new Error('save failed');
 		const url = locationOf(await open(pdfFile(saved.bytes)));
 		expect(url.searchParams.get('from')).toBe('industries');
+		expect(url.searchParams.get('opened')).toBe('saved');
 		expect(url.searchParams.getAll('peer')).toEqual(['MSFT', 'SAP']);
 	});
 
@@ -95,6 +97,7 @@ describe('Open', () => {
 		});
 		const fresh = (result as { data: { freshHref: string } }).data.freshHref;
 		expect(new URL(fresh, 'http://x.test').searchParams.get('from')).toBe('kvk');
+		expect(new URL(fresh, 'http://x.test').searchParams.get('opened')).toBe('new');
 	});
 
 	it('refuses a saved client whose KvK number is not the one in its extract', async () => {

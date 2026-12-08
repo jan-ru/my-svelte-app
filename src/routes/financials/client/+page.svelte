@@ -2,12 +2,26 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { enhance, type SubmitFunction } from '$app/forms';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { MULTIPLES } from '#lib/catalog';
 	import { clientPdfName } from '#lib/client/file';
-	import { openedFor, rememberOpened } from '#lib/client/opened';
+	import { forgetOpened, openedFor, rememberOpened } from '#lib/client/opened';
 	import { saveClient } from '#lib/client/save';
-	import { INDUSTRY_FROM_LABEL, caseKvkOf, openAction } from '#lib/client/view';
+	import {
+		OPENED_PARAM,
+		afterSave,
+		clientPageHref,
+		clientQueryOf,
+		forgetClient,
+		loadClient,
+		onClientPage,
+		parseOpened,
+		storeClient,
+		unsaved,
+		type StoredClient
+	} from '#lib/client/session';
+	import { CLIENT_PATH, INDUSTRY_FROM_LABEL, caseKvkOf, openAction } from '#lib/client/view';
 	import Callout from '#lib/components/Callout.svelte';
 	import LoginPrompt from '#lib/components/LoginPrompt.svelte';
 	import SideLayout from '#lib/components/SideLayout.svelte';
@@ -49,6 +63,33 @@
 	onMount(() => {
 		hydrated = true;
 	});
+
+	// the client this tab carries between pages (session.ts); null until the browser has read it
+	let stored = $state<StoredClient | null>(null);
+	const notSaved = $derived(stored !== null && unsaved(stored));
+
+	// Browser only: an $effect never runs on the server. The address is the truth: its client is stored. A bare
+	// address goes to the stored client, and the opened marker sets the "not saved yet" baseline once and is dropped.
+	// Neither goto can run again: the first leaves an address with a case, the second one without the marker.
+	$effect(() => {
+		const query = clientQueryOf(page.url.search);
+		const current = loadClient();
+		if (query === null) {
+			stored = null;
+			if (current !== null) void goto(clientPageHref(current), { replace: true });
+			return;
+		}
+		const next = onClientPage(current, query, parseOpened(page.url.searchParams.get(OPENED_PARAM)));
+		storeClient(next);
+		stored = next;
+		if (page.url.searchParams.has(OPENED_PARAM)) void goto(clientPageHref(next), { replace: true, reset: false });
+	});
+
+	/** Close client: forget the stored client and the kept PDF; the link then opens the empty Client page. */
+	function closeClient(): void {
+		forgetClient();
+		forgetOpened();
+	}
 
 	/** Keeps the uploaded file in the tab, for the client the server opened, so Save does not ask for it again. */
 	const keepOpened: SubmitFunction = ({ formData }) => {
@@ -94,8 +135,15 @@
 				new Date(),
 				writeClientPdf
 			);
-			if (saved.ok) download(saved.bytes, saved.name);
-			else saveMessage = saved.error;
+			if (saved.ok) {
+				download(saved.bytes, saved.name);
+				// the saved query is the new baseline; the address's canonical form is what the store holds
+				const query = clientQueryOf(page.url.search);
+				if (stored !== null && query !== null) {
+					stored = afterSave({ query, saved: stored.saved });
+					storeClient(stored);
+				}
+			} else saveMessage = saved.error;
 		} catch {
 			saveMessage = 'Could not save the client. Try again.';
 		} finally {
@@ -167,6 +215,9 @@
 
 			{#if client}
 				<h2>Summary</h2>
+				{#if notSaved}
+					<Callout variant="info" role="status">Not saved yet: Save client keeps these settings in the PDF.</Callout>
+				{/if}
 				<dl class="summary">
 					<dt>KvK number</dt>
 					<dd>{client.kvk}</dd>
@@ -194,6 +245,7 @@
 					<dd>{region}</dd>
 				</dl>
 				<p><a href={valuationHref(nav)}>Change these on the Valuation page</a></p>
+				<p><a href={CLIENT_PATH} onclick={closeClient}>Close client</a></p>
 
 				<h2>Save client</h2>
 				<form class="upload" aria-label="Save client" onsubmit={save}>
