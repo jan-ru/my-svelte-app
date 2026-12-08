@@ -23,6 +23,8 @@ declare global {
 			denied: boolean;
 			/** true when the signed-in person is on ADMIN_EMAILS */
 			admin: boolean;
+			/** true when the signed-in person may use the Client page (ADR-017), whatever page this is: for Use for client */
+			mayUseClient: boolean;
 			/** Only on /settings, for an admin: the signed-in list, the admins and the rules in force. */
 			settings?: {
 				readonly allowed: readonly string[];
