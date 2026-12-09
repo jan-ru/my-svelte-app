@@ -95,7 +95,7 @@ With `keep_results: true`, each run uploads one artifact, `probe-<run id>-<attem
 
 With `release_summary: true`, the `build` job of `release-assets.yml` sums the probe since the previous release:
 
-- A step downloads the `probe-*` artifacts created between the previous release tag's commit time and the tag's listed and downloaded through the GitHub API (`gh api`, with the job's `actions: read`). The I/O is `scripts/probe-summary.ts`; the sum is pure (`summarize(results)` in `src/lib/probe/summary.ts`).
+- A step downloads the `probe-*` artifacts created between the previous release tag's commit time and the tag's, listing and downloading them through the GitHub API (`gh api`, with the job's `actions: read`). The I/O is `scripts/probe-summary.ts`; the sum is pure (`summarize(results)` in `src/lib/probe/summary.ts`).
 - It adds to `metrics.json` `extra`, which control-tower's schema already accepts as flat repository-specific numbers (no ADR needed there):
   - `production_probe_runs`: runs summed, so gaps from dropped schedules show;
   - `production_uptime_pct`: the share of page outcomes that were not down, to one decimal;
