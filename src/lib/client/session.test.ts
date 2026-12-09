@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { encodeCase } from '../valuation/case';
 import type { KvkExtract } from '../valuation/kvk';
 import { parseValuationNav, valuationHref } from '../valuation/nav';
 import {
+	CLIENT_CHANGED,
 	CLIENT_STORAGE_KEY,
 	MAX_STORED,
 	afterSave,
@@ -282,5 +283,44 @@ describe('storage that throws on access', () => {
 			if (descriptor) Object.defineProperty(globalThis, 'sessionStorage', descriptor);
 			else Reflect.deleteProperty(globalThis, 'sessionStorage');
 		}
+	});
+});
+
+describe('the client-changed event', () => {
+	function listen() {
+		const target = new EventTarget();
+		const seen: string[] = [];
+		target.addEventListener(CLIENT_CHANGED, (e) => seen.push(e.type));
+		vi.stubGlobal('window', target);
+		return seen;
+	}
+
+	it('is sent after storing and after forgetting', () => {
+		const seen = listen();
+		try {
+			const storage = memory();
+			storeClient({ query, saved: null }, storage);
+			forgetClient(storage);
+			expect(seen).toEqual([CLIENT_CHANGED, CLIENT_CHANGED]);
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it('is not sent when storage fails', () => {
+		const seen = listen();
+		try {
+			storeClient({ query, saved: null }, broken);
+			forgetClient(broken);
+			expect(seen).toEqual([]);
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it('is skipped without a window, as on the server', () => {
+		expect(() => {
+			storeClient({ query, saved: null }, memory());
+		}).not.toThrow();
 	});
 });

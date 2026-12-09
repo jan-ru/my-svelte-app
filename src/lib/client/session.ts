@@ -9,6 +9,17 @@ import { VALUATION_PATH, parseValuationNav, type ValuationNav } from '../valuati
 import { CLIENT_PATH, clientQuery, parseIndustryFrom } from './view';
 
 export const CLIENT_STORAGE_KEY = 'client';
+/** Sent on `window` after the stored client changes, so a Client menu already on the page follows it. */
+export const CLIENT_CHANGED = 'client-changed';
+
+// There is no window on the server or in a test without one: nothing to tell, and nothing listening.
+const announce = (): void => {
+	try {
+		window.dispatchEvent(new Event(CLIENT_CHANGED));
+	} catch {
+		// no window
+	}
+};
 /**
  * A stored value longer than this is ignored. The value holds the query twice (`query` and `saved`), each up to about
  * 9K with the longest figures (co), case, peers and reason, so a real client stays well below it.
@@ -143,6 +154,7 @@ export function loadClient(storage?: ClientStorage): StoredClient | null {
 export function storeClient(client: StoredClient, storage?: ClientStorage): void {
 	try {
 		(storage ?? tabStorage()).setItem(CLIENT_STORAGE_KEY, JSON.stringify(client));
+		announce();
 	} catch {
 		// the client stays in the page address; only the carrying between pages is lost
 	}
@@ -151,6 +163,7 @@ export function storeClient(client: StoredClient, storage?: ClientStorage): void
 export function forgetClient(storage?: ClientStorage): void {
 	try {
 		(storage ?? tabStorage()).removeItem(CLIENT_STORAGE_KEY);
+		announce();
 	} catch {
 		// nothing stored, or storage blocked: nothing to forget
 	}
