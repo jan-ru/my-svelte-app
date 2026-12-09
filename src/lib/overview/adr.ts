@@ -38,7 +38,8 @@ export const ADR_THEMES = {
 	'ADR-014': 'Access',
 	'ADR-015': 'Access',
 	'ADR-016': 'Code',
-	'ADR-017': 'Valuation'
+	'ADR-017': 'Valuation',
+	'ADR-018': 'Delivery'
 } as const satisfies Readonly<Record<string, Theme>>;
 
 const THEMES: Readonly<Record<string, Theme>> = ADR_THEMES;

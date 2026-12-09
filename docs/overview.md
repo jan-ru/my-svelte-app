@@ -142,7 +142,7 @@ In under three weeks a starter app became a comparison tool with a private valua
 
 ## 4. Quality review
 
-Types, lint, formatting, the TypeScript-only rule, the coverage floor and the dependency audit all fail CI; Lighthouse and the live NYU check run but do not block a merge. The weakest parts are the external sources: SheetJS, outside Dependabot's reach and checked monthly instead, and the unofficial Yahoo package. The PDF measures the figures at the tag; the health table, the six-point review and the watch list are in [docs/quality/](quality/README.md), and what runs at each stage in [docs/workflows.md](workflows.md).
+Types, lint, formatting, the TypeScript-only rule, the coverage floor and the dependency audit all fail CI; Lighthouse and the live NYU check run but do not block a merge. The weakest parts are the external sources: SheetJS, outside Dependabot's reach and checked monthly instead, and the unofficial Yahoo package. The PDF measures the figures at the tag; the health table, the six-point review and the watch list are in [docs/quality/](quality/README.md), and what runs at each stage in [docs/workflows.md](workflows.md). Production is watched from outside by a scheduled probe, and each release sums its uptime and response times since the last one ([docs/observability.md](observability.md)).
 
 ## 5. Roadmap
 
