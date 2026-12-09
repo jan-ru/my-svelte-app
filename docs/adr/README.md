@@ -32,3 +32,4 @@ The ADRs 001 to 009 were written on 2026-11-01 from the code, `CLAUDE.md`, the s
 | ADR-015 | Per-page access from two environment variables, edited on an admin-only settings page | Accepted | [0015-page-access-from-the-environment.md](0015-page-access-from-the-environment.md) |
 | ADR-016 | Extend Effect to the NYU workbook source | Accepted | [0016-effect-in-the-nyu-source.md](0016-effect-in-the-nyu-source.md) |
 | ADR-017 | Client files: a client's valuation settings saved inside its own KvK extract | Accepted | [0017-client-files.md](0017-client-files.md) |
+| ADR-018 | A production probe before a log destination | Accepted | [0018-production-probe.md](0018-production-probe.md) |

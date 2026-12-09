@@ -4,6 +4,7 @@
 //
 // The rules are control-tower's: a field left out was not measured, 0 means measured and zero, and nothing is ever
 // filled in with 0 or null to stand for "unknown".
+import { fromExtra, toExtra } from './probe/summary.ts';
 
 /** Test counts, as the schema's `quality.tests`. */
 export interface TestCounts {
@@ -52,6 +53,8 @@ export interface Metrics {
 	readonly security?: { readonly vulnerabilities: Vulnerabilities };
 	readonly performance?: { readonly lighthouse: LighthouseScores };
 	readonly gates?: readonly Gate[];
+	/** Repository-specific numbers, shown by control-tower but never compared across repositories: the production probe. */
+	readonly extra?: Readonly<Record<string, number | string | boolean>>;
 }
 
 /** Everything the measurement is built from. Each report is the parsed file, or undefined when it was not written. */
@@ -74,6 +77,8 @@ export interface MetricsInput {
 	readonly lintOutcome?: string;
 	/** The `test` job's result: the merge gate. */
 	readonly testResult?: string;
+	/** The production probe's `extra` fields (`scripts/probe-summary.ts`), or {} when nothing was measured. */
+	readonly probe?: unknown;
 }
 
 /** The page whose Lighthouse scores stand for the app: the home page. */
@@ -196,6 +201,7 @@ export function buildMetrics(input: MetricsInput): Metrics {
 	});
 	const vulnerabilities = pnpmAuditCounts(input.pnpmAudit);
 	const lighthouse = lighthouseScores(input.lighthouse ?? []);
+	const probe = fromExtra(input.probe);
 	const runUrl =
 		env.GITHUB_SERVER_URL && env.GITHUB_RUN_ID
 			? `${env.GITHUB_SERVER_URL}/${repo}/actions/runs/${env.GITHUB_RUN_ID}`
@@ -211,6 +217,7 @@ export function buildMetrics(input: MetricsInput): Metrics {
 		...(quality ? { quality } : {}),
 		...(vulnerabilities ? { security: { vulnerabilities } } : {}),
 		...(lighthouse ? { performance: { lighthouse } } : {}),
-		...(input.testResult ? { gates: [{ name: 'test', passed: input.testResult === 'success' }] } : {})
+		...(input.testResult ? { gates: [{ name: 'test', passed: input.testResult === 'success' }] } : {}),
+		...(probe ? { extra: toExtra(probe) } : {})
 	};
 }

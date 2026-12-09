@@ -40,6 +40,9 @@ on:
       - scripts/release-notes.ts
       - src/lib/at.ts
       - src/lib/metrics.ts
+      - src/lib/probe/**
+      - scripts/probe-summary.ts
+      - scripts/build-metrics.ts
       - src/lib/lighthouse.ts
       - scripts/lighthouse-report.ts
       - scripts/release-lighthouse.ts
@@ -136,6 +139,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
+      actions: read
       contents: read
       issues: read
       pull-requests: read
@@ -198,6 +202,38 @@ jobs:
           pnpm dlx @lhci/cli@0.15.1 collect
           mkdir -p reports/lighthouse
           cp .lighthouseci/lhr-*.json reports/lighthouse/
+      # The production probe since the previous release (probe.yml, docs/observability.md): its kept results, summed by
+      # scripts/probe-summary.ts into reports/probe-extra.json, which build-metrics.ts adds as metrics.json `extra` and
+      # the PDF shows on its quality page. Measured, not a gate: `release_summary: false`, no previous release, no
+      # runs, or a failure leaves the fields out (not measured).
+      - name: Production probe since the last release
+        if: env.TAG != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          if [ "$(jq -r .release_summary probe.config.json)" != "true" ]; then echo "release_summary is off"; exit 0; fi
+          prev=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null) || { echo "no previous release"; exit 0; }
+          since=$(git log -1 --format=%cI "$prev")
+          since_epoch=$(git log -1 --format=%ct "$prev")
+          until=$(git log -1 --format=%cI HEAD)
+          dir="$RUNNER_TEMP/probe"
+          mkdir -p "$dir" reports
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.name | startswith(\"probe-\")) | select(.expired | not)
+                  | select((.created_at | fromdateiso8601) >= $since_epoch) | .id" > "$dir/ids.txt"
+          while read -r id; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dir/$id.zip" &&
+              unzip -p "$dir/$id.zip" probe-result.json > "$dir/$id.json" || rm -f "$dir/$id.json"
+            rm -f "$dir/$id.zip"
+          done < "$dir/ids.txt"
+          listed=$(grep -c . "$dir/ids.txt" || true)
+          read_count=$(find "$dir" -maxdepth 1 -name '*.json' | wc -l | tr -d ' ')
+          echo "Probe: $listed artifact(s) listed, $read_count result file(s) read"
+          if [ "$listed" != "$read_count" ]; then echo "::warning::Probe: $listed artifact(s) listed, $read_count result file(s) read"; fi
+          node scripts/probe-summary.ts "$dir" --since "$since" --until "$until" > reports/probe-extra.json
+          cat reports/probe-extra.json
       - name: metrics.json
         if: env.TAG != ''
         env:

@@ -41,5 +41,5 @@ A source fetcher gets its cache and both of its events from `sourceCall(source, 
 
 ## Not yet
 
-- **A destination.** The lines go to the host's log (Vercel's runtime log today). Where they are kept and summed per release is the open question of #223.
+- **A destination.** The lines go to the host's log (Vercel's runtime log today, a short window on Hobby). Where they are kept and summed is still #223. Meanwhile production is watched from outside by the probe ([observability.md](observability.md), ADR-018).
 - **OpenTelemetry.** As in finance-tools, nothing is exported. When a destination needs it, the fields map onto OTel's names (`duration_ms` onto `http.client.request.duration`, `outcome` onto `error.type`).

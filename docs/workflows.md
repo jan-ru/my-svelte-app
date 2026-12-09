@@ -1,6 +1,6 @@
 # Workflows
 
-What runs automatically, grouped by the stage it belongs to. Each GitHub workflow carries its stage in its name: **CI (merge gate)**, **API docs (deploy)**, **Release assets (deploy)** and **NYU data check (scheduled)**. This page is read from `.github/workflows/`, `.github/dependabot.yml`, `vercel.json` and the repository rulesets; Vercel's dashboard settings are not covered.
+What runs automatically, grouped by the stage it belongs to. Each GitHub workflow carries its stage in its name: **CI (merge gate)**, **API docs (deploy)**, **Release assets (deploy)**, **NYU data check (scheduled)** and **Production probe (scheduled)**. This page is read from `.github/workflows/`, `.github/dependabot.yml`, `vercel.json` and the repository rulesets; Vercel's dashboard settings are not covered.
 
 ## The four stages
 
@@ -18,6 +18,7 @@ What runs automatically, grouped by the stage it belongs to. Each GitHub workflo
 | | `metrics.json` for jan-ru/control-tower | `ci.yml`, `metrics` job | Every push to `main`, after `test` and `lighthouse` | n/a |
 | **Scheduled** (runs on a clock, not on a change) | NYU data check | `check-data.yml` | Monthly on the 1st at 06:00 UTC, or by hand | n/a |
 | | SheetJS check: a newer release or an advisory opens an issue ([quality](quality/README.md#what-to-watch)) | `check-sheetjs.yml` | Monthly on the 1st at 06:30 UTC, or by hand | n/a |
+| | Production probe: the pages in `probe.config.json`, status and response time; a lasting failure fails the run ([observability.md](observability.md)) | `probe.yml` | Daily at 07:00 UTC, or by hand | n/a |
 | | Dependency updates (npm and GitHub Actions) | `dependabot.yml` | 1st and 15th, 05:00 UTC; security updates independently | n/a |
 
 ## The merge gate
@@ -87,6 +88,7 @@ jan-ru/control-tower collects one `metrics.json` per repository (its ADR-0002: i
 | `security.secrets_found` | The number of secrets gitleaks finds in the files tracked at the tag, with `.gitleaks.toml`: the `build` job of `release-assets.yml` scans the checkout with the shared gitleaks action of jan-ru/.github before anything is installed or built (jan-ru/control-tower ADR-0011). Measured, not a gate. Left out when the scan fails, including a manual run for a tag from before the scan existed. Releases only |
 | `performance.lighthouse` | The Lighthouse scores of the home page `/`: from the `lighthouse` job on `main`, and from `lhci collect` over the tag's build in `release-assets.yml` for a release. Left out when Lighthouse failed |
 | `gates` | `test`, the one required check |
+| `extra.production_*` | The production probe since the previous release: runs, uptime, p50 and p95 response time, incidents (`scripts/probe-summary.ts`, [observability.md](observability.md#the-summary-per-release)). Releases only; left out when not measured |
 
 The steps that keep reports and the `metrics` job run only in `jan-ru/my-svelte-app`, not in forks.
 

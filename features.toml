@@ -139,6 +139,14 @@ code = [
 ]
 
 [[feature]]
+id = "probe"
+name = "The production probe: availability and response time (docs/observability.md)"
+code = [
+  "probe.config.json", "src/lib/probe/**", "scripts/probe.ts", "scripts/probe-summary.ts",
+  ".github/workflows/probe.yml",
+]
+
+[[feature]]
 id = "tooling"
 name = "Build, test, lint and CI configuration, and the browser smoke test"
 code = [

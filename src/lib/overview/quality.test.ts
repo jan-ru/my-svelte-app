@@ -24,7 +24,8 @@ describe('qualityView', () => {
 			['99.0% (floor 95%)', true],
 			['0', true],
 			['0', true],
-			['0 critical, 0 high, 1 moderate, 3 low', true]
+			['0 critical, 0 high, 1 moderate, 3 low', true],
+			['not measured', undefined]
 		]);
 	});
 	it('says "not measured" for what is missing, and judges failures', () => {
@@ -33,7 +34,7 @@ describe('qualityView', () => {
 			quality: { tests: { passed: 1, failed: 2, skipped: 0 } },
 			security: undefined
 		});
-		expect(view.rows.map((r) => r.ok)).toEqual([false, undefined, false, false, undefined]);
+		expect(view.rows.map((r) => r.ok)).toEqual([false, undefined, false, false, undefined, undefined]);
 		expect(qualityView(undefined).rows.every((r) => r.value === 'not measured')).toBe(true);
 	});
 	it('says "failed" when metrics exist but a step left its count out, and "not measured" without metrics', () => {
@@ -52,7 +53,36 @@ describe('qualityView', () => {
 		]);
 	});
 	it('labels the advisories row as all dependencies', () => {
-		expect(qualityView(METRICS).rows.at(-1)?.label).toBe('Advisories, all dependencies (pnpm audit)');
+		expect(qualityView(METRICS).rows.at(-2)?.label).toBe('Advisories, all dependencies (pnpm audit)');
+	});
+});
+
+describe('qualityView, the production probe', () => {
+	it('shows the production probe from metrics.json extra', () => {
+		const view = qualityView({
+			...METRICS,
+			extra: {
+				production_probe_runs: 336,
+				production_uptime_pct: 99.8,
+				production_response_p50_ms: 190,
+				production_response_p95_ms: 640,
+				production_incidents: 1
+			}
+		});
+		expect(view.rows.at(-1)).toEqual({
+			label: 'Production since the last release (probe)',
+			value: '99.8% up over 336 runs, median 190 ms, p95 640 ms, 1 incident',
+			ok: false
+		});
+		expect(
+			qualityView({
+				...METRICS,
+				extra: { production_probe_runs: 2, production_uptime_pct: 100, production_incidents: 0 }
+			}).rows.at(-1)?.ok
+		).toBe(true);
+	});
+	it('keeps accepting a metrics.json with extra', () => {
+		expect(isMetrics({ ...METRICS, extra: { production_probe_runs: 1 } })).toBe(true);
 	});
 });
 

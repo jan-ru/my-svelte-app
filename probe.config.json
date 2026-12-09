@@ -1,0 +1,12 @@
+{
+	"enabled": true,
+	"base_url": "https://my-svelte-app-alpha.vercel.app",
+	"pages": ["/", "/industries", "/financials"],
+	"timeout_ms": 10000,
+	"slow_ms": 3000,
+	"attempts": 3,
+	"retry_delay_s": 60,
+	"alert": true,
+	"keep_results": true,
+	"release_summary": true
+}

@@ -176,4 +176,22 @@ describe('buildMetrics', () => {
 	it('refuses to write a file that does not say what it measured', () => {
 		expect(() => buildMetrics({ env: { ...ENV, GITHUB_SHA: undefined }, now: NOW })).toThrow(/GITHUB_SHA/);
 	});
+
+	describe('the production probe', () => {
+		const extra = {
+			production_probe_runs: 336,
+			production_uptime_pct: 99.8,
+			production_response_p50_ms: 190,
+			production_response_p95_ms: 640,
+			production_incidents: 1
+		};
+		it('adds the probe summary as extra', () => {
+			expect(buildMetrics({ ...full, probe: extra }).extra).toEqual(extra);
+		});
+		it('leaves extra out when the probe was not measured', () => {
+			expect(buildMetrics({ ...full, probe: {} })).not.toHaveProperty('extra');
+			expect(buildMetrics({ ...full, probe: undefined })).not.toHaveProperty('extra');
+			expect(buildMetrics({ ...full, probe: { production_probe_runs: 'x' } })).not.toHaveProperty('extra');
+		});
+	});
 });
