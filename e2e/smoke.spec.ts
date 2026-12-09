@@ -286,7 +286,7 @@ test('a client opens from a KvK extract, saves into the PDF and reopens with its
 	// a setting changed in the address is what Save writes
 	await page.goto(`${page.url()}&peer=MSFT`);
 	await expect(page.getByText('MSFT')).toBeVisible();
-	await expect(page.getByText('Not saved yet')).toBeVisible();
+	await expect(page.getByText('Not saved yet: Save client')).toBeVisible();
 	// after a reload the tab no longer holds the PDF, so Save asks for it
 	await page
 		.getByLabel("The client's PDF")
@@ -296,14 +296,14 @@ test('a client opens from a KvK extract, saves into the PDF and reopens with its
 	const saved = await download;
 	expect(saved.suggestedFilename()).toBe('E2E B.V. (valuation).pdf');
 	const savedPath = await saved.path();
-	await expect(page.getByText('Not saved yet')).not.toBeVisible();
+	await expect(page.getByText('Not saved yet: Save client')).not.toBeVisible();
 
 	// the saved client stays saved through Valuation and back (the canonical round trip)
 	await page.getByRole('link', { name: 'Change these on the Valuation page' }).click();
 	await expect(page).toHaveURL(/\/financials\/valuation\?/);
 	await page.getByRole('link', { name: 'Back to the client' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E B.V.');
-	await expect(page.getByText('Not saved yet')).not.toBeVisible();
+	await expect(page.getByText('Not saved yet: Save client')).not.toBeVisible();
 
 	// the bare address would go back to the stored client, so close it first
 	await page.getByRole('link', { name: 'Close client' }).click();
@@ -373,7 +373,7 @@ test('the open client goes along to Valuation and Industries and comes back chan
 	// back on the Client page, the new industry is there, chosen on Industries, and not saved yet
 	await page.getByRole('link', { name: 'Back to the client' }).click();
 	await expect(page.getByText(/Advertising.*picked on Industries/)).toBeVisible();
-	await expect(page.getByText('Not saved yet')).toBeVisible();
+	await expect(page.getByText('Not saved yet: Save client')).toBeVisible();
 
 	// a bare Client address goes to the open client; Close client empties it
 	await page.goto('/financials/client');

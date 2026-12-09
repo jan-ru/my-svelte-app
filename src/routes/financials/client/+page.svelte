@@ -26,7 +26,8 @@
 	import Callout from '#lib/components/Callout.svelte';
 	import LoginPrompt from '#lib/components/LoginPrompt.svelte';
 	import SideLayout from '#lib/components/SideLayout.svelte';
-	import SideMenu from '#lib/components/SideMenu.svelte';
+	import ClientMenuPanel from '#lib/components/ClientMenuPanel.svelte';
+	import { clientMenu } from '#lib/client/menu';
 	import { regionLabel } from '#lib/valuation/country-set';
 	import { valuationHref } from '#lib/valuation/nav';
 	import type { PageProps } from './$types';
@@ -68,6 +69,11 @@
 	// the client this tab carries between pages (session.ts); null until the browser has read it
 	let stored = $state<StoredClient | null>(null);
 	const notSaved = $derived(stored !== null && unsaved(stored));
+	const menuView = $derived.by(() => {
+		const q = clientQueryOf(page.url.search);
+		return q === null ? undefined : clientMenu({ query: q, saved: q }, page.url.pathname);
+	});
+	const shownMenu = $derived(menuView && { ...menuView, unsaved: notSaved });
 
 	// Browser only: an $effect never runs on the server. The address is the truth: its client is stored. A bare
 	// address goes to the stored client, and the opened marker sets the "not saved yet" baseline once and is dropped.
@@ -167,13 +173,7 @@
 
 <SideLayout>
 	{#snippet menu()}
-		<SideMenu
-			label="Client"
-			items={[
-				{ href: here, label: 'Overview', current: true },
-				{ href: valuationHref(nav), label: 'Valuation', current: false }
-			]}
-		/>
+		{#if shownMenu}<ClientMenuPanel view={shownMenu} />{/if}
 	{/snippet}
 	<main>
 		<h1>{client ? client.name : 'Client'}</h1>

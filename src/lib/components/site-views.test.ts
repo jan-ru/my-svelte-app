@@ -8,6 +8,8 @@ import ChartPanel from './ChartPanel.svelte';
 import AppHeader from './AppHeader.svelte';
 import Callout from './Callout.svelte';
 import CheckGroup from './CheckGroup.svelte';
+import ClientMenu from './ClientMenu.svelte';
+import ClientMenuPanel from './ClientMenuPanel.svelte';
 import ClassificationChain from './ClassificationChain.svelte';
 import ClassificationGlossary from './ClassificationGlossary.svelte';
 import CrosswalkTrace from './CrosswalkTrace.svelte';
@@ -604,5 +606,38 @@ describe('SizeSelector', () => {
 			'Energy',
 			'Utilities'
 		]);
+	});
+});
+
+describe('ClientMenuPanel', () => {
+	const view = {
+		heading: 'Voorbeeld B.V.',
+		unsaved: false,
+		items: [
+			{ href: '/financials/client?case=x', label: 'Overview', current: true },
+			{ href: '/financials/valuation?case=x', label: 'Valuation', current: false },
+			{ href: '/industries', label: 'Industry', current: false, disabled: 'Choose an industry on Valuation first' }
+		]
+	};
+	it("shows the client's name above its three pages, in a menu labelled Client", () => {
+		const out = html(ClientMenuPanel, { view });
+		expect(out).toContain('Voorbeeld B.V.');
+		expect(out).toContain('aria-label="Client"');
+		expect(out).toMatch(/<a[^>]*aria-current="page"[^>]*>Overview<\/a>/);
+		expect(out).toContain('>Valuation</a>');
+		expect(out).toContain('Choose an industry on Valuation first');
+		expect(out).not.toContain('Not saved yet');
+	});
+	it('says when the client is not saved', () => {
+		expect(html(ClientMenuPanel, { view: { ...view, unsaved: true } })).toContain('Not saved yet');
+	});
+});
+
+describe('ClientMenu', () => {
+	it('renders nothing on the server: the client lives in the browser tab', () => {
+		for (const mayUseClient of [true, false]) {
+			const out = html(ClientMenu, { mayUseClient, pathname: '/industries' });
+			expect(out).not.toContain('aria-label="Client"');
+		}
 	});
 });

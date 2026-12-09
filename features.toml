@@ -78,7 +78,7 @@ code = [
 [[feature]]
 id = "client"
 name = "The Client page: a client's settings kept inside its KvK PDF (/financials/client)"
-code = ["src/routes/financials/client/**", "src/lib/client/**", "src/lib/server/client-pdf*.ts", "src/lib/server/kvk-pdf*.ts"]
+code = ["src/routes/financials/client/**", "src/lib/client/**", "src/lib/server/client-pdf*.ts", "src/lib/server/kvk-pdf*.ts", "src/lib/components/ClientMenu.svelte", "src/lib/components/ClientMenuPanel.svelte"]
 
 [[feature]]
 id = "login"

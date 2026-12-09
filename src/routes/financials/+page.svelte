@@ -1,5 +1,6 @@
 <!-- src/routes/financials/+page.svelte -->
 <script lang="ts">
+	import ClientMenu from '#lib/components/ClientMenu.svelte';
 	import Callout from '#lib/components/Callout.svelte';
 	import { page } from '$app/state';
 	import type { PageProps } from './$types';
@@ -39,6 +40,7 @@
 
 <SideLayout>
 	{#snippet menu()}
+		<ClientMenu mayUseClient={page.data.mayUseClient === true} pathname={page.url.pathname} />
 		<SideMenu label="Company" items={companyMenu({ symbol: data.symbol, current: nav.tab, nav: { ...nav, period } })} />
 	{/snippet}
 	<main>

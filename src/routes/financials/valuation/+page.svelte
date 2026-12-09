@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { MAX_SET_NAME, regionLabel } from '#lib/valuation/country-set';
 	import { plural } from '#lib/plural';
+	import ClientMenu from '#lib/components/ClientMenu.svelte';
 	import Callout from '#lib/components/Callout.svelte';
 	import { page } from '$app/state';
 	import { MAX_SELECTION, MULTIPLES, REGIONS } from '#lib/catalog';
@@ -84,6 +85,7 @@
 
 <SideLayout>
 	{#snippet menu()}
+		<ClientMenu mayUseClient={data.mayUseClient} pathname={page.url.pathname} />
 		<SideMenu
 			label="Company"
 			items={companyMenu({ symbol: nav.company ? '' : nav.symbol, current: 'valuation', source: nav.source })}
