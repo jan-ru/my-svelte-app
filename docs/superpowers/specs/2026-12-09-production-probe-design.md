@@ -129,3 +129,76 @@ With `release_summary: true`, the `build` job of `release-assets.yml` sums the p
 ## Delivery
 
 One PR: settings and pure logic with tests, the two scripts, `probe.yml`, the `release-assets.yml` step, `metrics.ts` and the quality page, the docs and ADR-018. The first release after it merges sums only the runs since the probe started; `production_probe_runs` shows how few, and that needs no special case.
+
+## Behaviour
+
+Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-0016), as `file::describe::test`.
+
+- `probe.config.json` is checked on every CI run, so a broken settings file fails CI rather than the scheduled run;
+  valid settings come back unchanged.
+  `src/lib/probe/config.test.ts::parseProbeConfig::accepts the repository's probe.config.json`
+  `src/lib/probe/config.test.ts::parseProbeConfig::returns valid settings unchanged`
+- The settings are refused when they are not an object, carry an unknown key, miss a key or give a boolean as text,
+  when `base_url` is not an `https:` URL without a trailing slash, query or fragment, when `pages` is empty or has a
+  path with a query, when a number is not a positive whole number, when `attempts` is above 5, and when `slow_ms` is
+  not below `timeout_ms`. `untested`
+- A broken settings file reports every problem at once, in a fixed order.
+  `src/lib/probe/config.test.ts::parseProbeConfig::lists every problem at once`
+- A page path starts with one `/` and has no query, fragment or space, so it cannot name another host. `untested`
+- A check is down on a timeout, a network failure or any status but 200 (a redirect counts as down), slow when a 200
+  takes longer than `slow_ms` (exactly `slow_ms` is up), and up otherwise. `untested`
+- A page that is up is checked once, with no wait.
+  `src/lib/probe/check.test.ts::probePage::checks a page once when it is up`
+- A page that is down or slow is checked again after `retry_delay_s`, and stops retrying as soon as it is up; the
+  result is the last check's.
+  `src/lib/probe/check.test.ts::probePage::stops retrying once the page is back`
+- A page that stays down or slow ends in that class after `attempts` checks, with the last check's status and time.
+  `src/lib/probe/check.test.ts::probePage::ends down after every attempt failed, with the last check`
+  `src/lib/probe/check.test.ts::probePage::ends slow when the page stays slow`
+- With `attempts` 1 a page is checked once and never waited for.
+  `src/lib/probe/check.test.ts::probePage::checks once with attempts 1`
+- A run is an incident when any page ended down or slow, and ok when every page ended up.
+  `src/lib/probe/check.test.ts::runOutcome::is ok when every page ended up`
+  `src/lib/probe/check.test.ts::runOutcome::is an incident when a page ended slow or down`
+- A run's result records schema 1, the start time, the outcome and each page, and no more.
+  `src/lib/probe/result.test.ts::probeResult::records the run and its outcome`
+- A result file reads back as it was written, and anything this code did not write (another schema, a bad time,
+  outcome, status, time or check count, no pages) is refused, so the summary never miscounts it.
+  `src/lib/probe/result.test.ts::parseProbeResult::reads back what probeResult wrote, through JSON`
+- The job summary is a heading line and a table of the pages with outcome, status, time and checks.
+  `src/lib/probe/result.test.ts::resultMarkdown::is a heading line and a table of the pages`
+- `scripts/probe.ts` makes an anonymous `GET` per page, with no cookies, `redirect: 'manual'` and an abort after
+  `timeout_ms`, and records only status, time and the number of checks. A timeout is the status `timeout` and any other
+  failure is `network`.
+  `untested`
+- `scripts/probe.ts` exits 0 when the probe is off (`enabled: false`) or no incident lasted, 1 on an incident when
+  `alert` is on (a warning, exit 0, when it is off), and 2 when the settings are invalid; it writes the result file only
+  when `keep_results` is on.
+  `untested`
+- `probe.yml` runs daily at 07:00 UTC and by hand, uploads the result as `probe-<run id>-<attempt>` for 90 days even
+  when the run failed, and never runs two probes at once.
+  `untested`
+- A release sums only the readable runs that started at or after the previous release's commit time and before the
+  tag's: uptime is the share of page outcomes that were not down (slow counts as up), the percentiles use the pages
+  that answered 200 and are left out when none did, an incident is counted per run, an unreadable file is skipped and
+  counted, and no run in the window means nothing measured.
+  `src/lib/probe/summary.test.ts::percentile::is the nearest rank`
+  `src/lib/probe/summary.test.ts::summarize::measures nothing without runs in the window`
+  `src/lib/probe/summary.test.ts::summarize::sums runs that were all up`
+  `src/lib/probe/summary.test.ts::summarize::counts slow as up and down as not, and an incident per run`
+  `src/lib/probe/summary.test.ts::summarize::leaves the response times out when no page answered 200`
+  `src/lib/probe/summary.test.ts::summarize::skips and counts what it cannot read`
+- The summary becomes the flat `production_*` numbers in `metrics.json` `extra` and reads back from them; a field not
+  measured is left out, never 0, and `extra` is left out when the probe was not measured.
+  `src/lib/probe/summary.test.ts::toExtra and fromExtra::names the metrics.json extra fields`
+  `src/lib/probe/summary.test.ts::toExtra and fromExtra::reads back what toExtra wrote, and nothing else`
+  `src/lib/metrics.test.ts::buildMetrics::the production probe::adds the probe summary as extra`
+  `src/lib/metrics.test.ts::buildMetrics::the production probe::leaves extra out when the probe was not measured`
+- The overview PDF's quality page shows one line for the probe, passing only when there was no incident, and a
+  `metrics.json` with `extra` is still accepted.
+  `src/lib/probe/summary.test.ts::probeText::is one line for the quality page`
+  `src/lib/overview/quality.test.ts::qualityView, the production probe::shows the production probe from metrics.json extra`
+  `src/lib/overview/quality.test.ts::qualityView, the production probe::keeps accepting a metrics.json with extra`
+- The release step in `release-assets.yml` does nothing when `release_summary` is off or there is no previous release,
+  and a failure there is a warning that never stops the release.
+  `untested`

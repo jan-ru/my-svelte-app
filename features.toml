@@ -8,6 +8,7 @@ ignore = ["*.md", "LICENSE", "docs/**", ".gitignore"]
 
 [[feature]]
 id = "industry-comparison"
+spec = "docs/superpowers/specs/2026-12-09-industry-comparison-design.md"
 name = "Compare Damodaran industry figures (the home page)"
 code = [
   "src/routes/+page.svelte", "src/routes/+page.server.ts", "src/routes/page.server.test.ts",
@@ -18,6 +19,7 @@ code = [
 
 [[feature]]
 id = "size"
+spec = "docs/superpowers/specs/2026-12-09-size-design.md"
 name = "Countries and industries by size (/countries, /industries)"
 code = [
   "src/routes/(explore)/countries/**", "src/routes/(explore)/industries/**", "src/lib/size/**",
@@ -38,6 +40,7 @@ code = [
 
 [[feature]]
 id = "companies"
+spec = "docs/superpowers/specs/2026-12-09-companies-design.md"
 name = "The company list (/companies)"
 code = [
   "src/routes/(explore)/companies/**", "src/lib/companies*.ts", "src/lib/quote*.ts", "src/lib/data/companies*",
@@ -46,6 +49,7 @@ code = [
 
 [[feature]]
 id = "financials"
+spec = "docs/superpowers/specs/2026-12-09-financials-design.md"
 name = "One company's financials, prices, profile, news and peers (/financials)"
 code = [
   "src/routes/financials/+page.svelte", "src/routes/financials/+page.server.ts", "src/routes/financials/page.server.test.ts",
@@ -57,6 +61,7 @@ code = [
 
 [[feature]]
 id = "data-sources"
+spec = "docs/superpowers/specs/2026-12-09-data-sources-design.md"
 name = "FMP, Yahoo, Eulerpool and NYU fetchers, behind the Effect and source boundaries"
 code = [
   "src/lib/server/fmp*.ts", "src/lib/server/fmp-info*.ts", "src/lib/server/yahoo*.ts", "src/lib/server/yahoo-parse*.ts", "src/lib/server/eulerpool*.ts", "src/lib/server/eulerpool-parse*.ts", "src/lib/server/http*.ts", "src/lib/server/coerce*.ts", "src/lib/server/source-call*.ts", "src/lib/server/source-error*.ts", "src/lib/server/cache*.ts", "src/lib/server/insight*.ts",
@@ -77,11 +82,13 @@ code = [
 
 [[feature]]
 id = "client"
+spec = "docs/superpowers/specs/2026-12-09-client-design.md"
 name = "The Client page: a client's settings kept inside its KvK PDF (/financials/client)"
 code = ["src/routes/financials/client/**", "src/lib/client/**", "src/lib/server/client-pdf*.ts", "src/lib/server/kvk-pdf*.ts", "src/lib/components/ClientMenu.svelte", "src/lib/components/ClientMenuPanel.svelte"]
 
 [[feature]]
 id = "login"
+spec = "docs/superpowers/specs/2026-12-09-login-design.md"
 name = "Sign in with Google and the session (ADR-014)"
 code = [
   "src/routes/login/**", "src/lib/server/session*.ts", "src/lib/server/google*.ts", "src/lib/return-path*.ts",
@@ -100,11 +107,13 @@ code = [
 
 [[feature]]
 id = "logging"
+spec = "docs/superpowers/specs/2026-12-09-logging-design.md"
 name = "Structured events (docs/logging.md)"
 code = ["src/lib/server/events*.ts"]
 
 [[feature]]
 id = "site-shell"
+spec = "docs/superpowers/specs/2026-12-09-site-shell-design.md"
 name = "The layout, navigation, about page, error page and shared components"
 code = [
   "src/app.html", "src/routes/+layout.svelte", "src/routes/+layout.server.ts", "src/routes/layout.server.test.ts",
@@ -116,6 +125,7 @@ code = [
 
 [[feature]]
 id = "design-tokens"
+spec = "docs/superpowers/specs/2026-12-09-design-tokens-design.md"
 name = "The Horizon theme's tokens and grid, from the Figma exports"
 code = [
   "design/horizon/**", "src/lib/styles/**", "src/lib/tokens-*.ts", "src/lib/grid-css.test.ts", "scripts/build-tokens.ts",
@@ -123,6 +133,7 @@ code = [
 
 [[feature]]
 id = "release-overview"
+spec = "docs/superpowers/specs/2026-12-09-release-overview-design.md"
 name = "Releases: the overview PDF, release notes, metrics and Lighthouse"
 code = [
   "src/lib/overview/**", "scripts/build-overview.ts", "scripts/release-notes.ts", "scripts/build-metrics.ts",
@@ -132,6 +143,7 @@ code = [
 
 [[feature]]
 id = "supply-chain"
+spec = "docs/superpowers/specs/2026-12-09-supply-chain-design.md"
 name = "Supply-chain checks: SheetJS from its CDN, secrets, Dependabot"
 code = [
   "src/lib/sheetjs*.ts", "scripts/check-sheetjs.ts", ".github/workflows/check-sheetjs.yml", ".gitleaks.toml",
@@ -140,6 +152,7 @@ code = [
 
 [[feature]]
 id = "probe"
+spec = "docs/superpowers/specs/2026-12-09-production-probe-design.md"
 name = "The production probe: availability and response time (docs/observability.md)"
 code = [
   "probe.config.json", "src/lib/probe/**", "scripts/probe.ts", "scripts/probe-summary.ts",
@@ -148,6 +161,7 @@ code = [
 
 [[feature]]
 id = "tooling"
+spec = "docs/superpowers/specs/2026-12-09-tooling-design.md"
 name = "Build, test, lint and CI configuration, and the browser smoke test"
 code = [
   "package.json", "pnpm-lock.yaml", "tsconfig.json", "vite.config.ts", "vitest.config.ts", "eslint.config.ts",
