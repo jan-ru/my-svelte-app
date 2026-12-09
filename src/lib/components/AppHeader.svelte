@@ -6,7 +6,7 @@
 	import { loginHref, logoutAction } from '#lib/return-path';
 
 	/**
-	 * The bar at the top: the app name and the four work pages on the left (the current one by `aria-current`); About,
+	 * The bar at the top: the app name and the work pages on the left (the current one by `aria-current`); About,
 	 * Settings as a gear for an admin, and Log in or Log out on the right. Works without JavaScript.
 	 */
 	let {
@@ -14,8 +14,17 @@
 		pathname,
 		search,
 		interactive,
-		admin = false
-	}: { name: string; pathname: string; search: string; interactive: boolean; admin?: boolean } = $props();
+		admin = false,
+		client = false
+	}: {
+		name: string;
+		pathname: string;
+		search: string;
+		interactive: boolean;
+		admin?: boolean;
+		/** true for someone who may use the Client page, on a request that is never cached */
+		client?: boolean;
+	} = $props();
 
 	// The page to come back to after logging in or out, with its query so a selection or ticker survives.
 	const here = $derived(pathname + search);
@@ -30,7 +39,7 @@
 
 <nav aria-label="Main">
 	<a class="brand" href="/">{name}</a>
-	{#each mainLinks(pathname) as link (link.href)}
+	{#each mainLinks(pathname, { client }) as link (link.href)}
 		<a href={link.href} aria-current={link.current ? 'page' : undefined}>{link.label}</a>
 	{/each}
 	<span class="spacer"></span>

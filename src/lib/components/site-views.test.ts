@@ -142,6 +142,11 @@ describe('AppHeader', () => {
 		expect(out).toContain('method="POST"');
 		expect(out).not.toContain('>Log in<');
 	});
+	it('shows Client only when the person may use the Client page', () => {
+		expect(html(AppHeader, props)).not.toContain('href="/financials/client"');
+		const out = html(AppHeader, { ...props, interactive: true, client: true });
+		expect(out).toMatch(/>Valuation<\/a>[\s\S]*?href="\/financials\/client"[^>]*>Client<\/a>/);
+	});
 });
 
 describe('SideMenu', () => {
