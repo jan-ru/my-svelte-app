@@ -8,6 +8,7 @@
 //   test/coverage-summary.json    Vitest coverage, json-summary
 //   lighthouse/lhr-*.json         the Lighthouse results of `lhci collect`
 //   pnpm-audit.json               pnpm audit --json
+//   probe-extra.json              the production probe since the last release (scripts/probe-summary.ts)
 // The step and job results come from the environment: CHECK_OUTCOME, LINT_OUTCOME and TEST_RESULT.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,6 +46,7 @@ const metrics = buildMetrics({
 	coverageSummary: readJson(path.join(dir, 'test', 'coverage-summary.json')),
 	pnpmAudit: readJson(path.join(dir, 'pnpm-audit.json')),
 	lighthouse,
+	probe: readJson(path.join(dir, 'probe-extra.json')),
 	checkOutcome: process.env.CHECK_OUTCOME,
 	lintOutcome: process.env.LINT_OUTCOME,
 	testResult: process.env.TEST_RESULT

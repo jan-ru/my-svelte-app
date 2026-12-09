@@ -3,6 +3,7 @@
 // PDF and the metrics.json attached beside it always agree. Pure.
 import type { LighthouseComparison } from '../lighthouse.ts';
 import type { Metrics } from '../metrics.ts';
+import { fromExtra, probeText } from '../probe/summary.ts';
 
 /** The line-coverage floor of src/lib, as in vitest.config.ts (quality.test.ts keeps them equal). */
 export const COVERAGE_FLOOR_LINES = 95;
@@ -50,6 +51,7 @@ export function qualityView(metrics: Metrics | undefined, lighthouse?: Lighthous
 	const tests = q?.tests;
 	const coverage = q?.coverage_pct;
 	const v = metrics?.security?.vulnerabilities;
+	const probe = fromExtra(metrics?.extra);
 	return {
 		measuredAt: metrics?.measured_at,
 		runUrl: metrics?.source?.run_url,
@@ -71,6 +73,11 @@ export function qualityView(metrics: Metrics | undefined, lighthouse?: Lighthous
 				label: 'Advisories, all dependencies (pnpm audit)',
 				value: v ? `${v.critical} critical, ${v.high} high, ${v.medium} moderate, ${v.low} low` : NOT_MEASURED,
 				ok: v ? v.critical + v.high === 0 : undefined
+			},
+			{
+				label: 'Production since the last release (probe)',
+				value: probe ? probeText(probe) : NOT_MEASURED,
+				ok: probe ? probe.incidents === 0 : undefined
 			}
 		]
 	};
