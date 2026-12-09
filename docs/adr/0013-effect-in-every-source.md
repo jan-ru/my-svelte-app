@@ -76,7 +76,8 @@ Effect; only the typed failures are.
    stay word for word.
 3. **One set of failures and one boundary, in `http.ts`.** The tagged failures `NotFound`, `Config`, `Plan`,
    `RateLimited`, `Unavailable` and `Unexpected` carry only a `detail` of class name and status, never upstream text.
-   `fetchWithTimeout`, `readBody` and `statusError` become Effects that fail with them, and a single boundary maps them
+   `fetchWithTimeout`, `readBody` and `statusError` become Effects that fail with them (in the code: `fetchE`,
+   `readBodyE`, `readBytesE` and `statusFailure`), and a single boundary maps them
    to `SourceError`, given the source's name. What is particular to a source stays in it: FMP's key redaction and its
    `Error Message` body, Eulerpool's 404 as no data, Yahoo's `NOT_FOUND` wording.
 4. **Rules from the pilot, for every source module:**

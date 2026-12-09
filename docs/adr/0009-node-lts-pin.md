@@ -15,4 +15,4 @@ The app runs on the Node LTS line pinned in `engines` (now 24). Moving to the ne
 ## Consequences
 
 - `node-pin.test.ts` fails when the four drift apart.
-- SheetJS is installed from `cdn.sheetjs.com` (the npm copy is unmaintained), so Dependabot cannot update it; it is checked by hand.
+- SheetJS is installed from `cdn.sheetjs.com` (the npm copy is unmaintained), so Dependabot cannot update it; `check-sheetjs.yml` checks it monthly for a newer release or an advisory (since #222).

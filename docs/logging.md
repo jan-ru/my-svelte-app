@@ -16,7 +16,7 @@ logEvent('warn', 'source_call', { source: 'fmp', operation: 'ratios', outcome: '
 - **Detail goes in fields**, flat values only (string, number, boolean, null). The outcomes of one operation share one event and an `outcome` field (`login` with `outcome: 'allowed' | 'refused' | 'failed'`), rather than one name per outcome.
 - **Nothing else writes to the console.** `events.test.ts` fails on a `console.` anywhere in `src` outside `events.ts`.
 - **Set up once, by the application.** `hooks.server.ts` configures the sink: every line carries the request's `request_id` (Vercel's `x-vercel-id` when well-formed, so our lines match Vercel's request log, else a new id) and its `route` (the route id, never the URL). Modules only call `logEvent`.
-- **Logging never throws.** A sink that fails leaves a `log_call_failed` line instead.
+- **Logging never throws.** A sink that fails leaves a `log_call_failed` line instead, written straight to `console.error` with only the failed event's name: it is not in `EVENTS` and has no `time` or request fields.
 
 ## Privacy
 

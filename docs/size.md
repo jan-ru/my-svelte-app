@@ -3,14 +3,14 @@
 Two public pages show how big things are, always as a share of the global total:
 
 - `/countries` shows countries as tiles and bars, by number of companies or by GDP.
-- `/industries` shows industries, sectors and regions by number of companies, and crosses a country with an industry.
+- `/industries` shows industries and sectors by number of companies, and crosses a country with an industry. Damodaran's regions only colour the countries on `/countries`.
 
 ## Measures
 
 | Dimension | Measures |
 |---|---|
 | Country | Companies or GDP |
-| Sector, industry, region | Companies only |
+| Sector, industry | Companies only |
 
 Percent is always of the global total: 48,156 companies, or the World Bank world GDP (`WLD`). "Rest of world" is the total minus the selection. GDP is labelled "current US$, latest value per country" with the year range.
 
@@ -22,7 +22,7 @@ The values span about five orders of magnitude (the United States' GDP is severa
 - The items after the band are one grey "more" tile with its true area, in a strip of its own along the right edge (`squarify`'s `pinned`), so it never squeezes a tile of the band into a sliver. Clicking it shows the next band; "◀ Larger" above the treemap goes back (`BandNav.svelte`).
 - The URL holds the band (`band=2`, left out for band 1). It is the one parameter anonymous visitors follow (`PUBLIC_SIZE_PARAMS`), so zooming works without logging in and without JavaScript, each band cached on its own.
 - Selecting an item keeps the band; changing a filter or the measure goes back to band 1, since the ranking changes.
-- A tile with room for a line under its name shows its value and its share, for example `70 bn · 35%`; a narrow tile shortens that line, and a small one shows only the name.
+- A tile with room for a line under its name shows its value and its share, for example `70B · 35%` (`formatUsdCompact`: T, B or M); a narrow tile shortens that line, and a small one shows only the name.
 - Percentages stay shares of the global total, and the "Show data" table under the treemap always lists every item, whatever the band.
 
 ## Sources

@@ -17,13 +17,15 @@ export const EVENTS = {
 	cache_lookup: 'One lookup in a source cache: source, operation, result (hit, miss, joined, failed_recently).',
 	cache_stale_served: 'A refresh failed and the cached copy was served instead: source, operation, outcome.',
 	source_failed:
-		'A view part that a source failed to deliver, shown to the visitor as a message: source, part, outcome.',
+		'A view part that a source failed to deliver, shown to the visitor as a message: source, part, outcome, detail.',
 	nyu_load_failed:
 		'The NYU (Damodaran) data could not be loaded: part, outcome, detail for a source failure, error_type otherwise.',
-	login: 'A sign-in finished: outcome (allowed, refused, failed), reason, user_hash.',
+	login:
+		'A sign-in finished: outcome (allowed, refused, failed); reason when failed, user_hash when allowed or refused.',
 	client_opened:
 		'A client PDF or KvK extract was opened on the Client page: saved (whether it held readable valuation data). Never a name, number or file name.',
-	unexpected_error: 'An error SvelteKit did not expect: error_id, method, error_type, stack (frames only).'
+	unexpected_error:
+		'An error SvelteKit did not expect: error_id, method, error_type, stack (frames only, left out when there are none).'
 } as const satisfies Readonly<Record<string, string>>;
 
 export type EventName = keyof typeof EVENTS;

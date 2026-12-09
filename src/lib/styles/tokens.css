@@ -1,4 +1,5 @@
-/* CAP Tools design tokens, exported from the CAP Tools Design System. Edit there and re-export.
+/* Hand-written design tokens: the names with no Horizon token for their role (docs/horizon-tokens.md). The Horizon
+   tokens themselves come from the Figma exports through `pnpm run build:tokens` into generated/.
    Fonts are self-hosted via @fontsource (imported in +layout.svelte); no external font requests. */
 
 :root {
