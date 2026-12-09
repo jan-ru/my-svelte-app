@@ -16,7 +16,7 @@ A probe answers the first questions now, with no app change, no secret and no ou
 | Question | Decision |
 |---|---|
 | Log destination | None for now. App events stay in Vercel's runtime log. |
-| What watches production | A scheduled probe in GitHub Actions (`probe.yml`), every 30 minutes. |
+| What watches production | A scheduled probe in GitHub Actions (`probe.yml`), once a day (07:00 UTC; every 30 minutes in the first design). |
 | How it is built | A TypeScript script (`scripts/probe.ts`) over pure, tested logic in `src/lib/probe/`, as the overview PDF is built. |
 | Settings | `probe.config.json` at the repository root; each part can be switched off. |
 | Alert | The run fails, so GitHub emails the owner, only on trouble that lasts through every retry. |
@@ -44,7 +44,7 @@ A probe answers the first questions now, with no app change, no secret and no ou
 - `enabled: false` turns the probe off: the scheduled run starts, reads the file, and stops with success.
 - `alert`, `keep_results` and `release_summary` switch those parts independently.
 - `parseProbeConfig(value: unknown)` in `src/lib/probe/config.ts` checks the shape and returns a `readonly` `ProbeConfig`, or names what is wrong. A test reads the real file through it, so a broken settings file fails CI rather than the scheduled run. Rules: `base_url` is `https:`; each page starts with `/` and carries no query; numbers are positive integers; `attempts` is 1 to 5; `slow_ms` is below `timeout_ms`.
-- The schedule cannot live in this file: GitHub reads it from the workflow. It is one cron line in `probe.yml` (`*/30 * * * *`), plus `workflow_dispatch` for a manual run.
+- The schedule cannot live in this file: GitHub reads it from the workflow. It is one cron line in `probe.yml` (`0 7 * * *`), plus `workflow_dispatch` for a manual run.
 
 ## The probe
 

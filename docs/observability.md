@@ -4,7 +4,7 @@ What watches production, and what to do when it says something is wrong. The dec
 
 ## The production probe
 
-`.github/workflows/probe.yml` runs every 30 minutes (and by hand: Actions → Production probe → Run workflow). `scripts/probe.ts` requests each page in `probe.config.json` on production, anonymously and without cookies, and records its status, its response time and how many checks it took. Nothing else: no headers, no body, no secret.
+`.github/workflows/probe.yml` runs once a day at 07:00 UTC (and by hand: Actions → Production probe → Run workflow). `scripts/probe.ts` requests each page in `probe.config.json` on production, anonymously and without cookies, and records its status, its response time and how many checks it took. Nothing else: no headers, no body, no secret.
 
 - `/` and `/industries` are usually served from Vercel's cache; `/financials` always runs the server (the locked page is rendered for every anonymous request), so a failing server function is noticed too.
 - A page is **down** on a timeout, a network failure or any status but 200, and **slow** when a 200 takes longer than `slow_ms`. A page in trouble is checked again, up to `attempts` checks `retry_delay_s` apart. Only a page still down or slow at its last check makes the run an **incident**.
@@ -29,7 +29,8 @@ A test reads the file (`src/lib/probe/config.test.ts`), so a broken setting fail
 
 ### Limits
 
-- GitHub may start a scheduled run late or drop it when it is busy: this is a coarse check, not monitoring to the minute. `production_probe_runs` shows how many runs a release summed.
+- Once a day is a coarse check: an outage that starts after a run is noticed at the next one, up to a day later, and one that ends before it is not seen at all. For more, change the cron line in `probe.yml` (`*/30 * * * *` is every 30 minutes); a run by hand checks at once.
+- GitHub may start a scheduled run late or drop it when it is busy. `production_probe_runs` shows how many runs a release summed.
 - GitHub disables a schedule after 60 days without activity in the repository; re-enable it under Actions.
 - Pages behind the login are not probed: that would need a test account's session as a secret.
 

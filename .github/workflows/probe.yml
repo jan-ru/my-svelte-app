@@ -8,7 +8,7 @@ name: Production probe (scheduled)
 # after 60 days without activity in the repository.
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "0 7 * * *"
   workflow_dispatch:
 
 permissions:

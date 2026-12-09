@@ -14,7 +14,7 @@ Nothing watched production (#223). The app writes structured events (`docs/loggi
 
 ## Decision
 
-Watch production from outside first, with a scheduled probe in GitHub Actions: every 30 minutes it requests a few pages anonymously and records status and response time. It alerts (a failed run, which GitHub emails) only on trouble that lasts through every retry, keeps each run's result for 90 days, and each release sums the results since the previous one into `metrics.json` `extra` and the overview PDF. Every part is switched in `probe.config.json`. The app's events get no destination yet.
+Watch production from outside first, with a scheduled probe in GitHub Actions: once a day it requests a few pages anonymously and records status and response time. It alerts (a failed run, which GitHub emails) only on trouble that lasts through every retry, keeps each run's result for 90 days, and each release sums the results since the previous one into `metrics.json` `extra` and the overview PDF. Every part is switched in `probe.config.json`. The app's events get no destination yet.
 
 ## Consequences
 
