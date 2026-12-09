@@ -75,7 +75,7 @@ GitHub's scheduler has two limits, written into the docs: scheduled runs can sta
 
 ## Keeping results
 
-With `keep_results: true`, each run uploads one artifact, `probe-<run id>`, kept 90 days (the repository's maximum):
+With `keep_results: true`, each run uploads one artifact, `probe-<run id>-<attempt>`, kept 90 days (the repository's maximum):
 
 ```json
 {
@@ -95,11 +95,11 @@ With `keep_results: true`, each run uploads one artifact, `probe-<run id>`, kept
 
 With `release_summary: true`, the `build` job of `release-assets.yml` sums the probe since the previous release:
 
-- A step downloads the `probe-*` artifacts created between the previous release tag's commit time and the tag's (`gh run download`, with the job's `actions: read`). The I/O is `scripts/probe-summary.ts`; the sum is pure (`summarize(results)` in `src/lib/probe/summary.ts`).
+- A step downloads the `probe-*` artifacts created between the previous release tag's commit time and the tag's listed and downloaded through the GitHub API (`gh api`, with the job's `actions: read`). The I/O is `scripts/probe-summary.ts`; the sum is pure (`summarize(results)` in `src/lib/probe/summary.ts`).
 - It adds to `metrics.json` `extra`, which control-tower's schema already accepts as flat repository-specific numbers (no ADR needed there):
   - `production_probe_runs`: runs summed, so gaps from dropped schedules show;
   - `production_uptime_pct`: the share of page outcomes that were not down, to one decimal;
-  - `production_response_p50_ms` and `production_response_p95_ms`: over checks with status 200;
+  - `production_response_p50_ms` and `production_response_p95_ms`: over each page's last check, when its status was 200;
   - `production_incidents`: runs whose outcome was incident.
 - The overview PDF's quality page gets one line: *Production since the last release: 99.8% up over 336 runs, median 190 ms, p95 640 ms, 1 incident.*
 - Control-tower's rule holds: a field left out means not measured. With no runs, a download that fails, or `release_summary: false`, the fields and the line are left out (the line says *Production: not measured*), never filled with 0. A failure here is a warning, like Scorecard's; it never stops the release.

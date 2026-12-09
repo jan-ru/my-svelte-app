@@ -1,5 +1,5 @@
 // src/lib/probe/result.ts
-// One probe run's result, kept as the artifact probe-<run id> (probe-result.json) and summed at each release. Pure.
+// One probe run's result, kept as the artifact probe-<run id>-<attempt> (probe-result.json) and summed at each release. Pure.
 import { runOutcome, type PageOutcome, type PageResult, type RunOutcome, type Status } from './check.ts';
 
 /** probe-result.json, schema 1. */

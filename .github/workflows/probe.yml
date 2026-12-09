@@ -3,7 +3,7 @@ name: Production probe (scheduled)
 # Stage: scheduled, not tied to a change. See docs/observability.md and docs/workflows.md.
 # Requests the pages in probe.config.json on production, anonymously, and records each one's status and response time.
 # A page that stays down or slow through every retry fails the run, which emails the repo owner (when `alert` is on).
-# Each run's result is kept as the artifact probe-<run id> for 90 days (when `keep_results` is on); a release sums them
+# Each run's result is kept as the artifact probe-<run id>-<attempt> for 90 days (when `keep_results` is on); a release sums them
 # into metrics.json (release-assets.yml). GitHub may start a scheduled run late or drop it, and disables the schedule
 # after 60 days without activity in the repository.
 on:
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && hashFiles('probe-result.json') != ''
         with:
-          name: probe-${{ github.run_id }}
+          name: probe-${{ github.run_id }}-${{ github.run_attempt }}
           path: probe-result.json
           retention-days: 90
           if-no-files-found: ignore

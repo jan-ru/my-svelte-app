@@ -212,6 +212,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -o pipefail
           if [ "$(jq -r .release_summary probe.config.json)" != "true" ]; then echo "release_summary is off"; exit 0; fi
           prev=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null) || { echo "no previous release"; exit 0; }
           since=$(git log -1 --format=%cI "$prev")
@@ -221,12 +222,16 @@ jobs:
           mkdir -p "$dir" reports
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
             --jq ".artifacts[] | select(.name | startswith(\"probe-\")) | select(.expired | not)
-                  | select((.created_at | fromdateiso8601) >= $since_epoch) | .id" |
-            while read -r id; do
-              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dir/$id.zip" &&
-                unzip -p "$dir/$id.zip" probe-result.json > "$dir/$id.json" || rm -f "$dir/$id.json"
-              rm -f "$dir/$id.zip"
-            done
+                  | select((.created_at | fromdateiso8601) >= $since_epoch) | .id" > "$dir/ids.txt"
+          while read -r id; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dir/$id.zip" &&
+              unzip -p "$dir/$id.zip" probe-result.json > "$dir/$id.json" || rm -f "$dir/$id.json"
+            rm -f "$dir/$id.zip"
+          done < "$dir/ids.txt"
+          listed=$(grep -c . "$dir/ids.txt" || true)
+          read_count=$(find "$dir" -maxdepth 1 -name '*.json' | wc -l | tr -d ' ')
+          echo "Probe: $listed artifact(s) listed, $read_count result file(s) read"
+          if [ "$listed" != "$read_count" ]; then echo "::warning::Probe: $listed artifact(s) listed, $read_count result file(s) read"; fi
           node scripts/probe-summary.ts "$dir" --since "$since" --until "$until" > reports/probe-extra.json
           cat reports/probe-extra.json
       - name: metrics.json

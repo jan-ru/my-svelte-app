@@ -47,11 +47,11 @@ The email says the *Production probe* run failed.
 
 | What | Where | Kept |
 |---|---|---|
-| Each probe run's result (`probe-result.json`) | the artifact `probe-<run id>` of the run | 90 days |
+| Each probe run's result (`probe-result.json`) | the artifact `probe-<run id>-<attempt>` of the run | 90 days |
 | The summary per release | `metrics.json` `extra` (`production_*`) and the overview PDF's quality page | with the release |
 | The app's structured events | Vercel's runtime log | a short window on Hobby |
 
-Only people with access to the repository see the artifacts and runs. The summary is part of each release, which is public with the repository.
+The repository is public, so the probe's runs, their summaries and the artifacts are public too; they hold only each page's path, status, response time and number of checks. The summary is part of each release, which is public as well.
 
 ## The summary per release
 
