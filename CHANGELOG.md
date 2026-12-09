@@ -4,6 +4,20 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+## [2026.12.09] — 2026-12-09
+
+4 merged PRs (#255 to #258). The through-line is **finding your way and keeping watch**: the open client gets its own place in the top bar and a menu on every page, production is probed every day, and every file in the repository now belongs to a feature.
+
+### Valuation
+
+- **Client navigation** (#258, closes #110): people who may use the Client page see **Client** in the top bar. While a client is open in the tab, a **Client menu** sits above the side menu of the Explore pages, Financials, Valuation and the Client page. It shows the client's name, *Not saved yet* when there are unsaved changes, and Overview, Valuation and Industry. Industry opens Industries with the client's industry selected. The menu is drawn in the browser from the tab, or on the Client page from its own address, so it never reaches the cached public copy.
+- Specs written after the fact for valuation by multiples, page access and industry classification (#255).
+
+### Development and operations
+
+- **Production probe** (#257, part of #223; ADR-018): once a day a GitHub workflow checks the pages in `probe.config.json` and records only path, status, time and check count. A page that stays down fails the run, so GitHub emails the owner; results are kept for 90 days, and each release sums uptime and response times since the previous one. Each part can be switched off in the config file.
+- **Feature registry** (#256; jan-ru/control-tower ADR-0016): `features.toml` gives every tracked file to a feature, and CI fails on a file that has none. Three specs cite the tests that prove each behaviour.
+
 ## [2026.12.08] — 2026-12-08
 
 6 merged PRs (#248 to #253). The through-line is **a client kept in its own KvK PDF**: a Dutch client opened from its KvK extract keeps every valuation setting inside that PDF, goes with you between Client, Valuation and Industries in the browser tab, and the server stores none of it.
