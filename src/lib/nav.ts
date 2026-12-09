@@ -23,16 +23,21 @@ export interface MainLink {
 	readonly current: boolean;
 }
 
+/** The Client page's bare address: it opens the client kept in the tab, or the Open form when there is none. */
+export const CLIENT_HOME = '/financials/client';
+
 /**
  * The work pages of the menubar, with the one for `pathname` marked, from broad to narrow: countries and industries,
- * multiples per industry, one company, its valuation. About sits apart, on the right (`aboutLink`).
+ * multiples per industry, one company, its valuation, and the client when `client` is set (someone who may use the
+ * Client page, on a request that is never cached). About sits apart, on the right (`aboutLink`).
  */
-export function mainLinks(pathname: string): readonly MainLink[] {
+export function mainLinks(pathname: string, options: { readonly client?: boolean } = {}): readonly MainLink[] {
 	return [
 		{ href: EXPLORE_HOME, label: 'Explore', current: inExplore(pathname) },
 		{ href: '/', label: 'Multiples', current: pathname === '/' },
 		{ href: '/financials', label: 'Financials', current: pathname === '/financials' },
-		{ href: '/financials/valuation', label: 'Valuation', current: pathname === '/financials/valuation' }
+		{ href: '/financials/valuation', label: 'Valuation', current: pathname === '/financials/valuation' },
+		...(options.client === true ? [{ href: CLIENT_HOME, label: 'Client', current: pathname === CLIENT_HOME }] : [])
 	];
 }
 

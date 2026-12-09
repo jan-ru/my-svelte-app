@@ -19,7 +19,8 @@
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import type { Snippet } from 'svelte';
 
-	let { children, data }: { children: Snippet; data: { interactive: boolean; admin: boolean } } = $props();
+	let { children, data }: { children: Snippet; data: { interactive: boolean; admin: boolean; mayUseClient: boolean } } =
+		$props();
 
 	const APP_NAME = 'Fetch valuation multiples';
 
@@ -47,6 +48,7 @@
 	search={page.url.search}
 	interactive={data.interactive}
 	admin={data.admin}
+	client={data.mayUseClient}
 />
 
 {@render children()}

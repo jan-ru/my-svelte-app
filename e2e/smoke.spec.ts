@@ -286,7 +286,7 @@ test('a client opens from a KvK extract, saves into the PDF and reopens with its
 	// a setting changed in the address is what Save writes
 	await page.goto(`${page.url()}&peer=MSFT`);
 	await expect(page.getByText('MSFT')).toBeVisible();
-	await expect(page.getByText('Not saved yet')).toBeVisible();
+	await expect(page.getByText('Not saved yet: Save client')).toBeVisible();
 	// after a reload the tab no longer holds the PDF, so Save asks for it
 	await page
 		.getByLabel("The client's PDF")
@@ -296,14 +296,14 @@ test('a client opens from a KvK extract, saves into the PDF and reopens with its
 	const saved = await download;
 	expect(saved.suggestedFilename()).toBe('E2E B.V. (valuation).pdf');
 	const savedPath = await saved.path();
-	await expect(page.getByText('Not saved yet')).not.toBeVisible();
+	await expect(page.getByText('Not saved yet: Save client')).not.toBeVisible();
 
 	// the saved client stays saved through Valuation and back (the canonical round trip)
 	await page.getByRole('link', { name: 'Change these on the Valuation page' }).click();
 	await expect(page).toHaveURL(/\/financials\/valuation\?/);
 	await page.getByRole('link', { name: 'Back to the client' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E B.V.');
-	await expect(page.getByText('Not saved yet')).not.toBeVisible();
+	await expect(page.getByText('Not saved yet: Save client')).not.toBeVisible();
 
 	// the bare address would go back to the stored client, so close it first
 	await page.getByRole('link', { name: 'Close client' }).click();
@@ -364,16 +364,35 @@ test('the open client goes along to Valuation and Industries and comes back chan
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('E2E B.V.');
 	await expect(page).not.toHaveURL(/opened=/);
 
+	// Client in the top bar, and the Client menu on the Client page itself
+	await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Client' })).toBeVisible();
+	const clientMenu = page.getByRole('navigation', { name: 'Client' });
+	await expect(clientMenu.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
+
 	// Industries: Use for client sets the industry and opens Valuation with it
 	await page.goto('/industries?industry=Advertising');
+	// the Client menu sits above Explore on Industries, with the client's name and its pages
+	await expect(page.getByText('E2E B.V.', { exact: true })).toBeVisible();
+	await expect(clientMenu.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+		'href',
+		/\/financials\/client\?.*case=/
+	);
+	await expect(clientMenu.getByRole('link', { name: 'Valuation' })).toHaveAttribute(
+		'href',
+		/\/financials\/valuation\?/
+	);
 	await page.getByRole('link', { name: 'Use Advertising for E2E B.V.' }).click();
 	await expect(page).toHaveURL(/\/financials\/valuation\?.*industry=Advertising/);
+	// on Valuation the menu follows the new industry without a reload
+	await expect(clientMenu.getByRole('link', { name: 'Valuation' })).toHaveAttribute('aria-current', 'page');
+	await expect(clientMenu.getByRole('link', { name: 'Industry' })).toHaveAttribute('href', /industry=Advertising/);
+	await expect(page.locator('.client-menu').getByText('Not saved yet', { exact: true })).toBeVisible();
 	await expectAccessible(page);
 
 	// back on the Client page, the new industry is there, chosen on Industries, and not saved yet
 	await page.getByRole('link', { name: 'Back to the client' }).click();
 	await expect(page.getByText(/Advertising.*picked on Industries/)).toBeVisible();
-	await expect(page.getByText('Not saved yet')).toBeVisible();
+	await expect(page.getByText('Not saved yet: Save client')).toBeVisible();
 
 	// a bare Client address goes to the open client; Close client empties it
 	await page.goto('/financials/client');
@@ -382,12 +401,15 @@ test('the open client goes along to Valuation and Industries and comes back chan
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Client');
 	await page.goto('/industries?industry=Advertising');
 	await expect(page.getByRole('link', { name: /^Use .* for / })).toHaveCount(0);
+	await expect(page.getByRole('navigation', { name: 'Client' })).toHaveCount(0);
 	expect(errors).toEqual([]);
 });
 
 test('an anonymous visitor never sees Use for client', async ({ page }) => {
 	await page.goto('/industries?industry=Advertising');
 	await expect(page.getByRole('link', { name: /^Use .* for / })).toHaveCount(0);
+	await expect(page.getByRole('navigation', { name: 'Client' })).toHaveCount(0);
+	await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Client' })).toHaveCount(0);
 });
 
 // Every view works without JavaScript (docs/financials.md, docs/overview.md): the pages are server-rendered and every control is a
