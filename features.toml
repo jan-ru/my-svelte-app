@@ -142,7 +142,7 @@ code = [
 id = "probe"
 name = "The production probe: availability and response time (docs/observability.md)"
 code = [
-  "probe.config.json", "src/lib/probe/**",
+  "probe.config.json", "src/lib/probe/**", "scripts/probe.ts", ".github/workflows/probe.yml",
 ]
 
 [[feature]]
