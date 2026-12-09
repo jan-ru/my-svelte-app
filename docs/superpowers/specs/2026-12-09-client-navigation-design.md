@@ -63,7 +63,7 @@ Logging out already clears the stored client (`forgetClient` in `AppHeader`), so
 
 - **Explore layout** (`src/routes/(explore)/+layout.svelte`): `ClientMenu` above the Explore `SideMenu`, with `mayUseClient` from `page.data`. This covers Countries, Industries, Companies and Find Industry.
 - **Financials** (`src/routes/financials/+page.svelte`) and **Valuation** (`src/routes/financials/valuation/+page.svelte`): `ClientMenu` above the Company `SideMenu`.
-- **Client page** (`src/routes/financials/client/+page.svelte`): wrapped in `SideLayout`, whose menu is `ClientMenu`. Without a client open the side is empty and the Open form shows as now.
+- **Client page** (`src/routes/financials/client/+page.svelte`): it already has a side layout with a small Client menu; that menu is now `ClientMenuPanel` built by `clientMenu` from the page's own address on the server (so it works without JavaScript), with the page's own *Not saved yet* state. Without a client in the address the side is empty and the Open form shows as now.
 - Valuation's *Back to the client* link stays; it is prominent and tested. Removing it is not part of this work.
 
 ## Privacy and caching
