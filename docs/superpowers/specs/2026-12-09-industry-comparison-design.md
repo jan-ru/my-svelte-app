@@ -156,7 +156,7 @@ It does not cover the pages that reuse the catalog (Valuation uses the multiples
 - Unit tests with no network: `params.test.ts`, `catalog.test.ts`, `layout.test.ts`, `chart.test.ts`, and
   `server/nyu.test.ts`, `nyu-effect.test.ts`, `compare.test.ts`, `compare-load.test.ts` (the last uses fixture
   workbooks built with SheetJS) and `server/cache.test.ts`.
-- `routes/page.server.test.ts` runs the loader against a mocked `compare`.
+- `routes/page.server.test.ts` runs the loader against a mocked `compare`, and renders the page from what it returns.
 - The components are rendered to a string in `components/site-views.test.ts`.
 - `e2e/smoke.spec.ts` loads `/` in Chromium and fails on page errors, CSP blocks and serious axe violations.
 - `pnpm run check:data` (`vitest.live.config.ts`, `server/nyu.live.ts`) fetches the real files and checks that every
@@ -302,6 +302,11 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/hooks.server.test.ts::handle::treats a session plus the matching bypass cookie as interactive and private`
   `src/hooks.server.test.ts::handle::keeps a session without the bypass cookie anonymous and leaves the loader header`
 - Every multiple resolves in every region of the real NYU files, and the default industries exist; run monthly, not on
-  each change. `untested`
+  each change.
+  `src/lib/server/nyu.live.ts::live NYU data::every multiple resolves in every region`
+  `src/lib/server/nyu.live.ts::live NYU data::default industries exist in the US pe column`
 - The page shows the login prompt to an anonymous visitor, the "Pick at least one..." notice for an empty selection,
-  and a footnote listing each unavailable-data message once. `untested`
+  and a footnote listing each unavailable-data message once.
+  `src/routes/page.server.test.ts::home page::shows the login prompt to an anonymous visitor, and the form instead when interactive`
+  `src/routes/page.server.test.ts::home page::asks to pick at least one of each when the selection is empty`
+  `src/routes/page.server.test.ts::home page::lists each unavailable-data message once in a footnote`
