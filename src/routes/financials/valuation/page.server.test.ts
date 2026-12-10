@@ -22,11 +22,16 @@ const env = vi.hoisted((): Env => ({
 vi.mock('$app/env/private', () => env);
 vi.mock('#lib/server/valuation', () => ({ loadValuation: vi.fn(async () => ({ state: 'stub' })) }));
 vi.mock('#lib/server/compare', () => ({ getIndustries: vi.fn(async () => ['Semiconductor']) }));
+// the real reader, which one test replaces once: no template it accepts encodes to more than MAX_ENCODED
+vi.mock('#lib/server/valuation-template', async (actual) => {
+	const real = await actual<typeof import('#lib/server/valuation-template')>();
+	return { ...real, readTemplate: vi.fn(real.readTemplate) };
+});
 
 import { getIndustries } from '#lib/server/compare';
 import { loadValuation } from '#lib/server/valuation';
-import { writeTemplate } from '#lib/server/valuation-template';
-import { decodeCompany } from '#lib/valuation/company';
+import { readTemplate, writeTemplate } from '#lib/server/valuation-template';
+import { MAX_ENCODED, decodeCompany, encodeCompany } from '#lib/valuation/company';
 import { actions, load } from './+page.server';
 import { GET } from './template/+server';
 import { BYPASS_COOKIE } from '#lib/server/access';
@@ -135,6 +140,23 @@ describe('upload action', () => {
 	it('explains a template it cannot read', async () => {
 		const r = await upload('', new File(['Company,\n'], 'x.csv'));
 		expect(r).toMatchObject({ status: 400, data: { message: 'Fill in the company name next to "Company".' } });
+	});
+	it('refuses figures whose encoding is longer than MAX_ENCODED, and takes them at exactly that length', async () => {
+		const template = xlsx(writeTemplate(2026));
+		const read = readTemplate(new Uint8Array(await template.arrayBuffer()));
+		if (!read.ok) throw new Error(read.error);
+		// a name grows the encoding by 4 characters per 3 letters; find the longest that still fits
+		const sized = (letters: number) => ({ ...read.figures, name: 'x'.repeat(letters) });
+		let letters = 0;
+		while (encodeCompany(sized(letters + 1)).length <= MAX_ENCODED) letters += 1;
+		expect(encodeCompany(sized(letters)).length).toBe(MAX_ENCODED);
+		vi.mocked(readTemplate).mockReturnValueOnce({ ok: true, figures: sized(letters + 1) });
+		expect(await upload('', template)).toMatchObject({
+			status: 400,
+			data: { message: 'The template holds too many figures.' }
+		});
+		vi.mocked(readTemplate).mockReturnValueOnce({ ok: true, figures: sized(letters) });
+		expect(await upload('', template)).toMatchObject({ status: 303 });
 	});
 	it('sends the figures on in the URL and keeps the rest of the page state', async () => {
 		const r = (await upload(

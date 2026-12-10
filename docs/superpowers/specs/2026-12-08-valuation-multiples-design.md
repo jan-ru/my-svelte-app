@@ -211,7 +211,8 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - The template is served privately to a signed-in visitor, and refused otherwise.
   `src/routes/financials/valuation/page.server.test.ts::template download::serves the xlsx to a logged-in visitor, privately`
   `src/routes/financials/valuation/page.server.test.ts::template download::refuses a visitor without a session`
-- An upload whose encoded figures exceed 4,000 characters is refused. `untested`
+- An upload whose encoded figures exceed 4,000 characters is refused.
+  `src/routes/financials/valuation/page.server.test.ts::upload action::refuses figures whose encoding is longer than MAX_ENCODED, and takes them at exactly that length`
 
 ## Out of scope
 
