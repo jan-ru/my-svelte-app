@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { render } from 'svelte/server';
 import { createRawSnippet, type Component, type ComponentProps } from 'svelte';
 import { describe, expect, it } from 'vitest';
@@ -148,6 +150,18 @@ describe('AppHeader', () => {
 		expect(html(AppHeader, props)).not.toContain('href="/financials/client"');
 		const out = html(AppHeader, { ...props, interactive: true, client: true });
 		expect(out).toMatch(/>Valuation<\/a>[\s\S]*?href="\/financials\/client"[^>]*>Client<\/a>/);
+	});
+	// An event handler does not run in a server render, so the wiring is read from the component itself; what
+	// forgetClient and forgetOpened do is tested in client/session.test.ts and client/opened.test.ts.
+	it("clears the tab's client and kept PDF when the logout form is submitted, and only then", () => {
+		const source = readFileSync(join(import.meta.dirname, 'AppHeader.svelte'), 'utf8');
+		const handler = /function forgetTab\(\): void \{([^}]*)\}/.exec(source)?.[1] ?? '';
+		expect(handler.replace(/\s+/g, ' ').trim()).toBe('forgetClient(); forgetOpened();');
+		expect(source).toContain('<form method="POST" action={logoutAction(here)} onsubmit={forgetTab}>');
+		expect(source.match(/forgetTab/g)).toHaveLength(2);
+	});
+	it('makes Log in a full page load', () => {
+		expect(html(AppHeader, props)).toMatch(/<a href="\/login\?from=[^"]+" data-sveltekit-reload=""[^>]*>Log in<\/a>/);
 	});
 });
 
