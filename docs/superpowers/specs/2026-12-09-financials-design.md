@@ -198,8 +198,8 @@ Marked "test" in the tab and on the page: an experiment that may change or go aw
 - `source.test.ts`, `financials-nav.test.ts`, `segments.test.ts`, `company-menu.test.ts`, `condensed.test.ts`,
   `statements.test.ts`, `prices.test.ts`, `supply-chain.test.ts`, `symbol.test.ts` and `company-heading.test.ts` cover
   the pure parts.
-- `src/routes/financials/page.server.test.ts` covers the loader's headers, keys and redirects, and
-  `src/hooks.server.test.ts` the route's caching.
+- `src/routes/financials/page.server.test.ts` covers the loader's headers, keys and redirects, and the
+  page's access and source notices rendered from it; `src/hooks.server.test.ts` covers the route's caching.
 - Adding a tab: an entry in `TABS`, a loader in `TAB_LOADERS`, and for a model not every source serves, the steps in
   `docs/financials.md`. The `every tab` test fails when a loader answers with another tab's view.
 
