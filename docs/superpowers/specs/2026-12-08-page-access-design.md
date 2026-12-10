@@ -125,7 +125,10 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/routes/settings/page.server.test.ts::settings action::writes an empty value when nothing is ticked`
   `src/lib/server/page-access.test.ts::rulesFromForm::reads one field per address and ignores other names and unknown pages`
 - The Settings page marks an admin missing from `ALLOWED_EMAILS`, shows the value with a copy button, and is
-  `noindex`. `untested`
+  `noindex`.
+  `src/routes/settings/page.server.test.ts::settings page::marks only an admin missing from ALLOWED_EMAILS as unable to sign in`
+  `src/routes/settings/page.server.test.ts::settings page::shows the created value with a copy button, and nothing of it before`
+  `src/routes/settings/page.server.test.ts::settings page::is noindex`
 
 ## Out of scope
 

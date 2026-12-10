@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { parsePageAccess } from '#lib/server/page-access';
+import { render } from 'svelte/server';
 import { actions, load } from './+page.server';
+import Page from './+page.svelte';
 
 type LoadInput = Parameters<typeof load>[0];
 const generate = (() => {
@@ -81,5 +83,41 @@ describe('settings action', () => {
 	it('writes an empty value when nothing is ticked', async () => {
 		const result = (await runAction({ admin: true, settings }, [])) as { value: string };
 		expect(result.value).toBe('');
+	});
+});
+
+describe('settings page', () => {
+	type Renderer = (component: unknown, options: { props: unknown }) => { head: string; body: string };
+	const show = async (fields: readonly [string, string][] | null) => {
+		const data = runLoad({ admin: true, settings }).result();
+		const form = fields === null ? null : await runAction({ admin: true, settings }, fields);
+		const props = {
+			data: { ...(data as object), interactive: true, admin: true, mayUseClient: true },
+			form,
+			params: {}
+		};
+		const out = (render as unknown as Renderer)(Page, { props });
+		return { head: out.head, body: out.body.replace(/<!--[^]*?-->/g, '') };
+	};
+
+	it('marks only an admin missing from ALLOWED_EMAILS as unable to sign in', async () => {
+		const { body } = await show(null);
+		const warnings = [
+			...body.matchAll(/<span class="email[^"]*">([^<]+)<\/span>(?:(?!<\/th>)[^])*?Not on ALLOWED_EMAILS/g)
+		];
+		expect(warnings.map((m) => m[1])).toEqual(['missing@example.test']);
+	});
+
+	it('shows the created value with a copy button, and nothing of it before', async () => {
+		expect((await show(null)).body).not.toContain('New PAGE_ACCESS value');
+		const { body } = await show([['access:reader@example.test', '/countries']]);
+		expect(body).toMatch(
+			/<textarea readonly="" rows="3" aria-label="New PAGE_ACCESS value"[^>]*>reader@example.test=\/countries<\/textarea>/
+		);
+		expect(body).toMatch(/<button type="button"[^>]*>Copy<\/button>/);
+	});
+
+	it('is noindex', async () => {
+		expect((await show(null)).head).toContain('<meta name="robots" content="noindex"/>');
 	});
 });
