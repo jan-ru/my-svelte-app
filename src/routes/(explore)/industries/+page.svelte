@@ -74,6 +74,7 @@
 
 	// Use for client (ADR-017): only for a signed-in person who may use the Client page (never on the cached copy) and
 	// only in the browser once the tab's stored client is read, with exactly one industry selected
+	// eslint-disable-next-line svelte/prefer-writable-derived -- an effect, not $derived: it reads sessionStorage, so it must not run on the server
 	let useForClient = $state<UseForClient | null>(null);
 	$effect(() => {
 		useForClient = useForClientOf(data.mayUseClient, data.nav.industries, loadClient);

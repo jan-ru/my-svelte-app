@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 /** Writes a workbook with the given sheet and runs the script on it; the output file, if any, and the exit status. */
-function build(sheetName: string, rows: readonly (readonly (string | number | null)[])[]) {
+function build(sheetName: string, rows: (string | number | null)[][]) {
 	dir = mkdtempSync(join(tmpdir(), 'build-companies-'));
 	const book = XLSX.utils.book_new();
 	XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([HEADER, ...rows]), sheetName);

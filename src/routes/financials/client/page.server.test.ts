@@ -239,10 +239,10 @@ describe('Save', () => {
 
 	it('loads pdf-lib only when it is clicked: nothing but a dynamic import reaches the PDF writer', () => {
 		const root = join(import.meta.dirname, '..', '..', '..');
-		const files = (readdirSync(join(root, 'lib'), { recursive: true, encoding: 'utf8' }) as string[])
+		const files = readdirSync(join(root, 'lib'), { recursive: true, encoding: 'utf8' })
 			.map((file) => join(root, 'lib', file))
 			.concat(
-				(readdirSync(join(root, 'routes'), { recursive: true, encoding: 'utf8' }) as string[]).map((file) =>
+				readdirSync(join(root, 'routes'), { recursive: true, encoding: 'utf8' }).map((file) =>
 					join(root, 'routes', file)
 				)
 			)
