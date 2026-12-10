@@ -395,7 +395,9 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/server/financials.test.ts::loadIdentity::reads the name and short exchange from the source the view uses`
   `src/lib/server/financials.test.ts::loadIdentity::is null when there is nothing to look up or the profile fails`
 - A person signed in without a grant for `/financials` sees "Your account does not have access to this page", and the
-  page carries the Yahoo and Eulerpool notices ("Data by Eulerpool"). `untested`
+  page carries the Yahoo and Eulerpool notices ("Data by Eulerpool").
+  `src/routes/financials/page.server.test.ts::financials page::tells a person signed in without a grant that the account has no access, and offers no login`
+  `src/routes/financials/page.server.test.ts::financials page::carries the Yahoo notice on Yahoo data and "Data by Eulerpool" on Eulerpool data`
 - Ratios, Estimates and Earnings are FMP tables: ratios as plain numbers, estimates with the price target, earnings with
   per-share and amount formatting. A failing price target never hides the estimates table, and a ratios failure is
   mapped to a message and logged without the key. Peers lists the peers and says so when there are none or the call

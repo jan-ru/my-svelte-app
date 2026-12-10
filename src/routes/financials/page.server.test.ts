@@ -20,6 +20,7 @@ const env = vi.hoisted((): Env => ({
 	EULERPOOL_API_KEY: undefined
 }));
 vi.mock('$app/env/private', () => env);
+vi.mock('$app/state', () => ({ page: { url: new URL('http://x.test/financials'), data: {} } }));
 vi.mock('#lib/server/financials', () => ({
 	loadFinancials: vi.fn(async () => ({ kind: 'stub' })),
 	loadIdentity: vi.fn(async () => null)
@@ -27,7 +28,9 @@ vi.mock('#lib/server/financials', () => ({
 
 import { BYPASS_COOKIE } from '#lib/server/access';
 import { loadFinancials, loadIdentity } from '#lib/server/financials';
+import { render } from 'svelte/server';
 import { load } from './+page.server';
+import Page from './+page.svelte';
 
 async function redirected(run: () => unknown): Promise<{ status: number; location: string }> {
 	try {
@@ -118,5 +121,42 @@ describe('load', () => {
 			await result();
 			expect(set).not.toHaveBeenCalled();
 		}
+	});
+});
+
+describe('financials page', () => {
+	type Renderer = (component: unknown, options: { props: unknown }) => { body: string };
+	/** The page as the loader's data renders it, with the view the (mocked) financials loader gives. */
+	const show = async (query: string, locals: object, view: object): Promise<string> => {
+		vi.mocked(loadFinancials).mockResolvedValueOnce(view as never);
+		const data = await load({
+			locals,
+			url: new URL(`http://x.test/financials${query}`),
+			setHeaders: vi.fn(),
+			cookies: { set: vi.fn() }
+		} as unknown as Parameters<typeof load>[0]);
+		const props = { data: { ...(data as object), interactive: false, admin: false, mayUseClient: false }, params: {} };
+		return (render as unknown as Renderer)(Page, { props }).body.replace(/<!--[^]*?-->/g, '');
+	};
+	const locked = { state: 'locked' };
+
+	it('tells a person signed in without a grant that the account has no access, and offers no login', async () => {
+		const denied = await show('', { authed: false, interactive: false, denied: true }, locked);
+		expect(denied).toContain('Your account does not have access to this page. Ask an administrator.');
+		expect(denied).not.toContain('login-prompt');
+		const anonymous = await show('', { authed: false, interactive: false, denied: false }, locked);
+		expect(anonymous).not.toContain('does not have access');
+		expect(anonymous).toContain('login-prompt');
+	});
+
+	it('carries the Yahoo notice on Yahoo data and "Data by Eulerpool" on Eulerpool data', async () => {
+		const signedIn = { authed: true, interactive: true, denied: false };
+		const view = { state: 'idle', symbol: 'ABN.AS' };
+		const yahoo = await show('?symbol=ABN.AS&source=yahoo', signedIn, view);
+		expect(yahoo).toContain('Yahoo Finance data is unofficial and may be delayed.');
+		expect(yahoo).not.toContain('Data by');
+		const eulerpool = await show('?symbol=ABN.AS&source=eulerpool', signedIn, view);
+		expect(eulerpool).toMatch(/Data by <a href="https:\/\/eulerpool.com"[^>]*>Eulerpool<\/a>\./);
+		expect(eulerpool).not.toContain('Yahoo Finance data is unofficial');
 	});
 });
