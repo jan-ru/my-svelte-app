@@ -167,6 +167,6 @@ code = [
   "package.json", "pnpm-lock.yaml", "tsconfig.json", "vite.config.ts", "vitest.config.ts", "eslint.config.ts",
   "playwright.config.ts", "e2e/**", ".prettierrc", ".prettierignore", ".nvmrc", ".gitattributes", "vercel.json",
   "typedoc.json", "opencode.json", ".opencode/**", ".pi/**", ".claude/**", "scripts/check-no-js.ts",
-  "src/lib/node-pin.test.ts", "src/lib/playwright-pin.test.ts", ".github/workflows/ci.yml", ".github/workflows/docs.yml",
+  "src/lib/node-pin.test.ts", "src/lib/playwright-pin.test.ts", "src/lib/tooling-config.test.ts", ".github/workflows/ci.yml", ".github/workflows/docs.yml",
   "features.toml",
 ]
