@@ -134,7 +134,7 @@ another's. Callers see plain promises and one error type, `SourceError`; Effect 
 ## The source boundary
 
 - A source module imports the shared shapes (`source-data.ts`), `coerce.ts`, `http.ts` and `source-error.ts`, never
-  another source's module. `source-boundary.test.ts` checks it for each pair of FMP, Yahoo and Eulerpool, and that a
+  another source's module. `source-boundary.test.ts` checks it for each pair of FMP, Yahoo, Eulerpool and NYU, and that a
   file which also runs in the browser imports its types from `source-data.ts` and not from a server module.
 - A view uses one source. `src/lib/source.ts` decides it per ticker (a dot suffix means Yahoo; Eulerpool only when
   asked for) and whether a period exists for it.
