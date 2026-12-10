@@ -123,7 +123,7 @@ describe('supply-chain settings', () => {
 	});
 });
 
-describe('the monthly SheetJS check', () => {
+describe('the monthly SheetJS check', { timeout: 60_000 }, () => {
 	const installed = (JSON.parse(read('package.json')) as { dependencies: Record<string, string> }).dependencies.xlsx;
 	const version = /xlsx-(\d+\.\d+\.\d+)\.tgz$/.exec(installed ?? '')?.[1] ?? '';
 

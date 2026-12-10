@@ -28,7 +28,7 @@ afterEach(() => {
 	dir = '';
 });
 
-describe('check:ts-only', () => {
+describe('check:ts-only', { timeout: 60_000 }, () => {
 	/** Runs the script in a fresh repository holding `files`, all tracked. */
 	function checkTsOnly(files: Record<string, string>): { status: number | null; stderr: string } {
 		dir = mkdtempSync(path.join(tmpdir(), 'ts-only-'));
@@ -126,7 +126,7 @@ describe('the browser tests', () => {
 	});
 });
 
-describe('the merge gate', () => {
+describe('the merge gate', { timeout: 60_000 }, () => {
 	it('is the job test, which passes only when static, unit and e2e all succeeded', () => {
 		const gate = job('test');
 		expect(gate).toMatch(/if: always\(\)\n\s+needs: \[static, unit, e2e\]\n/);

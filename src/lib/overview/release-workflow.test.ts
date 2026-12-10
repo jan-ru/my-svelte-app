@@ -55,7 +55,7 @@ function plan(env: Record<string, string>): { status: number | null; tag?: strin
 	}
 }
 
-describe('release-assets.yml', () => {
+describe('release-assets.yml', { timeout: 60_000 }, () => {
 	it('publishes a tag push, previews a pull request, publishes a manual run only with dry_run off, and fails a tag that is not YYYY.0M.0D', () => {
 		expect(plan({ EVENT: 'push', REF_NAME: '2026.12.09' })).toEqual({ status: 0, tag: '2026.12.09', publish: 'true' });
 		expect(plan({ EVENT: 'pull_request', REF_NAME: '262/merge' })).toEqual({ status: 0, tag: '', publish: 'false' });

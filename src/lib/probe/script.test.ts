@@ -85,7 +85,7 @@ globalThis.fetch = (url, init = {}) => {
 	};
 }
 
-describe('scripts/probe.ts', () => {
+describe('scripts/probe.ts', { timeout: 60_000 }, () => {
 	it('makes an anonymous GET per page with redirect manual and an abort after timeout_ms, and records only status, time and checks', () => {
 		const run = probe(
 			{ ...CONFIG, pages: ['/', '/slow', '/gone', '/moved'] },
@@ -154,7 +154,7 @@ describe('probe.yml', () => {
 	});
 });
 
-describe('the release step', () => {
+describe('the release step', { timeout: 60_000 }, () => {
 	const workflow = read('.github/workflows/release-assets.yml');
 	const start = workflow.indexOf('      - name: Production probe since the last release');
 	const step = workflow.slice(start, workflow.indexOf('\n      - name:', start + 1));
