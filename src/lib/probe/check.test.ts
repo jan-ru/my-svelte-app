@@ -24,6 +24,21 @@ function fakeWait() {
 }
 
 describe('classify', () => {
+	it('is down on a timeout, a network failure or any status but 200, slow over slow_ms, and up otherwise', () => {
+		const down: readonly Check[] = [
+			{ status: 'timeout', ms: 10000 },
+			{ status: 'network', ms: 5 },
+			{ status: 301, ms: 10 },
+			{ status: 303, ms: 10 },
+			{ status: 304, ms: 10 },
+			{ status: 404, ms: 10 },
+			{ status: 500, ms: 10 }
+		];
+		expect(down.map((check) => classify(check, 3000))).toEqual(down.map(() => 'down'));
+		expect(classify({ status: 200, ms: 3001 }, 3000)).toBe('slow');
+		expect(classify({ status: 200, ms: 3000 }, 3000)).toBe('up');
+		expect(classify({ status: 200, ms: 10 }, 3000)).toBe('up');
+	});
 	it.each([
 		[{ status: 200, ms: 3000 }, 'up'],
 		[{ status: 200, ms: 3001 }, 'slow'],

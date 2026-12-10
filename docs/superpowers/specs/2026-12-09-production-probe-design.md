@@ -117,6 +117,7 @@ With `release_summary: true`, the `build` job of `release-assets.yml` sums the p
 - `src/lib/probe/*.test.ts`, no network: `parseProbeConfig` (the real file, and each rule broken once); `classify` at each boundary (200 at `slow_ms`, 200 above it, 3xx, 5xx, timeout, network); `runOutcome`; the result shape round-tripping; `summarize` (empty input, all up, mixed, p50 and p95 on small sets, an unreadable file skipped and counted).
 - The retry loop takes the fetcher and the wait as arguments (`probePage(path, config, fetchPage, wait)`), so it is tested with fakes: up first time, recovered on the second check, down on every check.
 - `metrics.test.ts` and `quality.test.ts`: `extra` and the PDF line present with a summary, absent without.
+- `src/lib/probe/script.test.ts` runs `scripts/probe.ts` with a stand-in fetch and its own `probe.config.json`, reads `probe.yml`, and runs the release step of `release-assets.yml` with stand-in `jq`, `git` and `gh`.
 - The coverage floor of `src/lib` applies; `pnpm run check`, `pnpm run lint` and `check:ts-only` as always.
 
 ## Not in this design
@@ -141,12 +142,15 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - The settings are refused when they are not an object, carry an unknown key, miss a key or give a boolean as text,
   when `base_url` is not an `https:` URL without a trailing slash, query or fragment, when `pages` is empty or has a
   path with a query, when a number is not a positive whole number, when `attempts` is above 5, and when `slow_ms` is
-  not below `timeout_ms`. `untested`
+  not below `timeout_ms`.
+  `src/lib/probe/config.test.ts::parseProbeConfig::refuses each broken setting with its own message`
 - A broken settings file reports every problem at once, in a fixed order.
   `src/lib/probe/config.test.ts::parseProbeConfig::lists every problem at once`
-- A page path starts with one `/` and has no query, fragment or space, so it cannot name another host. `untested`
+- A page path starts with one `/` and has no query, fragment or space, so it cannot name another host.
+  `src/lib/probe/config.test.ts::isPagePath::takes a path that starts with one / and has no query, fragment or space`
 - A check is down on a timeout, a network failure or any status but 200 (a redirect counts as down), slow when a 200
-  takes longer than `slow_ms` (exactly `slow_ms` is up), and up otherwise. `untested`
+  takes longer than `slow_ms` (exactly `slow_ms` is up), and up otherwise.
+  `src/lib/probe/check.test.ts::classify::is down on a timeout, a network failure or any status but 200, slow over slow_ms, and up otherwise`
 - A page that is up is checked once, with no wait.
   `src/lib/probe/check.test.ts::probePage::checks a page once when it is up`
 - A page that is down or slow is checked again after `retry_delay_s`, and stops retrying as soon as it is up; the
@@ -170,14 +174,15 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - `scripts/probe.ts` makes an anonymous `GET` per page, with no cookies, `redirect: 'manual'` and an abort after
   `timeout_ms`, and records only status, time and the number of checks. A timeout is the status `timeout` and any other
   failure is `network`.
-  `untested`
+  `src/lib/probe/script.test.ts::scripts/probe.ts::makes an anonymous GET per page with redirect manual and an abort after timeout_ms, and records only status, time and checks`
 - `scripts/probe.ts` exits 0 when the probe is off (`enabled: false`) or no incident lasted, 1 on an incident when
   `alert` is on (a warning, exit 0, when it is off), and 2 when the settings are invalid; it writes the result file only
   when `keep_results` is on.
-  `untested`
+  `src/lib/probe/script.test.ts::scripts/probe.ts::exits 0 when off or when nothing lasted, 1 on an incident with alert on, a warning with it off, and 2 on broken settings`
+  `src/lib/probe/script.test.ts::scripts/probe.ts::writes the result file only when keep_results is on`
 - `probe.yml` runs daily at 07:00 UTC and by hand, uploads the result as `probe-<run id>-<attempt>` for 90 days even
   when the run failed, and never runs two probes at once.
-  `untested`
+  `src/lib/probe/script.test.ts::probe.yml::runs daily at 07:00 UTC and by hand, one at a time, and keeps the result for 90 days even when the run failed`
 - A release sums only the readable runs that started at or after the previous release's commit time and before the
   tag's: uptime is the share of page outcomes that were not down (slow counts as up), the percentiles use the pages
   that answered 200 and are left out when none did, an incident is counted per run, an unreadable file is skipped and
@@ -201,4 +206,4 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/overview/quality.test.ts::qualityView, the production probe::keeps accepting a metrics.json with extra`
 - The release step in `release-assets.yml` does nothing when `release_summary` is off or there is no previous release,
   and a failure there is a warning that never stops the release.
-  `untested`
+  `src/lib/probe/script.test.ts::the release step::does nothing when release_summary is off or there is no previous release, and never stops the release`
