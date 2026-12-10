@@ -142,6 +142,21 @@ describe('cached', () => {
 		expect(await a('x')).toBe('a:x');
 		expect(await b('x')).toBe('b:x');
 	});
+	it('keeps its entries in the memory of one instance, so a fresh module load fetches again', async () => {
+		const load = vi.fn(async (key: string) => key);
+		const instance = async () => {
+			vi.resetModules();
+			const fresh = await import('./cache');
+			return fresh.cached(60_000, (key: string) => key, load);
+		};
+		const first = await instance();
+		await first('AAPL');
+		await first('AAPL');
+		expect(load).toHaveBeenCalledTimes(1);
+		const second = await instance();
+		await second('AAPL');
+		expect(load).toHaveBeenCalledTimes(2);
+	});
 	it('expires entries by the real clock', async () => {
 		vi.useFakeTimers();
 		try {

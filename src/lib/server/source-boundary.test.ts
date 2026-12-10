@@ -6,30 +6,41 @@ import { describe, expect, it } from 'vitest';
 const imports = (relative: string): string[] =>
 	[...readFileSync(join(import.meta.dirname, relative), 'utf8').matchAll(/from '([^']+)'/g)].map((m) => m[1] ?? '');
 
+// One test per rule, with literal titles so a spec can cite them; each file is checked softly and named on failure.
 describe('source boundaries', () => {
-	const FMP = /(^|\/)fmp(-info)?$/;
-	const YAHOO = /(^|\/)yahoo(-parse)?$/;
-	const EULERPOOL = /(^|\/)eulerpool(-parse)?$/;
-	it.each(['yahoo.ts', 'yahoo-parse.ts'])('%s imports neither the FMP nor the Eulerpool modules', (file) => {
-		expect(imports(file).filter((path) => FMP.test(path) || EULERPOOL.test(path))).toEqual([]);
+	const SOURCES = {
+		fmp: { files: ['fmp.ts', 'fmp-info.ts'], module: /(^|\/)fmp(-info)?(\.ts)?$/ },
+		yahoo: { files: ['yahoo.ts', 'yahoo-parse.ts'], module: /(^|\/)yahoo(-parse)?(\.ts)?$/ },
+		eulerpool: { files: ['eulerpool.ts', 'eulerpool-parse.ts'], module: /(^|\/)eulerpool(-parse)?(\.ts)?$/ },
+		nyu: { files: ['nyu.ts'], module: /(^|\/)nyu(\.ts)?$/ }
+	};
+	it("no source module imports another source's module", () => {
+		for (const [name, source] of Object.entries(SOURCES)) {
+			const others = Object.entries(SOURCES).filter(([other]) => other !== name);
+			for (const file of source.files) {
+				const crossing = imports(file).filter((path) => others.some(([, o]) => o.module.test(path)));
+				expect.soft(crossing, file).toEqual([]);
+			}
+		}
 	});
-	it.each(['fmp.ts', 'fmp-info.ts'])('%s imports neither the Yahoo nor the Eulerpool modules', (file) => {
-		expect(imports(file).filter((path) => YAHOO.test(path) || EULERPOOL.test(path))).toEqual([]);
-	});
-	it.each(['eulerpool.ts', 'eulerpool-parse.ts'])('%s imports neither the FMP nor the Yahoo modules', (file) => {
-		expect(imports(file).filter((path) => FMP.test(path) || YAHOO.test(path))).toEqual([]);
-	});
-	it.each([
-		'../prices.ts',
-		'../company.ts',
-		'../statements.ts',
-		'../components/LineChart.svelte',
-		'../components/FinancialTable.svelte',
-		'../components/NewsList.svelte',
-		'../components/PeersList.svelte',
-		'../components/PriceView.svelte',
-		'../components/ProfileView.svelte'
-	])('%s, which also runs in the browser, imports its types from source-data and not from a server module', (file) => {
-		expect(imports(file).filter((path) => path.includes('server/'))).toEqual([]);
+	it('a file that also runs in the browser imports its types from source-data and not from a server module', () => {
+		const browser = [
+			'../prices.ts',
+			'../company.ts',
+			'../statements.ts',
+			'../components/LineChart.svelte',
+			'../components/FinancialTable.svelte',
+			'../components/NewsList.svelte',
+			'../components/PeersList.svelte',
+			'../components/PriceView.svelte',
+			'../components/ProfileView.svelte'
+		];
+		for (const file of browser)
+			expect
+				.soft(
+					imports(file).filter((path) => path.includes('server/')),
+					file
+				)
+				.toEqual([]);
 	});
 });

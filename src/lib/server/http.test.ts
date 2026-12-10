@@ -46,6 +46,13 @@ describe('statusError', () => {
 		expect(error?.kind).toBe(kind);
 		expect(error?.message).toBe(message);
 	});
+	it('sorts a status the same way for every source that uses it', () => {
+		const kinds = (label: string) =>
+			[200, 204, 299, 300, 401, 402, 403, 404, 429, 500].map((status) => statusError(status, label)?.kind ?? null);
+		const expected = [null, null, null, 'unavailable', 'config', 'plan', 'plan', 'unavailable', 'limit', 'unavailable'];
+		expect(kinds('FMP')).toEqual(expected);
+		expect(kinds('Eulerpool')).toEqual(expected);
+	});
 });
 
 describe('fetchWithTimeout', () => {
