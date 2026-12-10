@@ -242,9 +242,9 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/components/site-views.test.ts::PanelGrid::puts each panel in a wrapper that spans the whole grid on a phone and half of it from L`
   `src/lib/components/site-views.test.ts::SideLayout::puts the menu and the content on the Horizon grid: stacked on a phone, side by side from M`
   `src/lib/components/site-views.test.ts::SideLayout::fills every row of the grid at each size: the two spans add up to the column count`
-- Home's pickers have 4, 8, 12 and 16 columns at 400, 800, 1200 and 1600px wide (Playwright only,
+- Home's pickers have 4, 8, 12 and 16 columns at 400, 800, 1200 and 1600px wide (also measured in Chromium by
   `e2e/smoke.spec.ts`).
-  `untested`
+  `src/lib/grid-css.test.ts::where the grid and the themes are used::gives Home's pickers 4, 8, 12 and 16 columns at 400, 800, 1200 and 1600px wide`
 - Only Morning, `aliases.css` and `grid.css` are imported by the layout; Evening and the high-contrast stylesheets are
   generated but not loaded.
-  `untested`
+  `src/lib/grid-css.test.ts::where the grid and the themes are used::loads only Morning, aliases.css and grid.css; Evening and the high-contrast themes are generated but not loaded`
