@@ -116,7 +116,7 @@ id = "site-shell"
 spec = "docs/superpowers/specs/2026-12-09-site-shell-design.md"
 name = "The layout, navigation, about page, error page and shared components"
 code = [
-  "src/app.html", "src/routes/+layout.svelte", "src/routes/+layout.server.ts", "src/routes/layout.server.test.ts",
+  "src/app.html", "src/routes/+layout.svelte", "src/routes/+layout.server.ts", "src/routes/layout.server.test.ts", "src/routes/shell.test.ts",
   "src/routes/+error.svelte", "src/routes/(explore)/+layout.svelte", "src/routes/about/**", "static/**",
   "src/lib/nav*.ts", "src/lib/icons*.ts", "src/lib/error-view*.ts", "src/lib/at*.ts", "src/lib/plural*.ts", "src/lib/table*.ts",
   "src/lib/components/AppHeader.svelte", "src/lib/components/SiteFooter.svelte", "src/lib/components/SideLayout.svelte", "src/lib/components/SideMenu.svelte", "src/lib/components/Callout.svelte", "src/lib/components/DataTable.svelte", "src/lib/components/Icon.svelte", "src/lib/components/ErrorMessage.svelte",

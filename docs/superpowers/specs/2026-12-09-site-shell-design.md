@@ -185,6 +185,8 @@ keep upstream text out of it (ADR-004, `docs/logging.md`).
 - `src/lib/components/site-views.test.ts` renders `AppHeader`, `SideMenu`, `SideLayout`, `Callout`, `Icon`,
   `ErrorMessage` and `DataTable` on the server and checks the markup. The same file also holds the views of other
   features, which they cite.
+- `src/routes/about/page.server.test.ts` renders the About page and checks its ISR config; `src/routes/shell.test.ts`
+  renders the footer and reads the CSP in `vite.config.ts`, `app.html` and the analytics start-up in the root layout.
 - `e2e/smoke.spec.ts` (Playwright, after a build) checks the menubar height, the 404 page and the side menu position
   on a phone and from M, and runs axe.
 
@@ -235,15 +237,20 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/components/site-views.test.ts::AppHeader::offers Log out as a form when logged in`
 - Client appears in the bar only for a person who may use the Client page.
   `src/lib/components/site-views.test.ts::AppHeader::shows Client only when the person may use the Client page`
-- Clearing the client kept in the tab when logging out, and the Log in link's full page load (`data-sveltekit-reload`),
-  are not unit tested. `untested`
+- Logging out clears the client kept in the tab, and the Log in link is a full page load (`data-sveltekit-reload`).
+  `src/lib/components/site-views.test.ts::AppHeader::clears the tab's client and kept PDF when the logout form is submitted, and only then`
+  `src/lib/components/site-views.test.ts::AppHeader::makes Log in a full page load`
 - A side menu shows a disabled item greyed out with its reason, not as a link.
   `src/lib/components/site-views.test.ts::SideMenu::shows a disabled item greyed out with its reason, not as a link`
 - The side layout puts the menu and content on the Horizon grid, and the two spans fill every row at each size.
   `src/lib/components/site-views.test.ts::SideLayout::puts the menu and the content on the Horizon grid: stacked on a phone, side by side from M`
   `src/lib/components/site-views.test.ts::SideLayout::fills every row of the grid at each size: the two spans add up to the column count`
-- The About page's sections, cards and source list, and its caching through `isrConfig`, are not unit tested.
-  `untested`
+- The About page has its three sections under a title with a badge, a card per page in menubar order that marks the
+  pages needing sign-in, the data sources with a note that the app only reads them, and is cached through `isrConfig`.
+  `src/routes/about/page.server.test.ts::about page::has the three sections its menu links to, under a title with the In development badge`
+  `src/routes/about/page.server.test.ts::about page::has a card per page in menubar order, marking the pages that need sign-in`
+  `src/routes/about/page.server.test.ts::about page::lists the data sources and says the app only reads them`
+  `src/routes/about/page.server.test.ts::about page::is cached through isrConfig: for a day with a usable token, and not without one`
 - The error page names a missing page plainly, keeps the safe message of an expected error, gives an unexpected error
   a generic title and its reference, and falls back for an unlisted status or an empty message.
   `src/lib/error-view.test.ts::errorView::names a missing page plainly, whatever the framework message says`
@@ -265,7 +272,8 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - A negative `Callout` is announced as an alert by default; an info notice has no role, and a given role wins.
   `src/lib/components/site-views.test.ts::Callout::announces an error: negative is role alert by default`
   `src/lib/components/site-views.test.ts::Callout::has no role as an info notice, and takes the role it is given`
-- `isNegative` is true only for a cell that starts with a minus sign or a bracket and a digit. `untested`
+- `isNegative` is true only for a cell that starts with a minus sign or a bracket and a digit.
+  `src/lib/table.test.ts::isNegative::is true only for a cell that starts with a minus sign or a bracket and a digit`
 - `DataTable` writes headers with the row label as a row header, and colours only negative numeric cells.
   `src/lib/components/site-views.test.ts::DataTable::writes the headers, with the row label as a row header`
   `src/lib/components/site-views.test.ts::DataTable::aligns and colours only the negative numeric cells`
@@ -280,5 +288,12 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/components/site-views.test.ts::DataTable::marks a summary row`
   `src/lib/components/site-views.test.ts::DataTable::shades a forecast column in its header and in every cell`
   `src/lib/components/site-views.test.ts::DataTable::caps the height when tall`
-- The footer, the CSP directives, `app.html` and the analytics start-up are not unit tested; a page that breaks the CSP
-  fails the Playwright smoke test instead. `untested`
+- The footer links the data sources, About and GitHub and adds the Yahoo notice on `/financials` only; the CSP is in
+  hash mode with the directives above; `app.html` sets the language, favicon, viewport and preloading; and the layout
+  starts Analytics and Speed Insights in `onMount` through the generic entry points and reports route changes. A page
+  that breaks the CSP fails the Playwright smoke test.
+  `src/routes/shell.test.ts::the footer::links the four data sources, About and GitHub, and says it is not investment advice`
+  `src/routes/shell.test.ts::the footer::adds the Yahoo notice on /financials only`
+  `src/routes/shell.test.ts::the Content-Security-Policy::is in hash mode with the directives the spec lists, and nothing loaded from outside the site`
+  `src/routes/shell.test.ts::app.html::sets the language, the favicon, the viewport and preloading on hover`
+  `src/routes/shell.test.ts::the analytics start-up::starts Analytics and Speed Insights in onMount through the generic entry points, and reports route changes`
