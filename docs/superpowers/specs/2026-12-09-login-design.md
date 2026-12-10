@@ -303,6 +303,11 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/server/access.test.ts::cookie constants::uses the name Vercel looks for, and a site-wide session cookie`
 - Logout clears the cookies in that browser only; a copied session cookie stays valid until it expires or
   `SESSION_SECRET` changes.
-  `untested`
-- Previews have no login because the Google values are set for Production only; this is a host setting, not code.
-  `untested`
+  `src/routes/login/page.server.test.ts::logout action::only deletes cookies: a copied session value stays valid until it expires or the secret changes`
+  `src/lib/server/session.test.ts::sessions::expires after SESSION_MS`
+  `src/lib/server/session.test.ts::sessions::rejects another secret, a changed address and a changed expiry`
+- Previews have no login: the Google values are set for Production only (a host setting, not code), and without them
+  sign-in is not configured, so the login page offers no link and the sign-in routes go back to `/login`.
+  `src/lib/components/login-views.test.ts::LoginForm::says sign-in is only on production, with no link, where it is not configured`
+  `src/routes/login/google/server.test.ts::GET /login/google::goes back to /login when sign-in is not configured here`
+  `src/routes/login/google/server.test.ts::GET /login/google/callback::goes back to /login when sign-in is not configured here`

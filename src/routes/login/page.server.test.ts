@@ -20,7 +20,7 @@ const env = vi.hoisted((): Env => ({
 vi.mock('$app/env/private', () => env);
 
 import { BYPASS_COOKIE, LEGACY_COOKIE_PATH } from '#lib/server/access';
-import { SESSION_COOKIE } from '#lib/server/session';
+import { SESSION_COOKIE, SESSION_MS, createSession, parseAllowed, verifySession } from '#lib/server/session';
 import { actions, load } from './+page.server';
 
 type Call = { name: string; value?: string; options: Record<string, unknown> };
@@ -70,6 +70,18 @@ describe('logout action', () => {
 			{ name: SESSION_COOKIE, options: { path: LEGACY_COOKIE_PATH } },
 			{ name: BYPASS_COOKIE, options: { path: '/' } }
 		]);
+	});
+
+	it('only deletes cookies: a copied session value stays valid until it expires or the secret changes', async () => {
+		const T0 = Date.UTC(2026, 0, 1);
+		const value = await createSession(env.SESSION_SECRET ?? '', 'person@example.test', T0);
+		const c = fakeCookies();
+		await redirected(() => logout('?/logout', c.cookies));
+		expect(c.sets).toEqual([]);
+		const allowed = parseAllowed(env.ALLOWED_EMAILS);
+		expect(await verifySession(value, env.SESSION_SECRET ?? '', allowed, T0 + 1000)).toBe('person@example.test');
+		expect(await verifySession(value, env.SESSION_SECRET ?? '', allowed, T0 + SESSION_MS + 1)).toBeNull();
+		expect(await verifySession(value, 'r'.repeat(32), allowed, T0 + 1000)).toBeNull();
 	});
 
 	it('falls back to the home page for an unknown from', async () => {
