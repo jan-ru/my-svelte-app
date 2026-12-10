@@ -3,6 +3,7 @@ import { parsePageAccess } from '#lib/server/page-access';
 import { render } from 'svelte/server';
 import { actions, load } from './+page.server';
 import Page from './+page.svelte';
+import { withoutComments } from '#lib/testing/rendered';
 
 type LoadInput = Parameters<typeof load>[0];
 const generate = (() => {
@@ -97,7 +98,7 @@ describe('settings page', () => {
 			params: {}
 		};
 		const out = (render as unknown as Renderer)(Page, { props });
-		return { head: out.head, body: out.body.replace(/<!--[^]*?-->/g, '') };
+		return { head: out.head, body: withoutComments(out.body) };
 	};
 
 	it('marks only an admin missing from ALLOWED_EMAILS as unable to sign in', async () => {

@@ -3,11 +3,12 @@ import { render } from 'svelte/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ISR_EXPIRATION_SECONDS } from '#lib/server/access';
 import Page from './+page.svelte';
+import { withoutComments } from '#lib/testing/rendered';
 
 type Renderer = (component: unknown, options: { props: unknown }) => { head: string; body: string };
 const page = () => {
 	const out = (render as unknown as Renderer)(Page, { props: { data: {}, params: {} } });
-	return { head: out.head, body: out.body.replace(/<!--[^]*?-->/g, '') };
+	return { head: out.head, body: withoutComments(out.body) };
 };
 const TOKEN = 't'.repeat(40);
 

@@ -85,7 +85,7 @@ describe('the static checks', () => {
 		const named = read('.prettierignore')
 			.split('\n')
 			.filter((line) => line.trim() !== '' && !line.startsWith('#'))
-			.map((line) => (line.endsWith('/') ? `${line}x.ts` : line.replace('*', 'README')));
+			.map((line) => (line.endsWith('/') ? `${line}x.ts` : line.replaceAll('*', 'README')));
 		expect(named.length).toBeGreaterThan(10);
 		for (const file of named) expect({ file, ignored: await ignored(file) }).toEqual({ file, ignored: true });
 		for (const file of ['src/lib/at.ts', 'src/routes/+layout.svelte', 'vercel.json', '.github/workflows/ci.yml'])

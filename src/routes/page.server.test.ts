@@ -14,6 +14,7 @@ import { DEFAULT_SELECTION } from '#lib/params';
 import { render } from 'svelte/server';
 import { load } from './+page.server';
 import Page from './+page.svelte';
+import { withoutComments } from '#lib/testing/rendered';
 
 const INDUSTRIES = [...DEFAULT_SELECTION.industries, 'Steel', 'Banks (Regional)'];
 
@@ -121,7 +122,7 @@ describe('home page', () => {
 	const show = async (query: string, interactive: boolean): Promise<string> => {
 		const { data } = await run(query, interactive);
 		const props = { data: { ...data, interactive }, params: {} };
-		return (render as unknown as Renderer)(Page, { props }).body.replace(/<!--[^]*?-->/g, '');
+		return withoutComments((render as unknown as Renderer)(Page, { props }).body);
 	};
 
 	it('shows the login prompt to an anonymous visitor, and the form instead when interactive', async () => {

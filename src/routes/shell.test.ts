@@ -15,6 +15,7 @@ vi.mock('$app/state', () => ({
 }));
 
 import SiteFooter from '#lib/components/SiteFooter.svelte';
+import { withoutComments } from '#lib/testing/rendered';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
@@ -22,7 +23,7 @@ const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
 type Renderer = (component: unknown, options: { props: unknown }) => { body: string };
 const footer = (path: string): string => {
 	at.url = new URL(path, 'http://x.test');
-	return (render as unknown as Renderer)(SiteFooter, { props: {} }).body.replace(/<!--[^]*?-->/g, '');
+	return withoutComments((render as unknown as Renderer)(SiteFooter, { props: {} }).body);
 };
 
 describe('the footer', () => {

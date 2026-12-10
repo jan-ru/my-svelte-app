@@ -31,6 +31,7 @@ import { loadFinancials, loadIdentity } from '#lib/server/financials';
 import { render } from 'svelte/server';
 import { load } from './+page.server';
 import Page from './+page.svelte';
+import { withoutComments } from '#lib/testing/rendered';
 
 async function redirected(run: () => unknown): Promise<{ status: number; location: string }> {
 	try {
@@ -136,7 +137,7 @@ describe('financials page', () => {
 			cookies: { set: vi.fn() }
 		} as unknown as Parameters<typeof load>[0]);
 		const props = { data: { ...(data as object), interactive: false, admin: false, mayUseClient: false }, params: {} };
-		return (render as unknown as Renderer)(Page, { props }).body.replace(/<!--[^]*?-->/g, '');
+		return withoutComments((render as unknown as Renderer)(Page, { props }).body);
 	};
 	const locked = { state: 'locked' };
 

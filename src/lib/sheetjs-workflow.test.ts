@@ -94,7 +94,7 @@ describe('supply-chain settings', () => {
 		const lock = read('pnpm-lock.yaml');
 		expect(lock).toContain(`  xlsx@${tarball}:\n    resolution: {integrity: sha512-`);
 		expect(lock).toMatch(
-			new RegExp(`resolution: \\{integrity: sha512-[A-Za-z0-9+/=]{88}, tarball: ${tarball.replace(/[.]/g, '\\.')}\\}`)
+			new RegExp(`resolution: \\{integrity: sha512-[A-Za-z0-9+/=]{88}, tarball: ${tarball.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\}`)
 		);
 		for (const file of ['ci.yml', 'release-assets.yml', 'check-data.yml'])
 			expect(read(`.github/workflows/${file}`), file).toContain('pnpm install --frozen-lockfile');

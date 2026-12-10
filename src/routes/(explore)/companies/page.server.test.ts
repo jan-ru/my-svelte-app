@@ -3,6 +3,7 @@ import { PAGE_SIZE, PREVIEW_ROWS } from '#lib/companies';
 import { render } from 'svelte/server';
 import { load } from './+page.server';
 import Page from './+page.svelte';
+import { withoutComments } from '#lib/testing/rendered';
 
 type Data = {
 	result: { rows: unknown[]; total: number; page: number; pages: number };
@@ -41,7 +42,7 @@ describe('companies page', () => {
 	/** The page as the loader's data renders it, without Svelte's comment markers. */
 	const show = async (query: string, interactive: boolean): Promise<string> => {
 		const data = { ...(await run(query, interactive)), interactive, admin: false, mayUseClient: false };
-		return (render as unknown as Renderer)(Page, { props: { data, params: {} } }).body.replace(/<!--[^]*?-->/g, '');
+		return withoutComments((render as unknown as Renderer)(Page, { props: { data, params: {} } }).body);
 	};
 
 	it('shows anonymous visitors the login prompt instead of the form, with plain cells and no multiples links', async () => {
