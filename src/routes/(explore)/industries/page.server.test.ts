@@ -37,4 +37,17 @@ describe('industries loader', () => {
 		expect(materials.nav.sectors).toEqual(['Materials']);
 		expect(materials.view.tiles.length).toBeLessThan(94);
 	});
+	it('asks for a day of public caching, on an anonymous and an interactive request alike', async () => {
+		for (const interactive of [false, true]) {
+			const setHeaders = vi.fn();
+			await load({
+				url: new URL('http://x.test/industries'),
+				locals: { authed: interactive, interactive },
+				setHeaders
+			} as unknown as Parameters<typeof load>[0]);
+			expect(setHeaders).toHaveBeenCalledWith({
+				'cache-control': 'public, s-maxage=86400, stale-while-revalidate=86400'
+			});
+		}
+	});
 });

@@ -319,6 +319,12 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - Use for client sets the open client's industry, marks it as picked on Industries and clears the reason.
   `src/lib/client/session.test.ts::useIndustry::sets the industry, picked on Industries, and clears the reason`
 - Interactive requests get `private, no-store` and the anonymous view is cached for a day, which the loaders ask for with
-  `public, s-maxage=86400`. `untested`
-- The Use for client link appears only with exactly one industry selected and an open client in the tab. `untested`
-- Both routes are in `ACCESS_PAGES`, and a signed-in person without the grant sees the anonymous view. `untested`
+  `public, s-maxage=86400`.
+  `src/routes/(explore)/countries/page.server.test.ts::countries loader::asks for a day of public caching, on an anonymous and an interactive request alike`
+  `src/routes/(explore)/industries/page.server.test.ts::industries loader::asks for a day of public caching, on an anonymous and an interactive request alike`
+  `src/hooks.server.test.ts::handle::treats a session plus the matching bypass cookie as interactive and private`
+- The Use for client link appears only with exactly one industry selected and an open client in the tab.
+  `src/lib/client/session.test.ts::useForClientOf::offers the link only to a person who may use the Client page, with one industry and a named client`
+  `src/lib/client/session.test.ts::useForClientOf::reads the tab only when the person and the selection allow a link`
+- Both routes are in `ACCESS_PAGES`, and a signed-in person without the grant sees the anonymous view.
+  `src/hooks.server.test.ts::handle: page access (ADR-015)::opens /countries and /industries only with their grant, and gives anyone else the anonymous view`

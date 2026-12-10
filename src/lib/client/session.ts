@@ -136,6 +136,31 @@ export function valuationPageHref(client: StoredClient): string {
 	return `${VALUATION_PATH}?${sp.toString()}`;
 }
 
+/** The Use for client link on /industries: the industry, the client's name, where it goes and the client it stores. */
+export interface UseForClient {
+	readonly industry: string;
+	readonly name: string;
+	readonly href: string;
+	readonly next: StoredClient;
+}
+
+/**
+ * Use for client (ADR-017): offered only to a person who may use the Client page, with exactly one industry selected
+ * and a named client in the tab; null otherwise. `load` reads the tab's client, and only when the rest allows a link.
+ */
+export function useForClientOf(
+	mayUseClient: boolean,
+	industries: readonly string[],
+	load: () => StoredClient | null
+): UseForClient | null {
+	const picked = industries.length === 1 ? industries[0] : undefined;
+	const stored = mayUseClient && picked !== undefined ? load() : null;
+	const name = stored === null ? null : clientName(stored);
+	if (stored === null || name === null || picked === undefined) return null;
+	const next = useIndustry(stored, picked);
+	return { industry: picked, name, href: valuationPageHref(next), next };
+}
+
 export type ClientStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 // `globalThis.sessionStorage` is undefined on the server, and some browsers throw on reading it at all (storage

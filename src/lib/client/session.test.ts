@@ -19,6 +19,7 @@ import {
 	parseStored,
 	storeClient,
 	unsaved,
+	useForClientOf,
 	useIndustry,
 	valuationPageHref,
 	type ClientStorage,
@@ -206,6 +207,28 @@ describe('useIndustry', () => {
 		expect(out.get('from')).toBe('industries');
 		expect(out.has('why')).toBe(false);
 		expect(used.saved).toBe(query);
+	});
+});
+
+describe('useForClientOf', () => {
+	const client: StoredClient = { query, saved: query };
+	it('offers the link only to a person who may use the Client page, with one industry and a named client', () => {
+		const use = useForClientOf(true, ['Advertising'], () => client);
+		const next = useIndustry(client, 'Advertising');
+		expect(use).toEqual({ industry: 'Advertising', name: 'Voorbeeld B.V.', href: valuationPageHref(next), next });
+		expect(useForClientOf(false, ['Advertising'], () => client)).toBeNull();
+		expect(useForClientOf(true, [], () => client)).toBeNull();
+		expect(useForClientOf(true, ['Advertising', 'Steel'], () => client)).toBeNull();
+		expect(useForClientOf(true, ['Advertising'], () => null)).toBeNull();
+		expect(useForClientOf(true, ['Advertising'], () => ({ query: 'm=pe_trailing', saved: '' }))).toBeNull();
+	});
+	it('reads the tab only when the person and the selection allow a link', () => {
+		const load = vi.fn(() => client);
+		useForClientOf(false, ['Advertising'], load);
+		useForClientOf(true, ['Advertising', 'Steel'], load);
+		expect(load).not.toHaveBeenCalled();
+		useForClientOf(true, ['Advertising'], load);
+		expect(load).toHaveBeenCalledOnce();
 	});
 });
 

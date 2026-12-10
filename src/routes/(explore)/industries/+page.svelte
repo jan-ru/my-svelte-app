@@ -10,14 +10,7 @@
 	import { formatCount, formatPercent } from '#lib/size/size';
 	import { MORE_FILL, MORE_ID } from '#lib/size/bands';
 	import { sizeHref, toggle } from '#lib/size/nav';
-	import {
-		clientName,
-		loadClient,
-		storeClient,
-		useIndustry,
-		valuationPageHref,
-		type StoredClient
-	} from '#lib/client/session';
+	import { loadClient, storeClient, useForClientOf, type UseForClient } from '#lib/client/session';
 
 	let { data }: PageProps = $props();
 
@@ -81,22 +74,9 @@
 
 	// Use for client (ADR-017): only for a signed-in person who may use the Client page (never on the cached copy) and
 	// only in the browser once the tab's stored client is read, with exactly one industry selected
-	let useForClient = $state<{
-		readonly industry: string;
-		readonly name: string;
-		readonly href: string;
-		readonly next: StoredClient;
-	} | null>(null);
+	let useForClient = $state<UseForClient | null>(null);
 	$effect(() => {
-		const picked = data.nav.industries.length === 1 ? data.nav.industries[0] : undefined;
-		const stored = data.mayUseClient && picked !== undefined ? loadClient() : null;
-		const name = stored === null ? null : clientName(stored);
-		if (stored === null || name === null || picked === undefined) {
-			useForClient = null;
-			return;
-		}
-		const next = useIndustry(stored, picked);
-		useForClient = { industry: picked, name, href: valuationPageHref(next), next };
+		useForClient = useForClientOf(data.mayUseClient, data.nav.industries, loadClient);
 	});
 </script>
 
