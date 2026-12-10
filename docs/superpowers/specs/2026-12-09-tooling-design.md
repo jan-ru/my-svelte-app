@@ -131,13 +131,14 @@ required check (`test`) mean that static checks, unit tests and the browser smok
 
 ## Testing
 
-- `node-pin.test.ts` and `playwright-pin.test.ts` are the only tests of this feature. They read the committed config
-  files.
+- `node-pin.test.ts`, `playwright-pin.test.ts` and `tooling-config.test.ts` are the tests of this feature. They read the
+  committed config files; `tooling-config.test.ts` also runs `check-no-js.ts` in a scratch repository and the `test` job's
+  shell step.
 - `src/lib/overview/quality.test.ts` checks that the coverage floor shown in the overview equals the line floor in
   `vitest.config.ts`.
-- `e2e/smoke.spec.ts` is a Playwright suite run by `pnpm run test:e2e`, not by Vitest, so the statements it proves
-  below are marked `untested` for the feature registry.
-- The lint rules, `check-no-js.ts`, the workflow files and `vercel.json` have no test; CI running them is the check.
+- `e2e/smoke.spec.ts` is a Playwright suite run by `pnpm run test:e2e`, not by Vitest. `tooling-config.test.ts` checks
+  that it lists every public page and what it fails on; whether the pages pass is only known from the e2e run.
+- The lint rules themselves and the rest of the workflow files have no test; CI running them is the check.
 
 ## Out of scope
 
@@ -151,25 +152,25 @@ required check (`test`) mean that static checks, unit tests and the browser smok
 Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-0016), as `file::describe::test`.
 
 - `check:ts-only` fails on a tracked `.js`, `.mjs`, `.cjs` or `.jsx` file and on a Svelte `<script>` without `lang="ts"`.
-  `untested`
+  `src/lib/tooling-config.test.ts::check:ts-only::fails on a tracked .js, .mjs, .cjs or .jsx file and on a Svelte script without lang="ts"`
 - `pnpm run check` runs svelte-check with `strict` and `noUncheckedIndexedAccess`, and `pnpm run lint` runs ESLint
   `strictTypeChecked` with `max-statements` at 40; both must report 0 errors.
-  `untested`
+  `src/lib/tooling-config.test.ts::the static checks::type-check with strict and noUncheckedIndexedAccess, and lint with strictTypeChecked and max-statements at 40`
 - `pnpm run format:check` holds every file to Prettier except the files `.prettierignore` names.
-  `untested`
+  `src/lib/tooling-config.test.ts::the static checks::hold every file to Prettier except what .prettierignore names`
 - `pnpm run test:coverage` fails when coverage of `src/lib` is below 95 statements, 85 branches, 95 functions or 95
   lines; the overview's coverage floor equals the line floor.
-  `untested`
+  `src/lib/tooling-config.test.ts::the static checks::fail coverage of src/lib below 95 statements, 85 branches, 95 functions or 95 lines, the floor the overview shows`
 - Every public page loads in Chromium with status 200, with no page error or console error, no CSP block and no
   serious or critical axe violation.
-  `untested`
+  `src/lib/tooling-config.test.ts::the browser tests::load every public page and fail on a status but 200, a page or console error, or a serious axe violation`
 - The browser tests log in with a signed session cookie and call neither Google nor FMP.
   `untested`
 - The merge gate is the job `test`, which passes only when `static`, `unit` and `e2e` all succeeded.
-  `untested`
+  `src/lib/tooling-config.test.ts::the merge gate::is the job test, which passes only when static, unit and e2e all succeeded`
 - The `static` job runs `check`, `lint`, `format:check`, `check:ts-only`, the feature registry and a production
   dependency audit, and the secret scan on pull requests.
-  `untested`
+  `src/lib/tooling-config.test.ts::the merge gate::runs check, lint, format, ts-only, the feature registry, the production audit and the secret scan in static`
 - The Playwright image tag in `ci.yml` is the `@playwright/test` version that `pnpm-lock.yaml` installs.
   `src/lib/playwright-pin.test.ts::Playwright image pin::finds the installed version and the image in ci.yml`
   `src/lib/playwright-pin.test.ts::Playwright image pin::uses the image of the installed @playwright/test version`
@@ -182,6 +183,6 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - Dependabot is told to skip semver-major updates of `@types/node`.
   `src/lib/node-pin.test.ts::Node LTS pin::keeps Dependabot from proposing a newer @types/node major`
 - `vercel.json` turns off Vercel's deploys of `main`, so production comes only from a release.
-  `untested`
+  `src/lib/tooling-config.test.ts::deploys and docs::turn off Vercel's deploys of main`
 - `pnpm run docs` fails on any TypeDoc warning.
-  `untested`
+  `src/lib/tooling-config.test.ts::deploys and docs::fail the API docs on any TypeDoc warning`

@@ -24,7 +24,7 @@ built, `2026-12-06-client-files-design.md` (format, page, across pages) and `202
 | What is saved | `valuation.json`: the Valuation page's query string (as `valuationHref` writes it, so it holds the KvK `case`) and `industryFrom`. |
 | Reading | On the server, with unpdf, in the Open action. |
 | Writing | In the browser, with pdf-lib, loaded by a dynamic `import()` only when Save is clicked. The PDF never goes back to the server. |
-| Signatures | Not kept. Save removes signature fields. Clients are opened from unsigned extracts only. |
+| Signatures | Not kept. Save removes signature fields. Tested with unsigned extracts and one hand-built signed fixture, never a real signed extract. |
 | The open client | In the page address while on the Client page, and in the tab's `sessionStorage` between pages. |
 | Who may use it | Anyone whose `PAGE_ACCESS` grants `/financials/client` (own permission, apart from Financials and Valuation). |
 | Caching | `private, no-store` from the load. Never in a cached copy of any other page. |
@@ -166,7 +166,8 @@ client stays in a tab whose logout did not run until the tab closes.
   link. A saved client whose KvK number does not match its own extract is also refused; the first spec did not say so.
 - A saved peer that no longer exists is not checked on opening; only the industry is (`industryCheck`). The peer-screen
   ticks are still not saved.
-- A signed extract is still an open question, as in the first spec: only unsigned extracts are opened and tested.
+- A signed extract is still an open question, as in the first spec: no real signed extract is tested, only a hand-built
+  signed fixture.
 - The navigation spec types the menu items as `SideMenuItem` (`MenuItem` from `company-menu.ts` in the code), names the
   header option `mayUseClient` (the `AppHeader` prop is `client`), and says the Industry link carries "the client's
   industries"; the code carries every `industry` value of its query.
@@ -176,17 +177,17 @@ client stays in a tab whose logout did not run until the tab closes.
 - `src/lib/client/*.test.ts`: the file format, saving, writing into a PDF, the session rules, the menu and the opened PDF
   (real pdf-lib and unpdf paths, with small hand-built fixtures, never a real extract).
 - `src/lib/server/client-pdf.test.ts` and `src/routes/financials/client/page.server.test.ts`: opening, refusals, logging,
-  caching.
+  caching, the Save controls as the server draws them, and which files can load pdf-lib.
 - `src/lib/components/site-views.test.ts`: the menu components and the top bar link. `src/lib/nav.test.ts`: `mainLinks`.
 - `e2e/smoke.spec.ts` (Playwright, not cited below): open a plain extract, change settings, Save, reopen the saved PDF.
-- A signed extract has no test: the fixtures are unsigned, and the signature removal is tested only on a hand-built signed
-  file.
+- A real signed extract has no test: opening, saving and reopening a signed one, and the signature removal, are tested
+  only on a hand-built signed file.
 
 ## Out of scope
 
 - Keeping clients on the server, a client list, or keeping client data out of addresses.
 - Peer-screen ticks in the client file.
-- Signed or encrypted extracts: unsigned extracts only; a signed one is untested.
+- Signed or encrypted extracts: a real signed one is untested (only a hand-built signed fixture is).
 - Who may open the page (`2026-12-08-page-access-design.md`) and the valuation itself
   (`2026-12-08-valuation-multiples-design.md`).
 
@@ -244,7 +245,9 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/client/save.test.ts::saveClient::refuses without a client, before touching the PDF`
   `src/lib/client/save.test.ts::saveClient::refuses settings too large for the file format`
   `src/lib/client/save.test.ts::saveClient::passes on the writer's fixed message`
-- Save loads pdf-lib only when it is clicked, and its controls stay disabled until the page has hydrated. `untested`
+- Save loads pdf-lib only when it is clicked, and its controls stay disabled until the page has hydrated.
+  `src/routes/financials/client/page.server.test.ts::Save::loads pdf-lib only when it is clicked: nothing but a dynamic import reaches the PDF writer`
+  `src/routes/financials/client/page.server.test.ts::Save::draws its controls disabled until the page has hydrated`
 - The PDF the client was opened from is kept in the tab's memory only for that client, and is gone once forgotten.
   `src/lib/client/opened.test.ts::the opened PDF::is given back only for the client it was opened as`
   `src/lib/client/opened.test.ts::the opened PDF::is gone once forgotten, and a new one replaces the old`
@@ -284,7 +287,11 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - Use for client sets the industry picked on /industries as the client's, clears the reason and records `from=industries`.
   `src/lib/client/session.test.ts::useIndustry::sets the industry, picked on Industries, and clears the reason`
 - Use for client is shown only to a person who may use the Client page, in the browser, with exactly one industry
-  selected and a named client open, and never on the cached copy. `untested`
+  selected and a named client open, and never on the cached copy.
+  `src/lib/client/session.test.ts::useForClientOf::offers the link only to a person who may use the Client page, with one industry and a named client`
+  `src/lib/client/session.test.ts::useForClientOf::reads the tab only when the person and the selection allow a link`
+  `src/routes/(explore)/industries/page.server.test.ts::industries page::draws Use for client only in the browser, never in the server-rendered page`
+  `src/routes/layout.server.test.ts::root layout load::hides admin and mayUseClient on a request that may be cached`
 - `storeClient` and `forgetClient` send `client-changed` on `window`, not when storage fails and not without a window.
   `src/lib/client/session.test.ts::the client-changed event::is sent after storing and after forgetting`
   `src/lib/client/session.test.ts::the client-changed event::is not sent when storage fails`
@@ -311,7 +318,10 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/nav.test.ts::mainLinks::links Client to the bare Client page and marks it there`
   `src/lib/nav.test.ts::mainLinks::keeps its own copy of the Client address equal to the client module`
   `src/lib/components/site-views.test.ts::AppHeader::shows Client only when the person may use the Client page`
-- Logging out clears the tab's stored client and the kept PDF. `untested`
+- Logging out clears the tab's stored client and the kept PDF.
+  `src/lib/components/site-views.test.ts::AppHeader::clears the tab's client and kept PDF when the logout form is submitted, and only then`
+  `src/lib/client/session.test.ts::storage::stores, loads and forgets the client under one key`
+  `src/lib/client/opened.test.ts::the opened PDF::is gone once forgotten, and a new one replaces the old`
 - The page logs one event, `client_opened`, with only whether the file held saved data, and no name, number or file name.
   `src/routes/financials/client/page.server.test.ts::Open::logs only whether the file held saved data`
 - The page is never cached, and `mayUseClient` reaches a page only on an interactive request, so no cached copy shows Client
@@ -323,4 +333,6 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/server/page-access.test.ts::accessPageOf::gives the Client page its own permission, apart from Financials and Valuation`
   `src/hooks.server.test.ts::handle: page access (ADR-015)::says whether the person may use the Client page, on any page`
   `src/hooks.server.test.ts::handle: page access (ADR-015)::never lets an anonymous visitor use the Client page`
-- Opening a client from a signed KvK extract, and saving into one, is not covered beyond a hand-built signed fixture. `untested`
+- A signed KvK extract (a hand-built fixture with a signature field; no real signed extract is tested) opens as a new
+  client, and a client saved into it reopens with its settings and without the signature field.
+  `src/routes/financials/client/page.server.test.ts::Open::opens a hand-built signed extract, and reopens a client saved into it without its signature field`

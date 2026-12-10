@@ -60,6 +60,32 @@ describe('parseProbeConfig', () => {
 			'attempts must be a positive whole number'
 		]);
 	});
+
+	it('refuses each broken setting with its own message', () => {
+		const refusals: readonly (readonly [unknown, string])[] = [
+			[[], 'the settings must be a JSON object'],
+			[{ ...VALID, extra: 1 }, 'unknown setting extra'],
+			[{ ...VALID, alert: undefined }, 'alert must be true or false'],
+			[{ ...VALID, keep_results: 'yes' }, 'keep_results must be true or false'],
+			[{ ...VALID, base_url: 'example' }, 'base_url must be a URL'],
+			[{ ...VALID, base_url: 'http://example.com' }, 'base_url must use https:'],
+			[{ ...VALID, base_url: 'https://example.com/' }, 'base_url must have no trailing slash, query or fragment'],
+			[{ ...VALID, base_url: 'https://example.com?a=1' }, 'base_url must have no trailing slash, query or fragment'],
+			[{ ...VALID, base_url: 'https://example.com#a' }, 'base_url must have no trailing slash, query or fragment'],
+			[{ ...VALID, pages: [] }, 'pages must be a non-empty list'],
+			[{ ...VALID, pages: ['/?a=1'] }, 'page "/?a=1" must be a path starting with / without a query'],
+			[{ ...VALID, timeout_ms: 0 }, 'timeout_ms must be a positive whole number'],
+			[{ ...VALID, retry_delay_s: -1 }, 'retry_delay_s must be a positive whole number'],
+			[{ ...VALID, attempts: 1.5 }, 'attempts must be a positive whole number'],
+			[{ ...VALID, attempts: 6 }, 'attempts must be at most 5'],
+			[{ ...VALID, slow_ms: 10000 }, 'slow_ms must be below timeout_ms']
+		];
+		for (const [value, error] of refusals) {
+			const parsed = parseProbeConfig(value);
+			expect(parsed.ok ? [] : parsed.errors, error).toContain(error);
+		}
+		expect(parseProbeConfig({ ...VALID, attempts: 5 }).ok).toBe(true);
+	});
 });
 
 describe('isPagePath', () => {
@@ -73,5 +99,11 @@ describe('isPagePath', () => {
 		[3, false]
 	])('%s is %s', (value, expected) => {
 		expect(isPagePath(value)).toBe(expected);
+	});
+
+	it('takes a path that starts with one / and has no query, fragment or space', () => {
+		expect(['/', '/financials', '/financials/client'].filter((p) => !isPagePath(p))).toEqual([]);
+		const refused = ['financials', '//evil.example', '/a?b=1', '/a#b', '/a b', '', 3, null];
+		expect(refused.filter((p) => isPagePath(p))).toEqual([]);
 	});
 });

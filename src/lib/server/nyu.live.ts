@@ -13,17 +13,18 @@ function load(family: Family, regionId: string): Promise<WorkbookData> {
 }
 
 describe('live NYU data', () => {
-	for (const region of REGIONS) {
-		for (const multiple of MULTIPLES) {
-			it(`${multiple.id} resolves for ${region.id}`, async () => {
-				const workbook = await load(multiple.family, region.id);
-				const column = pickColumn(workbook, multiple.column, multiple.group);
+	// one test with a literal title, so a spec can cite it; each pair is checked softly, so a run names every failure
+	it('every multiple resolves in every region', async () => {
+		for (const region of REGIONS) {
+			for (const multiple of MULTIPLES) {
+				const pair = `${multiple.id} for ${region.id}`;
+				const column = pickColumn(await load(multiple.family, region.id), multiple.column, multiple.group);
 				const numeric = [...column.values()].filter((c) => c.value !== null).length;
-				expect(numeric).toBeGreaterThanOrEqual(20);
-				expect(column.has('Total Market')).toBe(true);
-			});
+				expect.soft(numeric, pair).toBeGreaterThanOrEqual(20);
+				expect.soft(column.has('Total Market'), pair).toBe(true);
+			}
 		}
-	}
+	});
 
 	it('default industries exist in the US pe column', async () => {
 		const pe = MULTIPLES.find((m) => m.id === 'pe_trailing')!;

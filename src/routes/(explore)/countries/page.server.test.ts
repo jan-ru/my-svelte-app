@@ -51,4 +51,17 @@ describe('countries loader', () => {
 		expect(gdp.nav.measure).toBe('gdp');
 		expect(gdp.view.total).toBeGreaterThan(5e13);
 	});
+	it('asks for a day of public caching, on an anonymous and an interactive request alike', async () => {
+		for (const interactive of [false, true]) {
+			const setHeaders = vi.fn();
+			await load({
+				url: new URL('http://x.test/countries'),
+				locals: { authed: interactive, interactive },
+				setHeaders
+			} as unknown as Parameters<typeof load>[0]);
+			expect(setHeaders).toHaveBeenCalledWith({
+				'cache-control': 'public, s-maxage=86400, stale-while-revalidate=86400'
+			});
+		}
+	});
 });

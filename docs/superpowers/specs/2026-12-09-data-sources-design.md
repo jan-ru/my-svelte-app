@@ -134,7 +134,7 @@ another's. Callers see plain promises and one error type, `SourceError`; Effect 
 ## The source boundary
 
 - A source module imports the shared shapes (`source-data.ts`), `coerce.ts`, `http.ts` and `source-error.ts`, never
-  another source's module. `source-boundary.test.ts` checks it for each pair of FMP, Yahoo and Eulerpool, and that a
+  another source's module. `source-boundary.test.ts` checks it for each pair of FMP, Yahoo, Eulerpool and NYU, and that a
   file which also runs in the browser imports its types from `source-data.ts` and not from a server module.
 - A view uses one source. `src/lib/source.ts` decides it per ticker (a dot suffix means Yahoo; Eulerpool only when
   asked for) and whether a period exists for it.
@@ -199,8 +199,10 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - Every source failure is one of the shared failures and reaches callers as a `SourceError` of the matching kind, with a
   parser's own `SourceError` kept as it is and its detail kept.
   `src/lib/server/http-effect.test.ts::toSourceError::keeps the detail and the parser’s own error`
-- An HTTP status is sorted the same way for every source: success is no failure, 401 is `config`, 402 and 403 are
-  `plan`, 429 is `limit`, anything else is `unavailable`. `untested`
+- An HTTP status is sorted the same way for FMP and Eulerpool (`statusFailure`): success is no failure, 401 is
+  `config`, 402 and 403 are `plan`, 429 is `limit`, anything else is `unavailable`.
+  `src/lib/server/http.test.ts::statusError::sorts a status the same way for every source that uses it`
+  `src/lib/server/fmp.test.ts::fetchStatement::maps HTTP statuses to error kinds`
 - A request carries the shared timeout, a failure to connect says the source could not be reached without the error's
   text, and a body is capped: a declared length over the cap is refused before reading, a stream that grows past it is
   refused, and a failed read gives a fixed message.
@@ -295,7 +297,9 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/server/insight.test.ts::loadInsight::never shows the text of an unexpected error`
   `src/lib/server/insight.test.ts::insightFetchers::are cached for a day`
 - A source module imports no other source's module, and a file that also runs in the browser takes its types from
-  `source-data`. `untested`
+  `source-data`.
+  `src/lib/server/source-boundary.test.ts::source boundaries::no source module imports another source's module`
+  `src/lib/server/source-boundary.test.ts::source boundaries::a file that also runs in the browser imports its types from source-data and not from a server module`
 - Effect is imported only in the listed source modules, and every listed module does import it.
   `src/lib/server/effect-boundary.test.ts::the Effect boundary::finds Effect in each allowed file, so the scan reads what it should`
   `src/lib/server/effect-boundary.test.ts::the Effect boundary::finds it in no other file under src/ or scripts/`
@@ -319,5 +323,7 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - A Capital IQ ticker maps to a Yahoo symbol or quote link, and to none for an unmapped exchange.
   `src/lib/yahoo.test.ts::yahooQuote::adds the Yahoo suffix for the exchange`
   `src/lib/yahoo.test.ts::yahooQuote::has no quote page for unmapped exchanges, odd symbols or missing tickers`
-- FMP's plan message is cut to 200 characters, and an `apikey=` value in it is replaced. `untested`
-- Caches are in memory per server instance, so each instance fetches again. `untested`
+- FMP's plan message is cut to 200 characters, and an `apikey=` value in it is replaced.
+  `src/lib/server/fmp-effect.test.ts::a failed status::cuts a plan message to 200 characters and replaces an apikey= value in it`
+- Caches are in memory per server instance, so each instance fetches again.
+  `src/lib/server/cache.test.ts::cached::keeps its entries in the memory of one instance, so a fresh module load fetches again`

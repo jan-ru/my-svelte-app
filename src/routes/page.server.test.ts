@@ -8,9 +8,13 @@ const nyu = vi.hoisted(() => ({
 	getComparison: vi.fn()
 }));
 vi.mock('#lib/server/compare', () => nyu);
+vi.mock('$app/state', () => ({ page: { url: new URL('http://x.test/') } }));
 
 import { DEFAULT_SELECTION } from '#lib/params';
+import { render } from 'svelte/server';
 import { load } from './+page.server';
+import Page from './+page.svelte';
+import { withoutComments } from '#lib/testing/rendered';
 
 const INDUSTRIES = [...DEFAULT_SELECTION.industries, 'Steel', 'Banks (Regional)'];
 
@@ -110,5 +114,41 @@ describe('home loader', () => {
 		expect(data.model).toBeNull();
 		expect(setHeaders).toHaveBeenCalledWith({ 'cache-control': 'no-store' });
 		expect(nyu.getComparison).not.toHaveBeenCalled();
+	});
+});
+
+describe('home page', () => {
+	type Renderer = (component: unknown, options: { props: unknown }) => { body: string };
+	const show = async (query: string, interactive: boolean): Promise<string> => {
+		const { data } = await run(query, interactive);
+		const props = { data: { ...data, interactive }, params: {} };
+		return withoutComments((render as unknown as Renderer)(Page, { props }).body);
+	};
+
+	it('shows the login prompt to an anonymous visitor, and the form instead when interactive', async () => {
+		const anonymous = await show('', false);
+		expect(anonymous).toMatch(/class="login-prompt[^"]*" role="note"/);
+		expect(anonymous).toContain('href="/login?from=%2F"');
+		expect(anonymous).not.toContain('<form');
+		const interactive = await show('', true);
+		expect(interactive).not.toContain('login-prompt');
+		expect(interactive).toContain('<form method="GET"');
+	});
+
+	it('asks to pick at least one of each when the selection is empty', async () => {
+		const body = await show('?m=', true);
+		expect(body).toContain('Pick at least one multiple, region and industry.');
+		expect(body).not.toContain('class="panel');
+		expect(await show('', true)).not.toContain('Pick at least one');
+	});
+
+	it('lists each unavailable-data message once in a footnote', async () => {
+		expect(await show('?m=pe_trailing&r=us', true)).not.toContain('Some data is unavailable');
+		nyu.getComparison.mockImplementation(async (selection: Selection) =>
+			comparison(selection, { 'pe_trailing:us': 'Data unavailable: x', 'ev_ebitda:us': 'Data unavailable: x' })
+		);
+		const body = await show('?m=pe_trailing&m=ev_ebitda&r=us', true);
+		const footnote = /<p class="footnote[^"]*" role="status">([^<]*)<\/p>/.exec(body);
+		expect(footnote?.[1]).toBe('Some data is unavailable: Data unavailable: x');
 	});
 });

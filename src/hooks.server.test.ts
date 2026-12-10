@@ -151,6 +151,21 @@ describe('handle: page access (ADR-015)', () => {
 		expect(other.cache).toBe(LOADER_HEADER);
 	});
 
+	it('opens /countries and /industries only with their grant, and gives anyone else the anonymous view', async () => {
+		const routes = ['/(explore)/countries', '/(explore)/industries'];
+		env.PAGE_ACCESS = 'person@example.test=/countries,/industries';
+		for (const route of routes) {
+			const granted = await run(route.replace('/(explore)', ''), { cookies: await signedIn(), route });
+			expect(granted.locals).toMatchObject({ authed: true, interactive: true, denied: false });
+		}
+		env.PAGE_ACCESS = 'person@example.test=/';
+		for (const route of routes) {
+			const denied = await run(route.replace('/(explore)', ''), { cookies: await signedIn(), route });
+			expect(denied.locals).toMatchObject({ authed: false, interactive: false, denied: true });
+			expect(denied.cache).toBe(LOADER_HEADER);
+		}
+	});
+
 	it('covers the paths below a page and leaves uncovered pages open', async () => {
 		env.PAGE_ACCESS = 'person@example.test=/financials';
 		expect((await run('/financials/valuation/template', { cookies: await signedIn() })).locals.authed).toBe(false);

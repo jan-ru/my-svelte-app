@@ -89,6 +89,15 @@ describe('a failed status', () => {
 		expect((error as SourceError).kind).toBe('limit');
 		expect((error as SourceError).message).toBe('FMP rate limit reached');
 	});
+	it('cuts a plan message to 200 characters and replaces an apikey= value in it', async () => {
+		const message = `Not on your plan: https://x.test/y?apikey=OTHERKEY&a=1 ${'x'.repeat(300)}`;
+		const error = await failure(fetchProfile('AAPL', 'K', answer({ 'Error Message': message }, 403)));
+		expect((error as SourceError).kind).toBe('plan');
+		const shown = (error as SourceError).message;
+		expect(shown).toHaveLength(200);
+		expect(shown.startsWith('Not on your plan: https://x.test/y?apikey=***&a=1 x')).toBe(true);
+		expect(said(error)).not.toContain('OTHERKEY');
+	});
 	it('falls back to the status when the body is not FMP’s error', async () => {
 		const error = await failure(fetchProfile('AAPL', 'K', answer({ other: 1 }, 401)));
 		expect((error as SourceError).kind).toBe('config');

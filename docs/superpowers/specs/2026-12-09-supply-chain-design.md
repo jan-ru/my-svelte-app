@@ -118,8 +118,9 @@ environment variables, never committed (AGENTS.md, "Secrets").
 - `src/lib/sheetjs.test.ts` covers the four pure functions with fixed data and no network. One test reads the real
   `package.json`, so a change of the `xlsx` URL to something unparseable fails it.
 - `src/lib/node-pin.test.ts` covers the Node line and the `@types/node` ignore rule in `dependabot.yml`.
-- The script, the workflow, `.gitleaks.toml` and the `typescript` ignore have no unit test. The workflow is exercised by
-  its monthly run, `workflow_dispatch` and `pnpm run check:sheetjs`; the gitleaks step is exercised by CI on each PR.
+- `src/lib/sheetjs-workflow.test.ts` runs the script with a stand-in fetch and the issue step with a stand-in `gh`, and
+  reads `.gitleaks.toml`, the gitleaks step in `ci.yml`, the lockfile and the `typescript` ignore. The workflow is also
+  exercised by its monthly run, `workflow_dispatch` and `pnpm run check:sheetjs`, and the gitleaks step by CI on each PR.
 
 ## Out of scope
 
@@ -165,13 +166,15 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - Dependabot is told to skip `@types/node` major bumps.
   `src/lib/node-pin.test.ts::Node LTS pin::keeps Dependabot from proposing a newer @types/node major`
 - Dependabot also skips TypeScript major bumps, until svelte-check lists TypeScript 7 as a peer.
-  `untested`
+  `src/lib/sheetjs-workflow.test.ts::supply-chain settings::keep Dependabot from proposing a TypeScript major while svelte-check does not list TypeScript 7 as a peer`
 - The monthly workflow opens an issue titled `ISSUE_TITLE`, or comments on the open one, only when `needed` is true; it
   fails the run when a source cannot be read.
-  `untested`
+  `src/lib/sheetjs-workflow.test.ts::the monthly SheetJS check::says an issue is needed, with its title, only when there is something to do`
+  `src/lib/sheetjs-workflow.test.ts::the monthly SheetJS check::opens an issue with that title, or comments on the one still open`
+  `src/lib/sheetjs-workflow.test.ts::the monthly SheetJS check::fails the run when a source cannot be read`
 - The lockfile pins the tarball's `integrity` hash, so `pnpm install --frozen-lockfile` refuses a changed download.
-  `untested`
+  `src/lib/sheetjs-workflow.test.ts::supply-chain settings::pin the SheetJS tarball by its integrity hash in the lockfile, and install with --frozen-lockfile`
 - Every pull request's added commits are scanned by gitleaks with `.gitleaks.toml`, and any finding fails `test`.
-  `untested`
+  `src/lib/sheetjs-workflow.test.ts::supply-chain settings::scan every pull request's added commits with gitleaks in the static job, which test needs`
 - Each allowlist in `.gitleaks.toml` carries a `description` that says why its matches are not secrets.
-  `untested`
+  `src/lib/sheetjs-workflow.test.ts::supply-chain settings::give every gitleaks allowlist a description of why its matches are not secrets`

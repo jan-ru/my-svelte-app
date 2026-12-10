@@ -1,0 +1,179 @@
+// The build, test and CI settings read as data, and the small scripts and shell steps among them run: what the merge
+// gate and the checks hold the repository to.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { getFileInfo } from 'prettier';
+import { afterEach, describe, expect, it } from 'vitest';
+import config from '../../vitest.config.ts';
+import { COVERAGE_FLOOR_LINES } from './overview/quality.ts';
+
+const root = path.join(import.meta.dirname, '../..');
+const read = (file: string): string => readFileSync(path.join(root, file), 'utf8');
+const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+const ci = read('.github/workflows/ci.yml');
+
+/** The text of a job in ci.yml, from its name to the next job. */
+function job(name: string): string {
+	const start = ci.indexOf(`\n  ${name}:\n`);
+	if (start === -1) throw new Error(`no job ${name}`);
+	const next = ci.slice(start + 1).search(/\n {2}[\w-]+:\n/);
+	return next === -1 ? ci.slice(start) : ci.slice(start, start + 1 + next);
+}
+
+let dir = '';
+afterEach(() => {
+	if (dir) rmSync(dir, { recursive: true, force: true });
+	dir = '';
+});
+
+describe('check:ts-only', { timeout: 60_000 }, () => {
+	/** Runs the script in a fresh repository holding `files`, all tracked. */
+	function checkTsOnly(files: Record<string, string>): { status: number | null; stderr: string } {
+		dir = mkdtempSync(path.join(tmpdir(), 'ts-only-'));
+		const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, stdio: 'ignore' });
+		git('init', '-q');
+		for (const [file, text] of Object.entries(files)) {
+			mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+			writeFileSync(path.join(dir, file), text);
+		}
+		git('add', '-A');
+		const run = spawnSync(process.execPath, [path.join(root, 'scripts/check-no-js.ts')], {
+			cwd: dir,
+			encoding: 'utf8'
+		});
+		rmSync(dir, { recursive: true, force: true });
+		dir = '';
+		return { status: run.status, stderr: run.stderr };
+	}
+
+	it('fails on a tracked .js, .mjs, .cjs or .jsx file and on a Svelte script without lang="ts"', () => {
+		expect(pkg.scripts['check:ts-only']).toBe('node scripts/check-no-js.ts');
+		const fine = { 'a.ts': '', 'B.svelte': '<script lang="ts"></script>\n<script module lang=\'ts\'></script>' };
+		expect(checkTsOnly(fine).status).toBe(0);
+		for (const file of ['x.js', 'src/x.mjs', 'x.cjs', 'x.jsx']) {
+			const run = checkTsOnly({ ...fine, [file]: '' });
+			expect({ file, status: run.status }).toEqual({ file, status: 1 });
+			expect(run.stderr).toContain(`${file}: JavaScript file`);
+		}
+		const plain = checkTsOnly({ ...fine, 'C.svelte': '<script>\n</script>' });
+		expect(plain.status).toBe(1);
+		expect(plain.stderr).toContain('C.svelte: <script> is missing lang="ts"');
+	});
+});
+
+describe('the static checks', () => {
+	it('type-check with strict and noUncheckedIndexedAccess, and lint with strictTypeChecked and max-statements at 40', () => {
+		const tsconfig = read('tsconfig.json');
+		expect(tsconfig).toMatch(/"strict": true/);
+		expect(tsconfig).toMatch(/"noUncheckedIndexedAccess": true/);
+		expect(pkg.scripts.check).toMatch(/svelte-check --tsconfig \.\/tsconfig\.json$/);
+		const eslint = read('eslint.config.ts');
+		expect(eslint).toMatch(/^\s*ts\.configs\.strictTypeChecked,$/m);
+		expect(eslint).toContain("'max-statements': ['error', 40]");
+		expect(pkg.scripts.lint).toMatch(/ eslint .* \.$/);
+		// a step without continue-on-error fails the job on any error it reports
+		expect(job('static')).toMatch(/- id: check\n\s+run: pnpm run check\n\s+- id: lint\n\s+run: pnpm run lint\n/);
+		expect(job('static')).not.toMatch(/continue-on-error/);
+	});
+
+	it('hold every file to Prettier except what .prettierignore names', async () => {
+		expect(pkg.scripts['format:check']).toBe('prettier --check .');
+		const ignorePath = path.join(root, '.prettierignore');
+		const ignored = async (file: string) => (await getFileInfo(path.join(root, file), { ignorePath })).ignored;
+		const named = read('.prettierignore')
+			.split('\n')
+			.filter((line) => line.trim() !== '' && !line.startsWith('#'))
+			.map((line) => (line.endsWith('/') ? `${line}x.ts` : line.replaceAll('*', 'README')));
+		expect(named.length).toBeGreaterThan(10);
+		for (const file of named) expect({ file, ignored: await ignored(file) }).toEqual({ file, ignored: true });
+		for (const file of ['src/lib/at.ts', 'src/routes/+layout.svelte', 'vercel.json', '.github/workflows/ci.yml'])
+			expect({ file, ignored: await ignored(file) }).toEqual({ file, ignored: false });
+	});
+
+	it('fail coverage of src/lib below 95 statements, 85 branches, 95 functions or 95 lines, the floor the overview shows', () => {
+		const coverage = config.test?.coverage as { include?: string[]; thresholds?: Record<string, number> } | undefined;
+		expect(coverage?.include).toEqual(['src/lib/**/*.ts']);
+		expect(coverage?.thresholds).toEqual({ statements: 95, branches: 85, functions: 95, lines: 95 });
+		expect(COVERAGE_FLOOR_LINES).toBe(coverage?.thresholds?.lines);
+		expect(pkg.scripts['test:coverage']).toMatch(/vitest run --coverage$/);
+		expect(job('unit')).toMatch(/run: pnpm run test:coverage /);
+	});
+});
+
+describe('the browser tests', () => {
+	const smoke = read('e2e/smoke.spec.ts');
+
+	it('load every public page and fail on a status but 200, a page or console error, or a serious axe violation', () => {
+		// the public pages are the ISR-cached ones, which use isrConfig
+		const routes = readdirSync(path.join(root, 'src/routes'), { recursive: true, encoding: 'utf8' })
+			.filter((file) => file.endsWith('+page.server.ts'))
+			.filter((file) => read(path.join('src/routes', file)).includes('isrConfig'))
+			.map((file) => `/${path.dirname(file).replace(/\\/g, '/')}`.replace(/\/\([^)]+\)/g, '').replace(/^\/\.$/, '/'))
+			.sort();
+		const listed = /const PUBLIC_PAGES = \[([^\]]*)\]/.exec(smoke)?.[1] ?? '';
+		const pages = [...listed.matchAll(/'([^'?]+)[^']*'/g)].map((m) => m[1] ?? '');
+		expect([...new Set(pages)].sort()).toEqual(routes);
+		const loop = smoke.slice(smoke.indexOf('for (const path of PUBLIC_PAGES)'));
+		expect(loop).toMatch(/const errors = watchErrors\(page\);/);
+		expect(loop).toMatch(/expect\(response\?\.status\(\)\)\.toBe\(200\);/);
+		expect(loop).toMatch(/await expectAccessible\(page\);\n\s+expect\(errors\)\.toEqual\(\[\]\);/);
+		expect(smoke).toMatch(/page\.on\('pageerror'/);
+		expect(smoke).toMatch(/message\.type\(\) === 'error'/);
+		expect(smoke).toMatch(/v\.impact === 'serious' \|\| v\.impact === 'critical'/);
+		expect(read('playwright.config.ts')).toMatch(/projects: \[\{ name: 'chromium'/);
+	});
+});
+
+describe('the merge gate', { timeout: 60_000 }, () => {
+	it('is the job test, which passes only when static, unit and e2e all succeeded', () => {
+		const gate = job('test');
+		expect(gate).toMatch(/if: always\(\)\n\s+needs: \[static, unit, e2e\]\n/);
+		const script = gate
+			.slice(gate.indexOf('run: |') + 'run: |'.length)
+			.split('\n')
+			.filter((l) => l.startsWith('          '))
+			.map((l) => l.slice(10))
+			.join('\n');
+		const passes = (STATIC: string, UNIT: string, E2E: string) =>
+			spawnSync('bash', ['-e', '-c', script], { env: { ...process.env, STATIC, UNIT, E2E } }).status === 0;
+		expect(passes('success', 'success', 'success')).toBe(true);
+		for (const other of ['failure', 'cancelled', 'skipped']) {
+			expect(passes(other, 'success', 'success'), `static ${other}`).toBe(false);
+			expect(passes('success', other, 'success'), `unit ${other}`).toBe(false);
+			expect(passes('success', 'success', other), `e2e ${other}`).toBe(false);
+		}
+	});
+
+	it('runs check, lint, format, ts-only, the feature registry, the production audit and the secret scan in static', () => {
+		const runs = [...job('static').matchAll(/^\s+(?:- )?run: (.+)$/gm)].map((m) => m[1]);
+		expect(runs).toEqual(
+			expect.arrayContaining([
+				'pnpm run check',
+				'pnpm run lint',
+				'pnpm run format:check',
+				'pnpm run check:ts-only',
+				'python3 .control-tower/scripts/features.py --root .',
+				'pnpm audit --prod --audit-level high'
+			])
+		);
+		expect(job('static')).toMatch(
+			/if: github.event_name == 'pull_request'\n\s+uses: jan-ru\/.github\/actions\/gitleaks@/
+		);
+	});
+});
+
+describe('deploys and docs', () => {
+	it("turn off Vercel's deploys of main", () => {
+		const vercel = JSON.parse(read('vercel.json')) as { git?: { deploymentEnabled?: Record<string, boolean> } };
+		expect(vercel.git?.deploymentEnabled).toEqual({ main: false });
+	});
+
+	it('fail the API docs on any TypeDoc warning', () => {
+		const typedoc = JSON.parse(read('typedoc.json')) as { treatWarningsAsErrors?: boolean };
+		expect(typedoc.treatWarningsAsErrors).toBe(true);
+		expect(pkg.scripts.docs).toMatch(/&& typedoc$/);
+		expect(read('.github/workflows/docs.yml')).toContain('run: pnpm run docs');
+	});
+});

@@ -223,7 +223,8 @@ jan-ru/control-tower checks the file against OSV on every collection (its ADR-00
 - `src/lib/metrics.test.ts` and `src/lib/lighthouse.test.ts`: the report parsers, `buildMetrics`, the comparison and
   its Markdown and table renderings.
 - The scripts (`build-overview.ts`, `build-metrics.ts`, `lighthouse-report.ts`, `release-notes.ts`,
-  `release-lighthouse.ts`) and the workflow have no unit tests. The PDF is not compared byte for byte; a release PR's
+  `release-lighthouse.ts`) have no unit tests; `src/lib/overview/release-workflow.test.ts` reads the workflow and runs
+  its `plan` step with bash. The PDF is not compared byte for byte; a release PR's
   preview artifact is read by hand before the merge.
 - `src/lib/overview/quality.test.ts` keeps `COVERAGE_FLOOR_LINES` equal to the floor in `vitest.config.ts`.
 
@@ -346,10 +347,10 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/lighthouse.test.ts::lighthouseTable (the PDF quality page)::says so when no earlier release has scores, and is empty when the tag measured none`
 - A tag push publishes, a pull request builds a preview only, a manual run publishes only with `dry_run` off, and a tag
   that is not `YYYY.0M.0D` fails.
-  `untested`
+  `src/lib/overview/release-workflow.test.ts::release-assets.yml::publishes a tag push, previews a pull request, publishes a manual run only with dry_run off, and fails a tag that is not YYYY.0M.0D`
 - The workflow builds the PDF, `metrics.json`, `lighthouse.json` and `sbom.cdx.json` at the tag even when a check or
   test is red, and the shared `release` workflow attaches them to a full release only after `build` succeeds.
-  `untested`
+  `src/lib/overview/release-workflow.test.ts::release-assets.yml::builds the assets at the tag even when a check or test fails, and releases them only after build succeeds`
 - The SBOM covers every dependency, is kept only when it is a CycloneDX document with components, and a failure leaves
   it out without stopping the release.
-  `untested`
+  `src/lib/overview/release-workflow.test.ts::release-assets.yml::keeps the SBOM of every dependency only when it is a CycloneDX document with components, and goes on without it`

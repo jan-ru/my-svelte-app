@@ -130,7 +130,9 @@ The link opens in a new tab (`rel="noopener noreferrer"`). No quote is fetched; 
 
 - `src/lib/companies.test.ts`: the filters, the counts, paging, the symbol and link rules, the preview and the link
   builders, on a small fixture.
-- `src/routes/(explore)/companies/page.server.test.ts`: the loader against the real file, anonymous and interactive.
+- `src/routes/(explore)/companies/page.server.test.ts`: the loader against the real file, anonymous and interactive, and the
+  page rendered from what it returns.
+- `src/lib/companies-build.test.ts`: `build-companies.ts` run on a small workbook in a temporary directory.
 - `src/lib/quote.test.ts`: the quote link order.
 - `src/lib/data.test.ts`: the shape and indexes of the generated `companies.json`.
 - `src/lib/server/access.test.ts` and `src/hooks.server.test.ts`: the cache config, the query rule and the headers.
@@ -221,6 +223,13 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - A login from `/companies` returns to it with its query.
   `src/lib/return-path.test.ts::returnPath::keeps the query string of an allow-listed page`
   `src/lib/return-path.test.ts::loginHref and logoutAction::carry an allow-listed page back`
-- `build-companies.ts` turns the NYU sheet into the dictionary-coded file described above. `untested`
+- `build-companies.ts` turns the NYU sheet into the dictionary-coded file described above.
+  `src/lib/companies-build.test.ts::build-companies::dictionary-codes the sheet into companies.json, sorted by name, with cleaned text and SIC codes`
+  `src/lib/companies-build.test.ts::build-companies::fails without a "By industry" sheet`
 - The page shows the login prompt, the filter form, the reset button, the SIC note, the status line, the *multiples*
-  links and the pager as described above. `untested`
+  links and the pager as described above.
+  `src/routes/(explore)/companies/page.server.test.ts::companies page::shows anonymous visitors the login prompt instead of the form, with plain cells and no multiples links`
+  `src/routes/(explore)/companies/page.server.test.ts::companies page::gives the form, and Reset filters only once a filter is set`
+  `src/routes/(explore)/companies/page.server.test.ts::companies page::names an active SIC code with its title, keeps it in the form and links to the list without it`
+  `src/routes/(explore)/companies/page.server.test.ts::companies page::writes the status line with the counts and the page, or says the industry is unknown`
+  `src/routes/(explore)/companies/page.server.test.ts::companies page::links each industry to its multiples, and pages with Next and Previous that keep the filters`
