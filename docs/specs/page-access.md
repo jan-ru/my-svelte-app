@@ -1,9 +1,6 @@
 # Page access per person, and the Settings page
 
-- **Date:** 2026-12-08
-- **Status:** written after the fact; describes the code as it is at release 2026.12.08
-- **Issue:** #186
-- **Decision record:** ADR-015 (extends ADR-014)
+Decision records: ADR-015 (extends ADR-014). Signing in itself is in [login](login.md).
 
 ## Goal
 
@@ -14,7 +11,7 @@ administrator a page that shows the rules in force and writes the new value to p
 
 | Question | Decision |
 |---|---|
-| Who can sign in | Unchanged: Google-verified addresses on `ALLOWED_EMAILS` (ADR-014). |
+| Who can sign in | Google-verified addresses on `ALLOWED_EMAILS` (ADR-014). |
 | Who is an admin | Addresses on `ADMIN_EMAILS`. An admin must also be on `ALLOWED_EMAILS` to sign in. |
 | What others may use | `PAGE_ACCESS`; unset or unreadable grants nothing. |
 | Where the rules are stored | Only in those environment variables. The app writes nothing; a change takes a redeploy. |
@@ -55,7 +52,7 @@ administrator a page that shows the rules in force and writes the new value to p
 
 | Local | Meaning |
 |---|---|
-| `authed` | Signed in and may use this page. Every existing check (loaders, `interactive`, downloads) follows it unchanged. |
+| `authed` | Signed in and may use this page. Every check (loaders, `interactive`, downloads) follows it. |
 | `denied` | Signed in but not allowed this page. Financials, Valuation and Client then show "Your account does not have access to this page. Ask an administrator." instead of the login prompt. |
 | `admin` | The person is an admin. The layout passes it on only for an interactive request, so the Settings link never appears in a cached page. |
 | `mayUseClient` | The person may use `/financials/client`, checked against that fixed route; used for *Use for client* on /industries. |

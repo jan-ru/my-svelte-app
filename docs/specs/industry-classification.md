@@ -1,8 +1,5 @@
 # Industry classification (`/classification`, "Find Industry")
 
-- **Date:** 2026-12-08
-- **Status:** written after the fact; describes the code as it is at release 2026.12.08
-- **Issues:** #132 (NACE), the crosswalk build in `docs/crosswalk.md`
 - **Decision records:** ADR-003 (public pages, login unlocks), ADR-006 (typed generated JSON)
 
 ## Goal
@@ -15,7 +12,7 @@ SBI 2025 classes it most likely covers. The result is a guide, not an official m
 
 | Question | Decision |
 |---|---|
-| Data | One generated file, `src/lib/data/crosswalk.json` (`pnpm run build:crosswalk`), never edited by hand. The page reads it on the server only. |
+| Data | One generated file, `src/lib/data/crosswalk.json` (`pnpm run build:crosswalk`, described in `docs/crosswalk.md`), never edited by hand. The page reads it on the server only. |
 | Chain | SBI 2025 → NACE Rev. 2.1 (same four digits) → NACE Rev. 2 / SBI 2008 → ISIC Rev. 4 → ISIC Rev. 3.1 → NAICS 2002 → SIC 1987 → Damodaran industry. |
 | Weights | Forward: company counts per Damodaran industry over every SIC code reached. Reverse: an industry's companies, split evenly at every one-to-many hop. |
 | Who may search | Signed-in people with access to `/classification`. Anonymous visitors see the cached page with both tabs and the explanations, and a login prompt in place of the search. |
@@ -131,4 +128,4 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 
 - An official NACE Rev. 2 to ISIC Rev. 4 correspondence (the build matches by code, see `docs/crosswalk.md`).
 - English NACE Rev. 2 titles.
-- The `/companies` list itself, which has no spec yet.
+- The `/companies` list itself ([companies](companies.md)).

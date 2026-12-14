@@ -1,13 +1,7 @@
 # One company's financials, prices, profile, news and peers (`/financials`)
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #25 (the page), #32 (Yahoo), #64 (Ratios, Estimates, Earnings, Peers), #99 (Eulerpool), #101 (Supply
-  chain), #122 (shared Company menu), #126 (segmented controls), #131 (condensed balance sheet), #134 (heading), #135
-  (tabs a source cannot show), #230 (providers and standard models)
-- **Decision record:** ADR-004 (private, never cached publicly), ADR-005 (a view never mixes data sources); ADR-014
-  and ADR-015 for the login and page access. An older spec, `2026-10-25-financials-page-design.md`, covers the first
-  version of the page.
+- **Decision records:** ADR-004 (private, never cached publicly), ADR-005 (a view never mixes data sources); ADR-014
+  and ADR-015 for the login and page access.
 
 ## Goal
 
@@ -16,10 +10,9 @@ statement, balance sheet and cash flow statement, and tabs for ratios, estimates
 the share price and the company profile. The page is for signed-in people only and is never cached publicly.
 
 This spec covers the page, its URL, the choice of source, the tab loaders and the views. The fetchers behind them (FMP,
-Yahoo, Eulerpool, their caches, Effect and error text) are in the data-sources spec,
-`2026-12-09-data-sources-design.md`. The valuation page is in `2026-12-08-valuation-multiples-design.md`, the Client
-page in `2026-12-06-client-files-design.md` and `2026-12-09-client-navigation-design.md`, and who may open a page in
-`2026-12-08-page-access-design.md`. Sign in with Google is in `2026-11-26-google-sign-in-design.md`.
+Yahoo, Eulerpool, their caches, Effect and error text) are in [data sources](data-sources.md). The valuation page is
+in [valuation](valuation.md), the Client page and its menu in [client](client.md), who may open a page in
+[page access](page-access.md), and sign in with Google in [login](login.md).
 
 ## Decisions
 
@@ -45,8 +38,8 @@ page in `2026-12-06-client-files-design.md` and `2026-12-09-client-navigation-de
 - `parseSymbol` (`src/lib/symbol.ts`) upper-cases and trims, accepts letters, digits, dots, dashes and a leading caret
   up to 15 characters, and rejects anything that could change a URL.
 - The ticker form carries every other parameter, `source` included, so a new ticker keeps the view's settings; a source
-  that does not serve the new ticker falls back through `resolveSource` (a decision in #33).
-- An old `?from=` link is answered with a redirect to `/login`, which returns to the page (`loginHref`).
+  that does not serve the new ticker falls back through `resolveSource`.
+- A `?from=` link is answered with a redirect to `/login`, which returns to the page (`loginHref`).
 - A logged-in browser that lost the bypass cookie gets it back from the loader (`bypassToRestore`), so the public pages
   are interactive again.
 
@@ -55,7 +48,7 @@ page in `2026-12-06-client-files-design.md` and `2026-12-09-client-navigation-de
 `TABS` lists them in menu order: Financials, Ratios, Estimates, Earnings, Peers, Supply chain (test), News, Stock
 Price, Company Data. The vertical Company menu (`company-menu.ts`, `SideMenu`) shows them for the same ticker, then a
 last entry, Valuation, which opens `/financials/valuation` with the ticker and the source asked for. The Client menu
-above it is described in the client-navigation spec.
+above it is described in [client](client.md).
 
 `TAB_LOADERS` in `src/lib/server/financials.ts` is typed over every tab, so a tab added to `TABS` does not compile
 until it has a loader. A loader returns one `FinancialsView` state (`ready`, `peers`, `supply`, `profile`, `news`,
@@ -81,7 +74,7 @@ US ticker" are added only when every other provider is US only.
 - `PROVIDERS` declares each source's label, full name, website, key variable, whether it serves US listings only, and
   the standard models it serves. The source switch, the menu, the messages and `offeredSources` are derived from it. It
   is browser-safe because the menu and the switch also run in the browser. The server side of the same declaration is
-  in the data-sources spec.
+  in [data sources](data-sources.md).
 - `isUsListing`: a ticker without a dot is a US listing. A share class uses a dash (`BRK-B`), so a dot is an exchange
   suffix (`ABN.AS`).
 - `resolveSource(requested, symbol)`: `eulerpool` when asked for, whatever the ticker; otherwise Yahoo for a ticker
@@ -205,11 +198,11 @@ Marked "test" in the tab and on the page: an experiment that may change or go aw
 
 ## Out of scope
 
-- The fetchers, caches and the Effect and source boundaries: the data-sources spec.
-- Valuation, case mode and Eulerpool's fair value and quality score: the valuation spec. They sit under `/financials`
+- The fetchers, caches and the Effect and source boundaries: [data sources](data-sources.md).
+- Valuation, case mode and Eulerpool's fair value and quality score: [valuation](valuation.md). They sit under `/financials`
   but are separate pages with their own permission.
-- The Client page and the Client menu: the client specs.
-- Sign in with Google, the session and page access: the sign-in and page-access specs.
+- The Client page and the Client menu: [client](client.md).
+- Sign in with Google, the session and page access: [login](login.md) and [page access](page-access.md).
 - Live prices, intraday data, currency conversion and TTM for FMP or Eulerpool.
 
 ## Behaviour

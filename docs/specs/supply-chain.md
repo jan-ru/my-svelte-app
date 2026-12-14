@@ -3,11 +3,7 @@
 `src/lib/sheetjs.ts`, `scripts/check-sheetjs.ts`, `.github/workflows/check-sheetjs.yml`, `.gitleaks.toml`,
 `.github/dependabot.yml`
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #222 (SheetJS check), #169 (gitleaks), #249 (shared actions from jan-ru/.github), #196 (Dependabot
-  schedule), #59 and #41 (Node pin, `@types/node`)
-- **Decision record:** ADR-009 (Node LTS pin); jan-ru/control-tower ADR-0011 (secret scanning)
+- **Decision records:** ADR-009 (Node LTS pin); jan-ru/control-tower ADR-0011 (secret scanning)
 
 ## Goal
 
@@ -19,7 +15,7 @@ the Node line.
 
 | Question | Decision |
 |---|---|
-| Where `xlsx` comes from | `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz` in `package.json`. SheetJS stopped publishing to npm after 0.18.5 and the npm copy has known advisories. |
+| Where `xlsx` comes from | `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz` in `package.json`. SheetJS publishes nothing to npm after 0.18.5, and the npm copy has known advisories. |
 | Who watches it | Not Dependabot, which cannot read the CDN. `check-sheetjs.yml` does, monthly. |
 | What a changed download does | The lockfile pins the tarball's `integrity` hash, so `pnpm install --frozen-lockfile` refuses it. |
 | What the check does when something is found | Opens an issue, or comments on the one still open. It never opens a pull request and never upgrades. |

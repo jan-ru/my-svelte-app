@@ -1,11 +1,6 @@
 # Compare Damodaran industry figures (the home page, `/`)
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #194 (chips and the chart/table switch), #195 (the public `v` parameter), #106 and #111 (grid and render
-  tests), #240 (no upstream text on the page), #223 (logging); the page itself predates the issue tracker
-- **Decision record:** ADR-001, ADR-002, ADR-003 (clarified for `v`), ADR-016; first design in
-  `2026-10-24-home-page-design.md`
+Decision records: ADR-001, ADR-002, ADR-003 (including the public `v` parameter), ADR-016.
 
 ## Goal
 
@@ -26,7 +21,7 @@ It does not cover the pages that reuse the catalog (Valuation uses the multiples
 | Who may change the view | Only a signed-in, interactive request. An anonymous request may change the display (`v`) and nothing else (ADR-003). |
 | Rendering | Server-rendered; hand-written SVG, no chart library. The forms and links work without JavaScript. |
 | Failure | A workbook that fails marks only its bars. The page keeps the rest and is not cached. |
-| Upstream text | The NYU source never lets a URL or a library's error text reach the page (ADR-016, #240). |
+| Upstream text | The NYU source never lets a URL or a library's error text reach the page (ADR-016). |
 
 ## The data source (`server/nyu.ts`, `server/compare.ts`, `catalog.ts`)
 

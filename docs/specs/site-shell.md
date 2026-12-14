@@ -5,14 +5,8 @@ Paths: `src/app.html`, `src/routes/+layout.svelte`, `src/routes/+layout.server.t
 `src/lib/at.ts`, `src/lib/plural.ts`, `src/lib/icons.ts`, `src/lib/table.ts`, and the components `AppHeader`,
 `SiteFooter`, `SideLayout`, `SideMenu`, `Callout`, `DataTable`, `Icon` and `ErrorMessage` in `src/lib/components/`.
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #62 (footer), #108 (Horizon grid), #109 (menubar wraps on a phone), #114 (shell tokens), #121 (About
-  menu), #122 (Company menu), #125 (Callout), #127 (AppHeader), #185 (About on Horizon cards), #192 (Explore first,
-  About and Settings on the right), #110 and #258 (Client in the top bar)
-- **Decision record:** none of its own. It rests on ADR-002 (the URL is the state), ADR-003 (public pages are cached,
-  login unlocks) and ADR-015 (page access). The Client menu is in
-  `docs/superpowers/specs/2026-12-09-client-navigation-design.md`.
+Decision records: none of its own. It rests on ADR-002 (the URL is the state), ADR-003 (public pages are cached,
+login unlocks) and ADR-015 (page access). The Client menu is in [client](client.md).
 
 ## Goal
 
@@ -27,7 +21,7 @@ without JavaScript and must never put something per person into a page that is c
 | What the root layout loads | Three flags from `locals`: `interactive`, `admin` and `mayUseClient`. |
 | Per-person flags in cached pages | `admin` and `mayUseClient` are passed on only when `interactive` is true, so the cached public copy never shows Settings or Client. |
 | Who is "logged in" in the bar | `interactive`, which is `locals.authed` for the page (signed in and allowed this page), not merely a session cookie. |
-| Top bar versus side menu | The bar holds sections, the side menu the pages within one (#110). |
+| Top bar versus side menu | The bar holds sections, the side menu the pages within one. |
 | Menu data | Pure functions and constants in `nav.ts`; the components only draw what they are given. |
 | Client-side routing for Log in | The Log in link carries `data-sveltekit-reload`, a full page load. |
 | Error text | The error page shows a safe message and a reference, never an upstream message (see `error-view.ts`). |
@@ -37,7 +31,7 @@ without JavaScript and must never put something per person into a page that is c
 ## The root layout
 
 `src/routes/+layout.server.ts` returns `{ interactive, admin, mayUseClient }` from `locals`, set by `hooks.server.ts`
-(see `docs/superpowers/specs/2026-12-08-page-access-design.md`):
+(see [page access](page-access.md)):
 
 - `interactive` is `locals.interactive`.
 - `admin` is `locals.admin && locals.interactive`.
@@ -83,7 +77,7 @@ One `<nav aria-label="Main">`, with no JavaScript needed:
   cookie and redirect back, which client-side routing would not re-render. On `/login` itself it links to `here`.
 
 `here` is `pathname + search`, so a selection or ticker survives the round trip. `loginHref` and `logoutAction` are in
-`src/lib/return-path.ts` (see `docs/superpowers/specs/2026-11-26-google-sign-in-design.md`). The bar is one 44px row on
+`src/lib/return-path.ts` (see [login](login.md)). The bar is one 44px row on
 a desktop and wraps on a phone, each row staying a 44px touch target (`--shell-header-height`).
 
 `SiteFooter.svelte` shows static text only, so it never varies a cached page: the four data sources as links, About and
@@ -93,7 +87,7 @@ unofficial and may be delayed.
 ## The side menus
 
 `SideLayout.svelte` is the one frame for a page with a vertical menu. It renders `<div class="frame grid-page grid">`
-with an `<aside>` (the `menu` snippet) and a `<div class="content">` (the page), on the Horizon grid (#108):
+with an `<aside>` (the `menu` snippet) and a `<div class="content">` (the page), on the Horizon grid:
 
 | Size | Columns | Menu | Content |
 |---|---|---|---|
@@ -113,8 +107,8 @@ link: it is a greyed `<span aria-disabled="true">` with the reason as its `title
 menu is `ClientMenu`, which draws only in the browser and only while a client is open, above a `SideMenu` labelled
 "Explore" with the current page marked by an exact path match. `ClientMenu` gets
 `mayUseClient={page.data.mayUseClient === true}` from the root layout's data. The Client menu itself is described in
-`docs/superpowers/specs/2026-12-09-client-navigation-design.md`. Financials, Valuation and Client have their own
-layouts, described in the Financials and Client specs; they use the same `SideLayout` and `SideMenu`.
+[client](client.md). Financials, Valuation and Client have their own
+layouts, described in [financials](financials.md) and [client](client.md); they use the same `SideLayout` and `SideMenu`.
 
 ## The About page (`src/routes/about/`)
 
@@ -193,8 +187,8 @@ keep upstream text out of it (ADR-004, `docs/logging.md`).
 ## Out of scope
 
 - The pages' own content, apart from About.
-- The Client menu (client navigation spec) and the Financials company menu (Financials spec).
-- Login, sessions and page access (Google sign-in and page-access specs).
+- The Client menu ([client](client.md)) and the Financials company menu ([financials](financials.md)).
+- Login, sessions and page access ([login](login.md) and [page access](page-access.md)).
 - Design tokens and the grid CSS (`docs/horizon-tokens.md`).
 - Dark mode, language switching and a mobile menu button: the bar wraps instead.
 

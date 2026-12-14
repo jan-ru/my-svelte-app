@@ -1,9 +1,6 @@
 # The Client page: a client's settings kept inside its KvK PDF (`/financials/client`)
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #110 (menus); built in #251 (format), #252 (page), #253 (across pages) and #258 (navigation)
-- **Decision record:** ADR-017 (extends ADR-014 and ADR-015)
+- **Decision records:** ADR-017 (extends ADR-014 and ADR-015)
 
 ## Goal
 
@@ -11,10 +8,7 @@ Work for one client: take its KvK extract (*uittreksel Handelsregister*), keep e
 place, save that into a file the analyst keeps, and bring it back later. The server stores nothing; the file is the
 client's own KvK PDF with one embedded attachment, `valuation.json`.
 
-This spec describes what the code does now. It replaces two design specs that were written before the feature was
-built, `2026-12-06-client-files-design.md` (format, page, across pages) and `2026-12-09-client-navigation-design.md`
-(top bar and menu); "Where the code moved" lists the differences. The Valuation page itself is in
-`2026-12-08-valuation-multiples-design.md`, and who may open the page in `2026-12-08-page-access-design.md`.
+The Valuation page itself is in [valuation](valuation.md), and who may open the page in [page access](page-access.md).
 
 ## Decisions
 
@@ -77,8 +71,8 @@ fails with 400, the data error, and a *Start fresh from the extract* link to tha
 - The load sets `cache-control: private, no-store`, restores the bypass cookie as the other private pages do, and parses
   the address with `parseValuationNav` against the NYU industry list. The industry named in the address is kept as it is
   (`savedIndustry`), so Save never erases one the list cannot confirm; `industryCheck` is `ok`, `gone` ("no longer
-  available") or `unchecked` ("could not be checked", when the list did not load). Someone without access gets no client
-  and no case view.
+  available") or `unchecked` ("could not be checked", when the list did not load). Only the industry is checked: a saved
+  peer that no longer exists is not checked on opening. Someone without access gets no client and no case view.
 - The summary lists the KvK number, SBI activities (main marked), industry and how it was chosen, figures, peers,
   multiples and region, with a link to change them on the Valuation page, and *Close client*.
 - *Not saved yet* shows while the stored client differs from its saved baseline (`unsaved`).
@@ -132,13 +126,14 @@ without the client and without `from=industries` (ADR-017, known limits).
 ## The Client menu and Client in the top bar
 
 - `mainLinks(pathname, { client })` (`src/lib/nav.ts`) adds *Client* after Valuation, linking to the bare `/financials/client`
-  (kept equal to `CLIENT_PATH` by a test). `AppHeader` gets it from the root layout's `mayUseClient`, which
+  (kept equal to `CLIENT_PATH` by a test). `AppHeader` gets it as its `client` prop from the root layout's `mayUseClient`, which
   `+layout.server.ts` passes only on an interactive request. The bare address goes to the stored client or shows the Open
   form.
 - `clientMenu(stored, pathname)` (`menu.ts`, pure) gives `undefined` with no client, otherwise the heading (the client's
   name, or `Client`), `unsaved`, and three items: *Overview* (`clientPageHref`), *Valuation* (`valuationPageHref`) and
-  *Industry* (`/industries` with one `industry` parameter per industry of the client; greyed out with "Choose an industry
-  on Valuation first" when it has none). The item for the current path is marked.
+  *Industry* (`/industries` with one `industry` parameter per `industry` value of the client's query; greyed out with
+  "Choose an industry on Valuation first" when it has none). The items are `MenuItem`s (`company-menu.ts`). The item for
+  the current path is marked.
 - `ClientMenuPanel.svelte` draws it (name, *Not saved yet*, a `SideMenu` labelled Client). `ClientMenu.svelte` reads the
   tab's storage in an `$effect` only when `mayUseClient`, on every navigation and on `client-changed`; it draws nothing on the
   server, in the cached copy, or without a client. It sits above the page's own menu in the Explore layout, Financials and
@@ -159,19 +154,6 @@ client stays in a tab whose logout did not run until the tab closes.
 - The page is under `/financials`, so it shares the login, page access (`ACCESS_PAGES`, `RETURN_PATHS`) and the private,
   `no-store` caching of Financials and Valuation. The `mayUseClient` local is checked against this fixed route.
 
-## Where the code moved from the two design specs
-
-- The path is `/financials/client`, not `/client`.
-- An unreadable attachment is not a dead end: the action fails with 400, the data error and a *Start fresh from the extract*
-  link. A saved client whose KvK number does not match its own extract is also refused; the first spec did not say so.
-- A saved peer that no longer exists is not checked on opening; only the industry is (`industryCheck`). The peer-screen
-  ticks are still not saved.
-- A signed extract is still an open question, as in the first spec: no real signed extract is tested, only a hand-built
-  signed fixture.
-- The navigation spec types the menu items as `SideMenuItem` (`MenuItem` from `company-menu.ts` in the code), names the
-  header option `mayUseClient` (the `AppHeader` prop is `client`), and says the Industry link carries "the client's
-  industries"; the code carries every `industry` value of its query.
-
 ## Testing
 
 - `src/lib/client/*.test.ts`: the file format, saving, writing into a PDF, the session rules, the menu and the opened PDF
@@ -188,8 +170,7 @@ client stays in a tab whose logout did not run until the tab closes.
 - Keeping clients on the server, a client list, or keeping client data out of addresses.
 - Peer-screen ticks in the client file.
 - Signed or encrypted extracts: a real signed one is untested (only a hand-built signed fixture is).
-- Who may open the page (`2026-12-08-page-access-design.md`) and the valuation itself
-  (`2026-12-08-valuation-multiples-design.md`).
+- Who may open the page ([page access](page-access.md)) and the valuation itself ([valuation](valuation.md)).
 
 ## Behaviour
 
