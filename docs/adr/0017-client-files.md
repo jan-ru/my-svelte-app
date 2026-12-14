@@ -5,7 +5,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-017: Client files: a client's valuation settings saved inside its own KvK extract
 
-- **Accepted:** 2026-12-07, with the Client page (PR 2 of `docs/superpowers/specs/2026-12-06-client-files-design.md`).
+- **Accepted:** 2026-12-07, with the Client page (#252; spec now [`docs/specs/client.md`](../specs/client.md)).
 - **Component:** `src/lib/client/`, `src/lib/server/client-pdf.ts`, `src/routes/financials/client/`
 
 ## Context
@@ -56,7 +56,7 @@ Logout clears the tab's stored client and the kept PDF (the logout form's submit
 logs out). The Client page also does nothing with storage for a logged-out or denied visitor, and the Valuation page
 stores and links the client only for people who may use the Client page.
 
-Client in the top bar and a Client menu above the side menu of every page that has one (#110, `docs/superpowers/specs/2026-12-09-client-navigation-design.md`) make the open client visible and lead between its pages.
+Client in the top bar and a Client menu above the side menu of every page that has one (#110, [`docs/specs/client.md`](../specs/client.md)) make the open client visible and lead between its pages.
 
 Known limits: the peer-screen ticks are not saved yet, they need new Valuation query fields; a Use for client link
 opened in a new tab (middle or cmd-click) may start without the open client, because a new tab usually has no stored

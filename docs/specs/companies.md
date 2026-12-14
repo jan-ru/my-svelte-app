@@ -1,11 +1,6 @@
 # The company list (`/companies`)
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #19 (company lists), #38 (primary sector and sub group), #39 (counts in the status line), #40 (region and
-  sector filters, reset button, multiples link), #43 (public page, interactive after login), #120 (link logic moved out
-  of the component)
-- **Decision record:** ADR-003 (public pages are cached, login unlocks them), ADR-006 (generated JSON, typed by hand)
+- **Decision records:** ADR-003 (public pages are cached, login unlocks them), ADR-006 (generated JSON, typed by hand)
 
 ## Goal
 
@@ -87,7 +82,7 @@ Financials. Anonymous visitors get a cached preview of the first rows.
 - A footer names the NYU source and the build date, and says that the industry shown is the one NYU assigns.
 - The Explore side menu comes from the `(explore)` layout. `/companies` is in `RETURN_PATHS` (`src/lib/return-path.ts`),
   so a login from here returns here with its query, and in `ACCESS_PAGES` (`src/lib/server/page-access.ts`), so a signed-in
-  person needs the grant for it (ADR-015, `2026-12-08-page-access-design.md`).
+  person needs the grant for it (ADR-015, [page access](page-access.md)).
 
 ## Quote links (`src/lib/quote.ts`)
 

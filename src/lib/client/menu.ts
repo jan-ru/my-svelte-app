@@ -1,5 +1,5 @@
 // src/lib/client/menu.ts
-// The Client menu: the open client's name and its three pages (docs/superpowers/specs/2026-12-09-client-navigation-design.md).
+// The Client menu: the open client's name and its three pages (docs/specs/client.md).
 // Pure. ClientMenu.svelte draws it in the browser from the tab's stored client; the Client page draws it on the server
 // from its own address.
 import type { MenuItem } from '../company-menu';

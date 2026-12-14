@@ -1,12 +1,6 @@
 # Countries and industries by size (`/countries`, `/industries`)
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09. The original design is
-  `docs/superpowers/specs/2026-10-28-size-flow-design.md`; where the code moved away from it is listed under "Changes
-  since the original design".
-- **Issues:** #46 (GDP data and size logic), #92 (inflation and real growth), #154 (bands), #201 (wider treemap, region
-  colours), #209 (share on the tiles), #253 (Use for client)
-- **Decision record:** ADR-002 (the URL is the state), ADR-003 (public pages are ISR-cached, login unlocks), ADR-006
+- **Decision records:** ADR-002 (the URL is the state), ADR-003 (public pages are ISR-cached, login unlocks), ADR-006
   (typed generated JSON), ADR-017 (Use for client). No ADR of its own; `docs/size.md` is the reference.
 
 ## Goal
@@ -25,7 +19,7 @@ and real growth. Anyone can read the default view and zoom through the ranking; 
 | Anonymous visitors | The default view, cached (ISR). They follow `band` and nothing else. |
 | Signed-in visitors | Everything in the query, never cached; the selector, the chips and links on tiles. |
 | Drawing | Hand-written SVG with a squarified layout in a pure function. No `d3`. |
-| Zooming | One band of the ranking at a time; the smaller items are one grey "more" tile (ADR-002 for the URL, #154). |
+| Zooming | One band of the ranking at a time; the smaller items are one grey "more" tile (ADR-002 for the URL). |
 | Rates | Inflation and growth are a table per selected country, never tiles, because rates do not add to a world total. |
 
 ## The data
@@ -156,21 +150,6 @@ and real growth. Anyone can read the default view and zoom through the ranking; 
 - Nothing is fetched at run time, so there is no upstream error to handle on these pages. The data is rebuilt by
   `build:gdp`, which stops with an error rather than write a wrong mapping.
 
-## Changes since the original design
-
-The original design is `docs/superpowers/specs/2026-10-28-size-flow-design.md`. The code differs in these ways:
-
-- The modules moved into `src/lib/size/` (`size.ts`, `nav.ts`, `treemap.ts`, plus `bands.ts` and `view.ts`); the design
-  named `src/lib/size.ts`, `size-nav.ts` and `size-treemap.ts`.
-- Bands, the "more" tile and `BandNav` are new (#154). Anonymous visitors follow `band`; the design had no anonymous
-  parameter.
-- Countries are coloured by region with a legend, a coverage note and dated GDP years (#201), and tiles show value and
-  share (#209). The design had one hue.
-- Added after the design: the inflation and growth table (#92), the view module, and Use for client (#253).
-- The design planned a chart of each country's GDP share next to its company share. It is not in the code.
-- The design said the drill-down needs a `LoginPrompt` and `pageParams(locals.interactive, url)`; the second argument is
-  now the public keys.
-
 ## Testing
 
 Vitest, no network. Share maths, filters, colours, bands, layout and views are pure and tested with small fixtures; the
@@ -183,6 +162,7 @@ interactive locals; the components are rendered to HTML in `site-views.test.ts`.
 - A company-level treemap (no value per company), industry-by-country in dollars, and Damodaran industry aggregates.
 - Anonymous filtering; only `band` is public.
 - A region dimension on the pages (the data has regions; only the countries treemap uses them, for colour).
+- A chart of each country's GDP share next to its company share.
 - The Companies page behind a tile (`docs/crosswalk.md`), and the Valuation page that Use for client opens.
 
 ## Behaviour

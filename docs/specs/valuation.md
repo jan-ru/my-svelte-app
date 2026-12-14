@@ -1,17 +1,14 @@
 # Valuation by multiples (`/financials/valuation`)
 
-- **Date:** 2026-12-08
-- **Status:** written after the fact; describes the code as it is at release 2026.12.08
-- **Issues:** #75 to #78 (the page), #203 (case mode), #205 (peer group)
-- **Decision record:** ADR-008
+- **Decision records:** ADR-008
 
 ## Goal
 
 Value one company with multiples, the way the football-field slide in a valuation report does: per multiple, a range of
 equity values taken from hand-picked peers, beside the Damodaran sector value, with the average of the midpoints.
 
-This spec covers the valuation itself: the company, the peers, the maths and the URL. Case mode (#203), the country set,
-the peer-group screen (#205) and Eulerpool's panel are listed under "Out of scope" and described in `docs/financials.md`.
+This spec covers the valuation itself: the company, the peers, the maths and the URL. Case mode, the country set, the
+peer-group screen and Eulerpool's panel are listed under "Out of scope" and described in `docs/financials.md`.
 
 ## Decisions
 
@@ -216,7 +213,7 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 
 ## Out of scope
 
-- Case mode from a KvK extract (#203), the custom country set, the peer-group screen (#205) and Eulerpool's fair value
-  panel: each could have its own spec.
+- Case mode from a KvK extract, the custom country set, the peer-group screen and Eulerpool's fair value panel:
+  `docs/financials.md` describes them.
 - A DCF valuation, planned as a separate page.
 - Currency conversion between the company and its peers.

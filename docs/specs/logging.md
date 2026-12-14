@@ -1,11 +1,8 @@
 # Structured log events: `src/lib/server/events.ts`
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #223 (observability; still open, see Out of scope), #227 (events, step 1), #228 (NYU workbook downloads as
-  `source_call`), #240 (`detail` on source failures), #257 (the probe)
-- **Decision record:** none for the events themselves. ADR-014 gives `user_hash` its key, and ADR-018 explains why the
-  probe came before a log destination. Conventions are those of finance-tools' `LOGGING.md`.
+Decision records: none for the events themselves. ADR-014 gives `user_hash` its key, and ADR-018 explains why
+production is watched by the probe while there is no log destination. Conventions are those of finance-tools'
+`LOGGING.md`.
 
 ## Goal
 
@@ -101,7 +98,7 @@ Tests of other modules spy on `console` or call `configureEvents` with their own
 `CallSource` is a `Source` or `'nyu'`, and `Operation` is a closed list of snake_case names. The NYU workbook cache
 (`compare.ts`) wraps its download in `observed('nyu', 'workbook', ...)` and has its own `cache_lookup`. Fetchers that
 tests inject bypass `sourceCall`, so tests see only the events of the code under test. How the sources and their caches
-work is in [`2026-12-09-data-sources-design.md`](2026-12-09-data-sources-design.md).
+work is in [data sources](data-sources.md).
 
 ## Testing
 
@@ -116,11 +113,11 @@ work is in [`2026-12-09-data-sources-design.md`](2026-12-09-data-sources-design.
 ## Out of scope
 
 - **A destination.** Lines go to the host's log, which keeps a short window on Hobby. Where they are kept and summed is
-  still #223. Meanwhile the probe watches production from outside (`docs/observability.md`, ADR-018).
+  open in #223. The probe watches production from outside (`docs/observability.md`, ADR-018); see [probe](probe.md).
 - **OpenTelemetry.** Nothing is exported. `docs/logging.md` notes how the fields would map when a destination needs it.
 - **Metrics, tracing and alerting on events.** Not built.
-- The sources and their caches: [`2026-12-09-data-sources-design.md`](2026-12-09-data-sources-design.md).
-- Sign-in and its session: [`2026-11-26-google-sign-in-design.md`](2026-11-26-google-sign-in-design.md).
+- The sources and their caches: [data sources](data-sources.md).
+- Sign-in and its session: [login](login.md).
 
 ## Behaviour
 

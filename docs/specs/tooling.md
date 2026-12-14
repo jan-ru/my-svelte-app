@@ -6,11 +6,7 @@ Paths: `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `vite.config.ts`, `vit
 `.github/workflows/ci.yml`, `.github/workflows/docs.yml`, `features.toml`, and the agent configs `.claude/`,
 `.opencode/`, `.pi/` and `opencode.json`.
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #20 (TypeScript only), #59 (Node LTS pin), #81 and #82 (strict review), #153 (`max-statements`),
-  #215 (merge gate in three jobs, `lint:fast`, `test:changed`), #143 (strict required check), #256 (feature registry)
-- **Decision record:** ADR-007 (TypeScript only, as strict as the tools allow), ADR-009 (one Node LTS line, pinned in
+- **Decision records:** ADR-007 (TypeScript only, as strict as the tools allow), ADR-009 (one Node LTS line, pinned in
   four places). Where the checks run: `docs/workflows.md`.
 
 ## Goal

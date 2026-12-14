@@ -1,4 +1,4 @@
-// The Client page (docs/superpowers/specs/2026-12-06-client-files-design.md): opens a client PDF or a KvK extract
+// The Client page (docs/specs/client.md): opens a client PDF or a KvK extract
 // once, in memory, and sends the client on in the page address. Nothing is stored; the page logs no client data (its one event is `client_opened`).
 import {
 	ALLOWED_EMAILS,

@@ -3,13 +3,8 @@
 Paths: `src/routes/login/`, `src/lib/server/session.ts`, `src/lib/server/google.ts`, `src/lib/return-path.ts`,
 `src/hooks.server.ts`, `src/lib/components/LoginForm.svelte`, `src/lib/components/LoginPrompt.svelte`
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #133 (Sign in with Google, built in #180), #85 (one login page for every "Log in" link), #223 (login events)
-- **Decision record:** ADR-014. The design written before the build is
-  `docs/superpowers/specs/2026-11-26-google-sign-in-design.md`; "Where the code moved" below lists the differences.
-  Which pages a signed-in person may use is `docs/superpowers/specs/2026-12-08-page-access-design.md` and is not
-  repeated here.
+Decision records: ADR-014. Which pages a signed-in person may use is in [page access](page-access.md) and is not
+repeated here.
 
 ## Goal
 
@@ -46,7 +41,8 @@ standards only (Web Crypto, `oauth4webapi`), so it runs on Vercel, Cloudflare Wo
   `state`, `nonce` and PKCE code verifier, and keeps the checked `from`. They go into the cookie `fin_oauth`: signed with
   label `oauth`, HTTP-only, `sameSite=lax`, path `/login/google`, valid 10 minutes. The browser is redirected (303) to
   Google's authorization endpoint (fixed in `google.ts`, no discovery request) with `response_type=code`, scope
-  `openid email`, `prompt=select_account`, `state`, `nonce`, an S256 `code_challenge` and the `redirect_uri`
+  `openid email`, `prompt=select_account` (so the account chooser shows every time and switching accounts needs no
+  Google sign-out), `state`, `nonce`, an S256 `code_challenge` and the `redirect_uri`
   `<origin>/login/google/callback`, built from the request's own origin. SvelteKit 3 needs the Google origin listed in
   `redirect(..., { external })`.
 - **`/login/google/callback`** (`callback/+server.ts`). Not configured: redirect to `/login`. Otherwise:
@@ -60,7 +56,8 @@ standards only (Web Crypto, `oauth4webapi`), so it runs on Vercel, Cloudflare Wo
      `email_verified` is true. The reasons are `state`, `google`, `exchange` and `unverified`. Tokens and Google's text
      are dropped here; only the address leaves the module.
   3. `state`, `google`, `exchange`: redirect to `/login?error=failed`. `unverified`: redirect to `/login?error=denied`.
-  4. An address not on the list: no session, log `outcome=refused`, redirect to `/login?error=denied`.
+  4. The callback checks the list itself (`isAllowed`), as hooks do on every later request. An address not on the
+     list: no session, log `outcome=refused`, redirect to `/login?error=denied`.
   5. An address on the list: set the session cookie and, when `ISR_BYPASS_TOKEN` is usable, the bypass cookie; delete the
      legacy session cookie on path `/financials`; log `outcome=allowed`; redirect (303) to `from` or `/`.
 
@@ -147,21 +144,6 @@ One event, `login` (`EVENTS` in `events.ts`), with `outcome` (`allowed`, `refuse
 (`cookie`, `state`, `google`, `exchange`, `unverified`) and `user_hash` once the address is known. Level `info` for
 allowed, `warn` otherwise. No address, token, URL or Google text is logged.
 
-## Where the code moved from the 2026-11-26 design
-
-- Google's authorization URL also carries `prompt=select_account`, so the account chooser shows every time and switching
-  accounts needs no Google sign-out.
-- Log lines are structured events (`login` with `outcome`, `reason`, `user_hash`), not `login allowed user=<hash>`
-  (#223).
-- An address Google has not verified redirects to `/login?error=denied` ("no access"), though it is logged as a failed
-  login with `reason=unverified`. The design did not say which message it gets.
-- `locals.authed` is no longer "has a valid session on the list". After ADR-015 it means signed in and allowed this
-  page; `denied` and `admin` say why not.
-- `LoginPrompt.svelte` exists as the shared "Log in" note (the design only named `LoginForm.svelte`).
-- The callback checks `isAllowed` itself after `finishSignIn`, as well as hooks on later requests.
-- `docs/configuration.md` puts `SESSION_SECRET` on Production and Preview; the design put the three Google variables and
-  the list on Production only, which is unchanged.
-
 ## Testing
 
 Vitest, no network, with `oauth4webapi`'s calls going through an injectable `fetch` and the route tests through a
@@ -174,7 +156,7 @@ redirects to Google without being followed; the e2e tests log in with a signed s
 
 ## Out of scope
 
-- Which pages a person may use, admins and `/settings`: `docs/superpowers/specs/2026-12-08-page-access-design.md`.
+- Which pages a person may use, admins and `/settings`: [page access](page-access.md).
 - ISR, `pageParams` and the public/interactive split: ADR-003.
 - A login on previews, domains or groups in the list, other providers, a shared store for the list, and revoking one
   session before `SESSION_SECRET` changes.
