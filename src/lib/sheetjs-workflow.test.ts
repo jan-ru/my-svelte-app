@@ -105,8 +105,9 @@ describe('supply-chain settings', () => {
 	it('give every gitleaks allowlist a description of why its matches are not secrets', () => {
 		const config = read('.gitleaks.toml');
 		const allowlists = config.split(/^\[\[allowlists\]\]$/m).slice(1);
-		expect(allowlists.length).toBeGreaterThan(0);
 		for (const list of allowlists) expect(list).toMatch(/^description = "[^"]{20,}"$/m);
+		// The plan documents whose placeholder SESSION_SECRET needed an allowlist are gone (#265).
+		expect(config).not.toContain('0123456789abcdef');
 		expect(config).toMatch(/\[extend\]\nuseDefault = true/);
 	});
 

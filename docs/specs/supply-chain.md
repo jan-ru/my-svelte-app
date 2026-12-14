@@ -87,9 +87,8 @@ environment variables, never committed (AGENTS.md, "Secrets").
 - `release-assets.yml`, `build` job, runs the same action with `scan: tree` at the tag, before anything is installed.
   It only counts: `security.secrets_found` in `metrics.json`. `continue-on-error` is set, and a failed scan leaves the
   field out.
-- Both read `.gitleaks.toml`. It extends gitleaks' default rules (`useDefault = true`) and has one `[[allowlists]]`
-  entry: the placeholder `SESSION_SECRET` in smoke-test steps of plan documents, matched by the regex of the digits
-  `0123456789abcdef` repeated. Its `description` says why.
+- Both read `.gitleaks.toml`. It extends gitleaks' default rules (`useDefault = true`) and has no `[[allowlists]]`
+  entry.
 - Rules for the file: every allowlist has a `description` that says why its matches are not secrets; never allowlist a
   real value; never print one (`--redact`). A change to the file is a change to the gate and goes through review. A real
   secret that reached a PR is already on GitHub, so it is revoked.
