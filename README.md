@@ -44,7 +44,7 @@ The dev server runs at <http://localhost:5173>. Without environment variables th
 | [Pages](docs/pages.md) | What each public page does |
 | [Financials and valuation](docs/financials.md) | Using `/financials` and the valuation page, and how they are built |
 | [Configuration](docs/configuration.md) | Environment variables, login, caching, security headers, deployment |
-| [Development](docs/development.md) | Scripts, project structure, tech stack, conventions and checks; every tracked file belongs to a feature in [`features.toml`](features.toml), which CI checks |
+| [Development](docs/development.md) | Scripts, project structure, tech stack, conventions and checks; every tracked file belongs to a feature in [`features.toml`](features.toml), which CI checks; each feature's spec is in [`docs/specs/`](docs/specs/) |
 | [Workflows](docs/workflows.md) | What runs in CI, what deploys and what is scheduled |
 | [Logging](docs/logging.md) | The structured events the server logs, and what they never contain |
 | [Observability](docs/observability.md) | The daily production probe (`probe.yml`, `probe.config.json`, [ADR-018](docs/adr/0018-production-probe.md)) and what to do when it alerts |

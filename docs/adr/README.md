@@ -9,7 +9,7 @@ Each ADR states one decision, the alternatives that were ruled out, its conseque
 - An accepted ADR is edited in place only for its status, links, dated clarifications and factual corrections.
 - Files are `docs/adr/NNNN-<slug>.md` with front matter (`status`, `date`, `decision-makers`), and this table lists every one with the same status as its file.
 
-The ADRs 001 to 009 were written on 2026-11-01 from the code, `CLAUDE.md`, the specs in `docs/superpowers/specs/` and the PRs; their dates are the dates the decisions were made.
+The ADRs 001 to 009 were written on 2026-11-01 from the code, `CLAUDE.md`, the design specs of the time (since removed; they are in the git history) and the PRs; their dates are the dates the decisions were made.
 
 ## The decision log
 

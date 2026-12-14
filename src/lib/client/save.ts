@@ -1,5 +1,5 @@
 // src/lib/client/save.ts
-// Save client (docs/superpowers/specs/2026-12-06-client-files-design.md): the decisions of the Save button, with the
+// Save client (docs/specs/client.md): the decisions of the Save button, with the
 // PDF writer passed in, so the page loads pdf-lib only when Save is clicked and tests use the real writer.
 import type { ValuationNav } from '../valuation/nav';
 import { clientPdfName, serializeClientFile, type IndustryFrom } from './file';

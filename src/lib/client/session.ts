@@ -1,5 +1,5 @@
 // src/lib/client/session.ts
-// The open client, kept in this browser tab's session storage (docs/superpowers/specs/2026-12-06-client-files-design.md,
+// The open client, kept in this browser tab's session storage (docs/specs/client.md,
 // ADR-017), so the Client page, the Valuation page and Use for client on /industries share it. Pure functions for
 // every rule, plus three storage helpers that never throw. Browser only: call the helpers from an $effect, onMount or
 // an event handler, never while rendering on the server.

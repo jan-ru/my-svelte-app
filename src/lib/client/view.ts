@@ -1,5 +1,5 @@
 // src/lib/client/view.ts
-// The Client page's address (docs/superpowers/specs/2026-12-06-client-files-design.md): the open client is the
+// The Client page's address (docs/specs/client.md): the open client is the
 // Valuation page's query string plus `from`, how its Damodaran industry was chosen. Pure.
 import { decodeCase } from '../valuation/case';
 import { valuationHref, type ValuationNav } from '../valuation/nav';

@@ -1,4 +1,4 @@
-// The client file (docs/superpowers/specs/2026-12-06-client-files-design.md): `valuation.json`, embedded in the
+// The client file (docs/specs/client.md): `valuation.json`, embedded in the
 // client's KvK PDF. It holds the Valuation page's query string (what `valuationHref` writes), so every setting the
 // page knows is saved and is checked again by the page's own parser when the file is opened, plus how the client's
 // Damodaran industry was chosen. Pure and client-safe.

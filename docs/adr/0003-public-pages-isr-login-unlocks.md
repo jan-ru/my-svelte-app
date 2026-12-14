@@ -5,7 +5,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-003: Public pages are a cached static view; one shared password makes them interactive
 
-- **Accepted:** 2026-10-27, in #43 (spec `docs/superpowers/specs/2026-10-27-static-public-site-design.md`); query parameters let through in #45.
+- **Accepted:** 2026-10-27, in #43; query parameters let through in #45.
 - **Component:** `src/hooks.server.ts`, `src/lib/server/access.ts`, the public routes' `config` exports
 
 ## Context

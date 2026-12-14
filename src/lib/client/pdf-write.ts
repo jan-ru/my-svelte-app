@@ -1,4 +1,4 @@
-// Saves a client (docs/superpowers/specs/2026-12-06-client-files-design.md): the KvK PDF with `valuation.json`
+// Saves a client (docs/specs/client.md): the KvK PDF with `valuation.json`
 // embedded, written in the browser so the PDF does not go back to the server. Rewriting the file breaks any digital
 // signature, so signature fields are removed and viewers do not warn about it; the analyst keeps the original.
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef } from 'pdf-lib';
