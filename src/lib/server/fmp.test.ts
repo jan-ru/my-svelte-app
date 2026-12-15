@@ -143,7 +143,7 @@ describe('fetchStatement', () => {
 		expect(statement.years).toHaveLength(1);
 		expect(statement.years[0]?.date).toBe('2025-12-31');
 	});
-	it('redacts a bare key echoed in a plan error message', async () => {
+	it('keeps a bare key echoed in a plan error message out of the error', async () => {
 		const secret = 'AbC123+/key';
 		const message = `Key ${secret} (${encodeURIComponent(secret)}) is not entitled to this endpoint`;
 		const fetchFn = vi.fn().mockResolvedValue(json({ 'Error Message': message }));
@@ -152,7 +152,7 @@ describe('fetchStatement', () => {
 		expect((error as SourceError).kind).toBe('plan');
 		expect((error as Error).message).not.toContain(secret);
 		expect((error as Error).message).not.toContain(encodeURIComponent(secret));
-		expect((error as Error).message).toContain('***');
+		expect((error as Error).message).toBe('Not available on this FMP plan');
 	});
 	it('maps a body that cannot be read to a clean unavailable error', async () => {
 		const secret = 'SUPERSECRETKEY';
