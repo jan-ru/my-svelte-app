@@ -26,7 +26,7 @@ export const failureDetail = (error: unknown): string | undefined =>
 /**
  * What a visitor reads when a source failed to deliver something for `symbol`; `label` names the source and
  * `keyName` is the environment variable of its key.
- * Only a `SourceError`'s message is quoted, since it is safe by construction; any other error's text is never shown.
+ * Each kind has fixed text; no error's own message is shown, not even a `SourceError`'s (#264).
  */
 export function sourceFailureMessage(error: unknown, symbol: string, label: string, keyName = 'FMP_API_KEY'): string {
 	if (error instanceof SourceError) {
@@ -34,7 +34,7 @@ export function sourceFailureMessage(error: unknown, symbol: string, label: stri
 			case 'config':
 				return `The ${label} key was not accepted. Check ${keyName}.`;
 			case 'plan':
-				return `${label} does not provide this for ${symbol} on your plan (${error.message}).`;
+				return `${label} does not provide this for ${symbol} on your plan.`;
 			case 'limit':
 				return `${label} rate limit reached. Try again in a minute.`;
 		}

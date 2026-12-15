@@ -44,19 +44,16 @@ const META = new Set([
 	'finalLink'
 ]);
 
-/** Remove anything that looks like the API key from text that may reach a log or a visitor. */
-const clean = (text: string): string => text.replace(/apikey=[^&\s"']+/gi, 'apikey=***').slice(0, 200);
-
 function redactKey(text: string, apiKey: string): string {
 	if (!apiKey) return text;
 	return [apiKey, encodeURIComponent(apiKey)].reduce((out, k) => out.split(k).join('***'), text);
 }
 
-/** FMP's own `Error Message`, sorted; a plan message is shown, so it is cleaned of anything like the key. */
+/** FMP's own `Error Message`, sorted into a failure with fixed text; FMP's words never reach a visitor (#264). */
 function fromMessage(message: string): Config | RateLimited | Plan {
 	if (/invalid api key/i.test(message)) return new Config({ message: 'FMP rejected the API key' });
 	if (/limit reach/i.test(message)) return new RateLimited({ message: 'FMP rate limit reached' });
-	return new Plan({ message: clean(message) });
+	return new Plan({ message: 'Not available on this FMP plan' });
 }
 
 /** The failure FMP's `Error Message` body stands for, or null when the body is not one. */
