@@ -5,7 +5,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-005: A view never mixes data sources
 
-- **Accepted:** 2026-10-27, with Yahoo Finance as a second source in #32 (spec `docs/superpowers/specs/2026-10-27-yahoo-source-design.md`); shared types and `SourceError` in #69.
+- **Accepted:** 2026-10-27, with Yahoo Finance as a second source in #32 (spec now [`docs/specs/data-sources.md`](../specs/data-sources.md)); shared types and `SourceError` in #69.
 - **Component:** `src/lib/source.ts`, `src/lib/source-data.ts`, `src/lib/server/yahoo.ts`, `yahoo-parse.ts`, `source-error.ts`
 
 ## Context

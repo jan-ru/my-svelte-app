@@ -1,4 +1,4 @@
-// Builds the release overview PDF (docs/superpowers/specs/2026-11-22-release-overview-pdf-design.md).
+// Builds the release overview PDF (docs/specs/release-overview.md).
 //
 //   node scripts/build-overview.ts --out <file.pdf> [--release <tag>] [--metrics <metrics.json>] [--lighthouse <lighthouse.json>]
 //

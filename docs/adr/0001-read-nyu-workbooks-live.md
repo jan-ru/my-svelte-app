@@ -5,7 +5,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-001: Read the NYU workbooks live and cache them in memory, with no database
 
-- **Accepted:** 2026-10-24, with the home page (spec `docs/superpowers/specs/2026-10-24-home-page-design.md`).
+- **Accepted:** 2026-10-24, with the home page (spec now [`docs/specs/industry-comparison.md`](../specs/industry-comparison.md)).
 - **Component:** `src/lib/server/` (workbook download, parsing, cache, comparison), `src/lib/catalog.ts`
 
 ## Context

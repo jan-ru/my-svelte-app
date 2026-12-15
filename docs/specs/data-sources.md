@@ -4,12 +4,7 @@ Paths: `src/lib/server/fmp.ts`, `fmp-info.ts`, `yahoo.ts`, `yahoo-parse.ts`, `eu
 `http.ts`, `coerce.ts`, `source-error.ts`, `source-call.ts`, `cache.ts`, `insight.ts`, `providers/`; `src/lib/yahoo.ts`,
 `src/lib/safe-url.ts`, `src/lib/insight.ts`
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #32 (Yahoo), #69 (shared types and `SourceError`), #99 to #101 (Eulerpool, fair value and quality, supply
-  chain), #138 (Yahoo not-found), #172 to #176 (shared HTTP steps, Effect in FMP, Eulerpool and Yahoo), #223 (events),
-  #230 (providers), #240 and #241 (NYU on Effect)
-- **Decision record:** ADR-005 (a view never mixes sources), ADR-012 (superseded), ADR-013 and ADR-016 (Effect in the
+- **Decision records:** ADR-005 (a view never mixes sources), ADR-012 (superseded), ADR-013 and ADR-016 (Effect in the
   source modules), ADR-004 (`/financials` is private)
 
 ## Goal
@@ -44,8 +39,8 @@ another's. Callers see plain promises and one error type, `SourceError`; Effect 
 - `PROVIDERS` in `src/lib/source.ts` (browser-safe) declares which models each source serves. `MODELS` are statement,
   profile, prices, news, ratios, estimates, priceTarget, earnings, peers, supplyChain, fairValue and quality. The
   bindings in `providers/` must implement exactly the declared models (a type check), and `providers/registry.ts`
-  wraps each fetcher in the model's shape check, the cache and `sourceCall`. Yahoo's first design is in
-  `docs/superpowers/specs/2026-10-27-yahoo-source-design.md`; the tabs that use the sources are in `docs/financials.md`.
+  wraps each fetcher in the model's shape check, the cache and `sourceCall`. The tabs that use the sources are in
+  `docs/financials.md`.
 - Parsing is pure and lives beside the I/O: `parseStatement` in `fmp.ts`, `fmp-info.ts` for the rest, `yahoo-parse.ts`,
   `eulerpool-parse.ts`. They read `unknown` with `isRecord`, `field`, `str` and `num` from `coerce.ts`, and may throw a
   `SourceError` for a response they cannot use.
@@ -56,7 +51,7 @@ another's. Callers see plain promises and one error type, `SourceError`; Effect 
 - Yahoo's news looks up the company name first and falls back to the ticker; a statement looks up the reporting
   currency and goes on without it. A trailing balance sheet is the latest annual one.
 - Eulerpool's fair value and quality score are loaded by `insight.ts` for the valuation page (see
-  `docs/superpowers/specs/2026-12-08-valuation-multiples-design.md`); each part may fail without hiding the other.
+  [valuation](valuation.md)); each part may fail without hiding the other.
 - `src/lib/yahoo.ts` maps a Capital IQ ticker (`ENXTAM:ABN`) to a Yahoo symbol or quote link for the Multiples pages;
   it does no fetching.
 
@@ -138,7 +133,7 @@ another's. Callers see plain promises and one error type, `SourceError`; Effect 
 - A view uses one source. `src/lib/source.ts` decides it per ticker (a dot suffix means Yahoo; Eulerpool only when
   asked for) and whether a period exists for it.
 - Eulerpool's fair value and quality score are the one use of a second source in a page, and they never enter the
-  calculation (see the valuation spec).
+  calculation (see [valuation](valuation.md)).
 - `nyu.ts` is not in that test; it imports only `http.ts`, the catalog and SheetJS.
 
 ## The Effect boundary
@@ -157,13 +152,13 @@ another's. Callers see plain promises and one error type, `SourceError`; Effect 
 - `yahoo.ts` bounds each library call with `Effect.timeoutOrElse` at `FETCH_TIMEOUT_MS`; a timeout is `Unavailable`
   with detail `TimeoutError`, and the late answer, a failure included, is dropped.
 - The failures are `Data.TaggedError` classes, so a failure kind that a function does not handle, or a raw error passed
-  on, does not compile (the result of ADR-013's experiment). What no type catches is upstream text in `detail`, and
+  on, does not compile (ADR-013). What no type catches is upstream text in `detail`, and
   an error thrown outside `Effect.try`; the per-source tests cover both.
 
 ## The NYU workbook download (`nyu.ts`)
 
 Only the fetch and its failures; the workbook's contents and the comparison are in
-`docs/superpowers/specs/2026-12-09-industry-comparison-design.md`.
+[industry comparison](industry-comparison.md).
 
 - `fetchWorkbook(family, regionId, fetchFn)` fetches `workbookUrl(family, regionId)` with `fetchE`. NYU needs no key, so
   any status that is not a success is `NYU returned <status>` with detail `status <status>`; the URL is never in the
@@ -186,9 +181,9 @@ Only the fetch and its failures; the workbook's contents and the comparison are 
 ## Out of scope
 
 - The tab loaders, page state and the views that use the sources (`docs/financials.md`).
-- The NYU workbook parsing and the Multiples comparison (industry-comparison spec).
-- Valuation maths and Eulerpool's role in it (valuation spec).
-- Sign in and who may reach `/financials` (Google sign-in and page-access specs).
+- The NYU workbook parsing and the Multiples comparison ([industry comparison](industry-comparison.md)).
+- Valuation maths and Eulerpool's role in it ([valuation](valuation.md)).
+- Sign in and who may reach `/financials` ([login](login.md) and [page access](page-access.md)).
 - Retries, a shared cache across instances, and a log destination (#223).
 
 ## Behaviour

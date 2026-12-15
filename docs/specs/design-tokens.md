@@ -3,13 +3,7 @@
 Paths: `design/horizon/`, `scripts/build-tokens.ts`, `src/lib/tokens-build.ts`, `src/lib/tokens-tables.ts`,
 `src/lib/styles/` (with `generated/`), `src/lib/grid-css.test.ts`
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #104 (tokens from the exports), #105 (shadows and spacing), #106 (grid helper, Home on the grid), #113
-  (focus colour and width), #114 (shell tokens), #119 (data tables split out of the build), #108 (follow-ups: grid,
-  palette, status colours, chart tokens; its remaining part is not described here), #234 (the pull request for #108)
-- **Decision record:** none; this spec replaces `2026-11-11-horizon-tokens-design.md` and
-  `2026-11-11-horizon-grid-design.md` as the description of what is built. How to regenerate: `docs/horizon-tokens.md`.
+- **Decision records:** none. How to regenerate: `docs/horizon-tokens.md`.
 
 ## Goal
 
@@ -36,7 +30,7 @@ pages a column grid from Horizon's layout guides.
 - Each file is a W3C design-tokens file with 1141 tokens (colour, number and string). The same 1141 are in all four.
 - A colour is an object with `hex` and `alpha`; a number has no unit; an alias is a string holding a dotted path such as
   `{Shadow.sapContent_ShadowColor}`.
-- `THEMES` lists the four themes with their file slug, their name and the CSS selector: `:root` for Morning,
+- `THEMES` (`tokens-tables.ts`) lists the four themes with their file slug, their name and the CSS selector: `:root` for Morning,
   `:root[data-theme='<slug>']` for the others.
 - The files are plain JSON, so the TypeScript-only rule is not affected. They are not in the public snapshot
   (ADR-010), so `build:tokens` cannot run there.
@@ -86,6 +80,8 @@ pages a column grid from Horizon's layout guides.
   `--grey-09`, `--neutral-status`. `--text-primary` reads `--ink`, which is `sapNeutralTextColor`, not `sapTextColor`.
 - Also in `tokens.css`: the series colours `--chart-1` to `--chart-4` (Okabe-Ito, not Horizon's chart palette), the
   treemap's `--chart-fill`, `--chart-tile-border` and `--chart-label`, and `--shell-header-height` (`2.75rem`).
+- The data fills for sectors and regions are not tokens: they are fixed colours in `src/lib/size/size.ts` and
+  `src/lib/size/bands.ts`.
 
 ## The layout grid
 
@@ -108,24 +104,6 @@ pages a column grid from Horizon's layout guides.
   Explore pages, `/financials`, Valuation and Client (menu `span-4 span-m-2 span-l-2 span-xl-3`, content
   `span-4 span-m-6 span-l-10 span-xl-13`, so the menu stacks above the content on a phone).
 
-## Where the code moved away from the two older specs
-
-- **File.** `GRID`, the groups, the aliases and the themes are in `tokens-tables.ts`, not `tokens-build.ts` (#119).
-- **Aliases.** The first spec named nine. There are 22 aliases and a second table, `ADOPTED`, which the first spec did
-  not have. It also said names with no exact match stay hand-written; the status colours and six palette steps now
-  adopt Horizon's value and change the look (#108).
-- **Units.** The first spec wrote every number in `px` and kept spacing hand-written. `Container/Spacing` is now in
-  `rem`, and four `--space-*` names are aliases.
-- **Shadows.** The first spec did not cover them. Shadows are atoms in the export, so they are composed (`shadowDeclarations`,
-  `shellShadowDeclarations`).
-- **Grid.** The first grid spec held the five Figma rows and put `GRID` in `tokens-build.ts`; the code holds four rows
-  (S (Home) is dropped). It said `tokens-data.test.ts` would check the media-query pixels; the build now takes them
-  from the Morning output and throws on a bad one, and `grid-css.test.ts` checks the helper's own breakpoints. It said
-  other pages and `SideLayout` stay as they are; `SideLayout` is now on the grid.
-- **Chart colours.** The first spec's Phase 2 level 1 is done as `--chart-*` tokens in `tokens.css`; the data fills
-  (sectors, regions) stay fixed colours in `size.ts` and `size/bands.ts`.
-- **Commands.** `pnpm run`, not `npm run`.
-
 ## Testing
 
 - `src/lib/tokens-build.test.ts`: the pure functions on small fixtures, as above.
@@ -140,8 +118,8 @@ pages a column grid from Horizon's layout guides.
 ## Out of scope
 
 - The theme switcher (where it sits, how it is stored without changing the cached public pages), and so importing
-  `evening.css` or a high-contrast file. Not done: `--blue-80` and `--grey-06` still have fixed values, and the data
-  fills do not follow a theme.
+  `evening.css` or a high-contrast file. `--blue-80` and `--grey-06` keep fixed values, and the data fills do not
+  follow a theme.
 - Themed data fills for sectors and regions, and computed label contrast.
 - The remaining layout grid and colour work in #108.
 - Moving the 4px, 12px and 24px spacing steps, or the radius scale, onto Horizon.

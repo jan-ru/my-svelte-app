@@ -3,11 +3,7 @@
 `src/lib/sheetjs.ts`, `scripts/check-sheetjs.ts`, `.github/workflows/check-sheetjs.yml`, `.gitleaks.toml`,
 `.github/dependabot.yml`
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #222 (SheetJS check), #169 (gitleaks), #249 (shared actions from jan-ru/.github), #196 (Dependabot
-  schedule), #59 and #41 (Node pin, `@types/node`)
-- **Decision record:** ADR-009 (Node LTS pin); jan-ru/control-tower ADR-0011 (secret scanning)
+- **Decision records:** ADR-009 (Node LTS pin); jan-ru/control-tower ADR-0011 (secret scanning)
 
 ## Goal
 
@@ -19,7 +15,7 @@ the Node line.
 
 | Question | Decision |
 |---|---|
-| Where `xlsx` comes from | `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz` in `package.json`. SheetJS stopped publishing to npm after 0.18.5 and the npm copy has known advisories. |
+| Where `xlsx` comes from | `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz` in `package.json`. SheetJS publishes nothing to npm after 0.18.5, and the npm copy has known advisories. |
 | Who watches it | Not Dependabot, which cannot read the CDN. `check-sheetjs.yml` does, monthly. |
 | What a changed download does | The lockfile pins the tarball's `integrity` hash, so `pnpm install --frozen-lockfile` refuses it. |
 | What the check does when something is found | Opens an issue, or comments on the one still open. It never opens a pull request and never upgrades. |
@@ -91,9 +87,8 @@ environment variables, never committed (AGENTS.md, "Secrets").
 - `release-assets.yml`, `build` job, runs the same action with `scan: tree` at the tag, before anything is installed.
   It only counts: `security.secrets_found` in `metrics.json`. `continue-on-error` is set, and a failed scan leaves the
   field out.
-- Both read `.gitleaks.toml`. It extends gitleaks' default rules (`useDefault = true`) and has one `[[allowlists]]`
-  entry: the placeholder `SESSION_SECRET` in smoke-test steps of plan documents, matched by the regex of the digits
-  `0123456789abcdef` repeated. Its `description` says why.
+- Both read `.gitleaks.toml`. It extends gitleaks' default rules (`useDefault = true`) and has no `[[allowlists]]`
+  entry.
 - Rules for the file: every allowlist has a `description` that says why its matches are not secrets; never allowlist a
   real value; never print one (`--redact`). A change to the file is a change to the gate and goes through review. A real
   secret that reached a PR is already on GitHub, so it is revoked.

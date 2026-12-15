@@ -5,7 +5,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-018: A production probe before a log destination
 
-- **Accepted:** 2026-12-09, with the probe (`docs/superpowers/specs/2026-12-09-production-probe-design.md`).
+- **Accepted:** 2026-12-09, with the probe (spec [`docs/specs/probe.md`](../specs/probe.md)).
 - **Component:** `src/lib/probe/`, `scripts/probe.ts`, `scripts/probe-summary.ts`, `.github/workflows/probe.yml`, `probe.config.json`
 
 ## Context

@@ -4,17 +4,11 @@
 `scripts/lighthouse-report.ts`, `scripts/release-lighthouse.ts`, `src/lib/overview/`, `src/lib/metrics.ts`,
 `src/lib/lighthouse.ts`, `lighthouserc.json`
 
-- **Date:** 2026-12-09
-- **Status:** written after the fact; describes the code as it is at release 2026.12.09
-- **Issues:** #152 (`metrics.json`), #156 (the overview PDF), #161 (release through the shared workflow), #166
-  (Lighthouse at the tag), #167 (Scorecard), #224 (Lighthouse by page), #246 (SBOM), #223 (the probe's release summary)
-- **Decision record:** none of its own here. jan-ru/.github ADR-0001 (releases from one shared workflow) and ADR-0002
-  (shared Scorecard and gitleaks actions); jan-ru/control-tower ADR-0003 (the `metrics.json` schema), ADR-0005 and
-  ADR-0009 (Scorecard), ADR-0008 (SBOM) and ADR-0011 (secrets). ADR-018 gives the probe a theme in `ADR_THEMES`.
+Decision records: none of its own. jan-ru/.github ADR-0001 (releases from one shared workflow) and ADR-0002 (shared
+Scorecard and gitleaks actions); jan-ru/control-tower ADR-0003 (the `metrics.json` schema), ADR-0005 and ADR-0009
+(Scorecard), ADR-0008 (SBOM) and ADR-0011 (secrets). ADR-018 gives the probe a theme in `ADR_THEMES`.
 
-This replaces nothing: `2026-11-22-release-overview-pdf-design.md` stays as the record of the plan. Where the code
-moved away from it, see [Where the code moved from the first design](#where-the-code-moved-from-the-first-design).
-The probe that feeds `extra.production_*` is in `2026-12-09-production-probe-design.md`.
+The probe that feeds `extra.production_*` is in [probe](probe.md).
 
 ## Goal
 
@@ -29,7 +23,7 @@ stopping the assets. How to cut a release by hand is in `RELEASING.md`; which wo
 | Question | Decision |
 |---|---|
 | What makes a release | A pushed tag `YYYY.0M.0D` (CalVer). `release-assets.yml` does the rest. |
-| Who writes the GitHub release | The shared workflow of jan-ru/.github (ADR-0001): it guards the tag, takes the notes from the tag's `CHANGELOG.md` section, creates a full release and attaches the assets. This repository's job `release` only calls it. |
+| Who writes the GitHub release | The shared workflow of jan-ru/.github (ADR-0001): it guards the tag (refusing one whose commit is not on `main` or not the merge of a PR that passed `test`), takes the notes from the tag's `CHANGELOG.md` section, creates a full release and attaches the assets. This repository's job `release` only calls it. |
 | Pre-release or full | Full (`latest: true`). A release is what is deployed. Older releases stay pre-releases as history. |
 | What a red check does | Nothing to the assets. `check`, `lint`, unit, e2e and Lighthouse are `continue-on-error`; their outcomes feed `metrics.json` and the PDF. |
 | Read-only build | `build` holds a read-only token and writes nothing to GitHub. Writing is the shared `release` job, which runs no code of this repository. |
@@ -50,7 +44,7 @@ grouped per tag and never cancels.
 | `plan` | always | Resolves `tag` and `publish`. A tag push publishes; a manual run publishes only with `dry_run` off; a PR has no tag and does not publish. A tag that is not `YYYY.0M.0D` fails. |
 | `scorecard` | when there is a tag | Runs OpenSSF Scorecard through the shared action of jan-ru/.github, without a checkout. The step is `continue-on-error`; its result is kept as the artifact `release-scorecard`. |
 | `build` | after `plan` and `scorecard`, whatever `scorecard` did | Checks out the tag with full history, measures, and writes `assets/`; see below. |
-| `release` | when `publish` | The shared `release.yml` of jan-ru/.github, pinned by SHA, with `changelog: CHANGELOG.md`, `latest: true` and the artifact `release-assets`. Permissions: `contents: write`, `pull-requests`, `checks` and `statuses` read. |
+| `release` | when `publish`, after `build` succeeds | Creates the release with all assets at once, so a failed `build` leaves no release. The shared `release.yml` of jan-ru/.github, pinned by SHA, with `changelog: CHANGELOG.md`, `latest: true` and the artifact `release-assets`. Permissions: `contents: write`, `pull-requests`, `checks` and `statuses` read. |
 | `deploy` | after `release` | Vercel production deploy of the tag with `vercel@66.6.0`; one at a time (`vercel-production`). |
 | `api-docs` | after `release` | Calls `docs.yml` for the tag. |
 
@@ -84,8 +78,8 @@ file is `-preview.pdf`, and quality is "not measured" unless `--metrics` is give
 | Cover | Tag, tag date (`git log -1 --format=%cs`), short commit, the list of sources | `document.ts` |
 | The design at a glance | `## 1. The design at a glance` of `docs/overview.md`, whole, with the mermaid diagrams | `curated.ts`, `pages.ts` |
 | Design decisions | `docs/adr/NNNN-*.md`: the `status:` and `date:` frontmatter and the `# ADR-NNN: Title` heading; accepted ADRs grouped by `ADR_THEMES`; an intro paragraph from `## 2. Design decisions` | `adr.ts` |
-| Release history | Each `## [YYYY.0M.0D] — YYYY-MM-DD` section of `CHANGELOG.md`: version, date and the opening paragraph; the `| When | Theme |` table of `## 3. Release history` for the time before the first release | `changelog.ts`, `curated.ts` |
-| Quality | `metrics.json` of the run (`--metrics`), the per-page Lighthouse table (`--lighthouse`), and the *Health at a glance* section of `docs/quality/README.md` | `quality.ts`, `pages.ts` |
+| Release history | Each `## [YYYY.0M.0D] — YYYY-MM-DD` section of `CHANGELOG.md`: version, date and the opening paragraph (no PR count per release); the `| When | Theme |` table of `## 3. Release history` for the time before the first release | `changelog.ts`, `curated.ts` |
+| Quality | `metrics.json` of the run (`--metrics`), the per-page Lighthouse table (`--lighthouse`), and the intro under `## 4. Quality review` of `docs/overview.md`, and the *Health at a glance* section of `docs/quality/README.md` | `quality.ts`, `pages.ts` |
 | Roadmap | Open issues from `gh issue list`, the PRs merged since the previous tag, and the `| Lane | Later |` table of `## 5. Roadmap` | `roadmap.ts` |
 
 Curated parts are found by heading and table header, and the build fails naming the missing one. Relative links in the
@@ -138,8 +132,8 @@ the `neutral` theme, waits until every `pre.mermaid` holds an `svg`, and prints 
 
 `scripts/release-notes.ts <tag>` prints the tag's `CHANGELOG.md` section, word for word, through `releaseNotes` in
 `src/lib/overview/changelog.ts`. It fails when there is no section for the version. A release heading must read
-`## [YYYY.0M.0D] — YYYY-MM-DD` (a `.N` suffix is accepted); `## [Unreleased]` is left out. The workflow no longer
-calls this script: the shared release workflow reads the section itself and refuses a missing or empty one. The script
+`## [YYYY.0M.0D] — YYYY-MM-DD` (a `.N` suffix is accepted); `## [Unreleased]` is left out. The workflow does not
+call this script: the shared release workflow reads the section itself and refuses a missing or empty one. The script
 is for checking, locally, what it will find. The section's opening paragraph is also the release's row on the history
 page.
 
@@ -161,7 +155,7 @@ nothing. The schema is jan-ru/control-tower's `schema/metrics.v1.schema.json`. T
 | `security.secrets_found` | The gitleaks count of the tag's files, added with `jq` when the scan succeeded. |
 | `performance.lighthouse` | The scores of the home page (`LIGHTHOUSE_PATH` = `/`), category `best-practices` renamed `best_practices`. |
 | `gates` | `[{ name: 'test', passed }]`, passed only when check, lint, unit and e2e all succeeded. |
-| `extra.production_*` | `production_probe_runs`, `production_uptime_pct`, `production_response_p50_ms`, `production_response_p95_ms`, `production_incidents`, from `reports/probe-extra.json`. The step is off when `release_summary` in `probe.config.json` is not true, and it leaves the fields out when there is no previous release, no runs, or an error. How the summary is made: `2026-12-09-production-probe-design.md`. |
+| `extra.production_*` | `production_probe_runs`, `production_uptime_pct`, `production_response_p50_ms`, `production_response_p95_ms`, `production_incidents`, from `reports/probe-extra.json`. The step is off when `release_summary` in `probe.config.json` is not true, and it leaves the fields out when there is no previous release, no runs, or an error. How the summary is made: [probe](probe.md). |
 
 A report that is missing or not valid JSON counts as not measured. Every field is checked, so a report that does not
 parse leaves its field out rather than writing 0.
@@ -176,7 +170,7 @@ parse leaves its field out rather than writing 0.
   `measured_at` and the four category scores of every page, sorted by path. A page with no scores is left out; no
   scored page at all fails the script. It is attached to the release.
 - `scripts/release-lighthouse.ts` reads a release's `lighthouse.json` with `gh release download`. It returns nothing
-  for a release without one (the ones before #224) or one that is not a valid report.
+  for a release without one or one that is not a valid report.
 - The PDF compares the tag's pages with the previous release's file and marks each regressed cell. With no earlier file
   it says there is nothing to compare with.
 - A regression is a drop of 10 points or more in performance, or any drop in accessibility, best practices or SEO
@@ -192,29 +186,6 @@ manager version switching off (the repository pins pnpm 10, which has no `sbom`)
 included, the same set `pnpm audit` counts. The file is kept only if `jq` finds `bomFormat == "CycloneDX"` and at least
 one component. The step is `continue-on-error`: a failure leaves the file out and the release goes ahead.
 jan-ru/control-tower checks the file against OSV on every collection (its ADR-0008).
-
-## Where the code moved from the first design
-
-- **Package manager and Node.** The design says `npm ci`, `npm run`; the workflow uses Corepack and pnpm on Node 24.
-- **Jobs.** The design had `plan`, `release` (creates a pre-release first), `build`, `attach`. Now `build` runs first
-  and the shared `release` workflow creates the release with all assets after it, so a failed `build` leaves no
-  release. `attach` is gone; `scorecard`, `deploy` and `api-docs` are new.
-- **Notes.** The design had `release-notes.ts` feed `gh release create`. The shared workflow reads `CHANGELOG.md`
-  itself; the script remains as a local check.
-- **Full release.** The design said `--prerelease`. Releases are full and `latest`; the earlier ones stay as they were.
-- **Guard.** The shared workflow refuses a tag whose commit is not on `main` or not the merge of a PR that passed
-  `test`. The design had no guard. The tag format is checked in `plan`.
-- **Assets.** The design attached the PDF and `metrics.json`. Now also `lighthouse.json` and `sbom.cdx.json`.
-- **Inputs.** `build-overview.ts` takes `--metrics` (refinement 1 of the design) and `--lighthouse`; there is no
-  `--reports`. Without `--release` it builds a preview, which `release-assets.yml` builds on pull requests.
-- **Footer.** `page.pdf`'s `footerTemplate`, not CSS `@page` (refinement 3).
-- **History page.** No PR count per release (refinement 6); `prNumbers` is used for *Landed* only.
-- **Decisions page.** The count line includes proposed ADRs; the design counted accepted and superseded.
-- **Quality page.** Beside the design's figures it now has the probe row, the Lighthouse table, and the heading
-  `## 4. Quality review` in `overview.md` is the source of its intro.
-- **Landed.** A number that `gh` cannot resolve as a PR is skipped with a warning instead of failing.
-- **`metrics.json` additions.** `security.scorecard`, `security.secrets_found` and `extra.production_*` were added to
-  the design's figures (#167, the secrets count, #223).
 
 ## Testing
 
@@ -234,7 +205,7 @@ jan-ru/control-tower checks the file against OSV on every collection (its ADR-00
 - Rebuilding a tag from before `build-overview.ts` existed (2026.11.12, 2026.11.20).
 - Enforcing Lighthouse scores on a release, or blocking a release on a red check.
 - The `metrics` job of `ci.yml`, which writes the same file for `main` (`docs/workflows.md`).
-- The probe and its summary: `2026-12-09-production-probe-design.md`.
+- The probe and its summary: [probe](probe.md).
 - How control-tower reads `metrics.json`, `lighthouse.json` and `sbom.cdx.json`.
 
 ## Behaviour

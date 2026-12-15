@@ -5,7 +5,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-004: Company financials sit behind the login and are never cached publicly
 
-- **Accepted:** 2026-10-25, in #25 (spec `docs/superpowers/specs/2026-10-25-financials-page-design.md`).
+- **Accepted:** 2026-10-25, in #25 (spec now [`docs/specs/financials.md`](../specs/financials.md)).
 - **Component:** `src/routes/financials/`, `src/lib/server/fmp.ts`, `src/env.ts`
 
 ## Context

@@ -40,7 +40,7 @@ These names keep their own value in `src/lib/styles/tokens.css`, because no Hori
 
 - The series colours are tokens, `--chart-1` to `--chart-4` in `tokens.css` (Okabe-Ito, colour-blind safe, not Horizon's chart palette); `PALETTE` in `chart.ts` holds `var(--chart-n)`. Components set them as CSS properties (`style:fill`, `style:stroke`), because SVG presentation attributes do not reliably resolve `var()`.
 - The treemap's structure reads tokens in its `<style>`: `--chart-fill` (the default tile fill), `--chart-tile-border` and `--chart-label`. No hex colour is left in `Treemap.svelte`.
-- The data fills stay fixed colours in `size.ts` and `size/bands.ts` (sectors, regions, the "more" tile). Their label colour and their lighter tile tints are computed from the hex value, which a CSS variable cannot give (Phase 2, level 3, of `docs/superpowers/specs/2026-11-11-horizon-tokens-design.md`). Whether sectors should change colour per theme at all is open; it belongs with the theme switcher.
+- The data fills stay fixed colours in `size.ts` and `size/bands.ts` (sectors, regions, the "more" tile). Their label colour and their lighter tile tints are computed from the hex value, which a CSS variable cannot give. Whether sectors should change colour per theme at all is open; it belongs with the theme switcher.
 
 ## Before switching on another theme
 

@@ -1,4 +1,4 @@
-// The Client page (docs/superpowers/specs/2026-12-06-client-files-design.md): the Open action through the real
+// The Client page (docs/specs/client.md): the Open action through the real
 // pdf-lib and pdf.js paths, the private loader, and what is logged.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

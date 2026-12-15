@@ -1,4 +1,4 @@
-// Opens a client PDF (docs/superpowers/specs/2026-12-06-client-files-design.md) once, in memory: a saved client
+// Opens a client PDF (docs/specs/client.md) once, in memory: a saved client
 // comes back from its `valuation.json` attachment; a plain KvK extract starts a new client through `readKvkPdf`.
 // Nothing is stored, logged or returned from the file except what `parseClientFile` and `parseKvkText` keep.
 import { CLIENT_ATTACHMENT, MAX_CLIENT_JSON, parseClientFile, type ClientFile } from '../client/file';
