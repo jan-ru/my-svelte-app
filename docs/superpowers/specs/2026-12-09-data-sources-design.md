@@ -26,7 +26,7 @@ another's. Callers see plain promises and one error type, `SourceError`; Effect 
 | What callers see | Promise functions with an injectable `fetchFn` or `client`, and `SourceError` (`kind`, safe `message`, log-only `detail`). |
 | Where Effect is used | Only in the source modules listed in `effect-boundary.test.ts` (ADR-013, ADR-016). Each exported fetcher runs its program with `runSource` or `runSourceOr` at its own edge. |
 | Failure kinds | `config`, `plan`, `limit`, `unavailable`; one tagged failure each in `http.ts`, plus `NotFound` (an answer, not a failure) and `Unexpected` (a parser's own `SourceError`). |
-| Upstream text | Never reaches `detail`, a log or a visitor. One cleaned exception for FMP's plan message, see below. |
+| Upstream text | Never reaches `detail`, a log or a visitor, FMP's plan message included (#264). |
 | One source per view | A view uses one source; a source module imports no other source's module (ADR-005, `source-boundary.test.ts`). |
 | Cache | In memory, per server instance, per model lifetime, keyed by ticker; failures are remembered for a minute. |
 | Retries | None. The failure cache keeps a failure for a minute, and a retry against a rate limit makes it worse. |
@@ -80,17 +80,16 @@ another's. Callers see plain promises and one error type, `SourceError`; Effect 
 - `message` is fixed text naming the source, written in the source module or `http.ts`. `detail` is a class name or a
   status (`TypeError`, `Error 503`, `status 503`). Neither holds what the upstream sent.
 - FMP: the key is removed from the body (bare and URL-encoded) before it is parsed. FMP's own `Error Message` is sorted
-  first (invalid key is `config`, a limit message is `limit`), and for anything else it becomes the message of a `plan`
-  failure after `clean`: `apikey=...` replaced and cut to 200 characters. This is the one case where upstream text
-  reaches a visitor, through `sourceFailureMessage`.
+  first (invalid key is `config`, a limit message is `limit`), and anything else is a `plan` failure with the fixed
+  message `Not available on this FMP plan`; FMP's text is used only to sort, never kept (#264).
 - Eulerpool: the key travels in a header, never in the URL; every message is fixed; a body that is not JSON is
   `Unexpected response from Eulerpool`.
 - Yahoo: `classify` sorts a library error once, in the order not found, rate limit (`429` or "too many requests"),
   unavailable. `detail` is `describe`: the error's name and an HTTP status found in its message, never the message.
 - Only Yahoo's own not-found wording (`NOT_FOUND`, thrown as a plain `Error`) becomes an empty result. An `HTTPError`
   never does, whatever its text says, because the cache keeps an empty result for a day.
-- Visitors read `sourceFailureMessage(error, symbol, label, keyName)`: only a `SourceError`'s message is quoted; any
-  other error gets "`<label>` is unavailable right now for `<symbol>`". `failureKind` and `failureDetail` give the
+- Visitors read `sourceFailureMessage(error, symbol, label, keyName)`: fixed text for each `SourceError` kind, which
+  quotes no error's message; any other error gets "`<label>` is unavailable right now for `<symbol>`". `failureKind` and `failureDetail` give the
   log fields.
 - In the NYU path, `compare.ts` shows a `SourceError`'s message, or `the NYU file could not be loaded` for any other
   error; a missing column keeps its own message because it names a column from our catalog.
@@ -222,7 +221,7 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/server/yahoo.test.ts::errors that look like not-found::carry the library error name and HTTP status for the log, never its text`
 - The FMP key is removed from anything FMP echoes, bare or encoded, and from every error message.
   `src/lib/server/fmp.test.ts::fetchStatement::never leaks the key in an error message`
-  `src/lib/server/fmp.test.ts::fetchStatement::redacts a bare key echoed in a plan error message`
+  `src/lib/server/fmp.test.ts::fetchStatement::keeps a bare key echoed in a plan error message out of the error`
   `src/lib/server/fmp-effect.test.ts::the log detail::keeps the key out of a plan message that echoes it`
 - FMP's own `Error Message` wins over the status, and the status is used when the body is not FMP's error; a success
   that is not JSON is an unexpected response.
@@ -323,7 +322,9 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - A Capital IQ ticker maps to a Yahoo symbol or quote link, and to none for an unmapped exchange.
   `src/lib/yahoo.test.ts::yahooQuote::adds the Yahoo suffix for the exchange`
   `src/lib/yahoo.test.ts::yahooQuote::has no quote page for unmapped exchanges, odd symbols or missing tickers`
-- FMP's plan message is cut to 200 characters, and an `apikey=` value in it is replaced.
-  `src/lib/server/fmp-effect.test.ts::a failed status::cuts a plan message to 200 characters and replaces an apikey= value in it`
+- FMP's plan message never reaches a visitor: a `plan` failure carries fixed text, and the visitor's message quotes
+  none (#264).
+  `src/lib/server/fmp-effect.test.ts::a failed status::shows a fixed plan message, never FMP’s own text (#264)`
+  `src/lib/server/source-error.test.ts::sourceFailureMessage::never shows the message of a plan failure (#264)`
 - Caches are in memory per server instance, so each instance fetches again.
   `src/lib/server/cache.test.ts::cached::keeps its entries in the memory of one instance, so a fresh module load fetches again`
