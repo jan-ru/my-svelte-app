@@ -315,7 +315,7 @@ jobs:
     name: release (jan-ru/.github ADR-0001)
     needs: [plan, build]
     if: needs.plan.outputs.publish == 'true'
-    uses: jan-ru/.github/.github/workflows/release.yml@ecd99374eed7aea24977d4bfa6b148d9ecff86f2 # 2026.11.22
+    uses: jan-ru/.github/.github/workflows/release.yml@41584c334569a7e2c48df83759dee2fa9ae60a12 # 2026.12.08
     with:
       tag: ${{ needs.plan.outputs.tag }}
       changelog: CHANGELOG.md
