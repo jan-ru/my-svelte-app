@@ -1,10 +1,14 @@
 # my-svelte-app's features (jan-ru/control-tower ADR-0016). Every tracked file is owned by at least one feature or
-# matched by `ignore`; the `features` step in ci.yml checks it with control-tower's scripts/features.py. A file may
+# matched by `ignore`; the `static` job in ci.yml checks it with control-tower's released action (its ADR-0038). A file may
 # belong to several features (hooks.server.ts serves login and page access). A spec's `## Behaviour` statements cite
 # Vitest tests as `path/to/x.test.ts::describe title::test title`.
 
 # Not code: documentation, whose links are not checked here.
 ignore = ["*.md", "LICENSE", "docs/**", ".gitignore"]
+
+# Statements marked `untested` that the specs may hold: a ratchet (control-tower ADR-0038). More fails, and fewer fails
+# until this is lowered to match, so a test that lands is counted.
+untested = 1
 
 [[feature]]
 id = "industry-comparison"
