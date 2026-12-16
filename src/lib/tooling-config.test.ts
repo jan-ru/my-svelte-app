@@ -154,13 +154,14 @@ describe('the merge gate', { timeout: 60_000 }, () => {
 				'pnpm run lint',
 				'pnpm run format:check',
 				'pnpm run check:ts-only',
-				'python3 .control-tower/scripts/features.py --root .',
 				'pnpm audit --prod --audit-level high'
 			])
 		);
 		expect(job('static')).toMatch(
 			/if: github.event_name == 'pull_request'\n\s+uses: jan-ru\/.github\/actions\/gitleaks@/
 		);
+		// The feature registry is control-tower's released action, pinned by commit with its date tag (its ADR-0038).
+		expect(job('static')).toMatch(/uses: jan-ru\/control-tower@[0-9a-f]{40} # \d{4}\.\d{2}\.\d{2}\n/);
 	});
 });
 

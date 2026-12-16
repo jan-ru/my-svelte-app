@@ -85,7 +85,8 @@ required check (`test`) mean that static checks, unit tests and the browser smok
 
 - The workflow runs on a push to `main` and on every pull request. Third-party actions are pinned by commit.
 - `static`: the gitleaks action over the pull request's commits (pull requests only), `check`, `lint`, `format:check`,
-  `check:ts-only`, the feature registry (`features.py`, Python 3.14, from a pinned jan-ru/control-tower commit) and
+  `check:ts-only`, the feature registry (jan-ru/control-tower's released action, pinned by commit with its date tag, running
+  `features.py` on Python 3.14; `untested` in `features.toml` is the ratchet on untested statements) and
   `pnpm audit --prod --audit-level high`. The outcomes of `check` and `lint` are job outputs for `metrics.json`.
 - `unit`: `pnpm run test:coverage` with the default, `github-actions` and `json` reporters.
 - `e2e`: runs in `mcr.microsoft.com/playwright:v1.65.1-noble` as user 1001, sets up Node 24 over the image's Node,
