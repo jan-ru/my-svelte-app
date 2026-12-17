@@ -1,0 +1,4 @@
+# Commits `git blame` skips: formatting only. GitHub's blame view reads this file; locally run
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# Biome formats the repository instead of Prettier: the one-time reformat (#275, ADR-019)
+03670df0221f7336ce93eecfb050b92e63f7d2b0

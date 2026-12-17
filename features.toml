@@ -169,7 +169,7 @@ spec = "docs/specs/tooling.md"
 name = "Build, test, lint and CI configuration, and the browser smoke test"
 code = [
   "package.json", "pnpm-lock.yaml", "tsconfig.json", "vite.config.ts", "vitest.config.ts", "eslint.config.ts",
-  "playwright.config.ts", "e2e/**", "biome.json", ".nvmrc", ".gitattributes", "vercel.json",
+  "playwright.config.ts", "e2e/**", "biome.json", ".git-blame-ignore-revs", ".nvmrc", ".gitattributes", "vercel.json",
   "typedoc.json", "opencode.json", ".opencode/**", ".pi/**", ".claude/**", "scripts/check-no-js.ts",
   "src/lib/node-pin.test.ts", "src/lib/playwright-pin.test.ts", "src/lib/tooling-config.test.ts", ".github/workflows/ci.yml", ".github/workflows/docs.yml",
   "features.toml",
