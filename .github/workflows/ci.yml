@@ -47,6 +47,7 @@ jobs:
       - id: lint
         run: pnpm run lint
       - run: pnpm run format:check
+      - run: pnpm run deps
       - run: pnpm run check:ts-only
       # Every tracked file owned by a feature in features.toml, and every spec statement citing a test that exists
       # (jan-ru/control-tower ADR-0016). The check is control-tower's released action (its ADR-0038), pinned by commit

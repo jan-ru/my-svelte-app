@@ -1,7 +1,7 @@
 # Build, test, lint and CI configuration, and the browser smoke test
 
 Paths: `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.ts`,
-`playwright.config.ts`, `e2e/`, `biome.json`, `.nvmrc`, `.gitattributes`, `vercel.json`,
+`playwright.config.ts`, `e2e/`, `biome.json`, `knip.jsonc`, `.nvmrc`, `.gitattributes`, `vercel.json`,
 `typedoc.json`, `scripts/check-no-js.ts`, `src/lib/node-pin.test.ts`, `src/lib/playwright-pin.test.ts`,
 `.github/workflows/ci.yml`, `.github/workflows/docs.yml`, `features.toml`, and the agent configs `.claude/`,
 `.opencode/`, `.pi/` and `opencode.json`.
@@ -21,6 +21,7 @@ required check (`test`) mean that static checks, unit tests and the browser smok
 | Which languages | TypeScript only: `.ts` and Svelte `<script lang="ts">`. No `.js`, `.mjs`, `.cjs` or `.jsx`. Scripts run with `node scripts/<name>.ts` (Node 24 strips the types). |
 | How strict | `strict` and `noUncheckedIndexedAccess` in `tsconfig.json`; ESLint `strictTypeChecked`. Both must report 0 errors. |
 | Formatting | Biome only (`biome.json`); ESLint carries `eslint-config-prettier` and no style rules. |
+| Dependencies | knip (`knip.jsonc`, #273): a declared dependency nothing uses, or a used one not declared, fails `static`. Only dependencies are checked, not unused files or exports. |
 | Test runner | Vitest, offline, with a coverage floor on `src/lib`. |
 | Browser test | Playwright against the production build, not part of `pnpm test`. |
 | Node version | One LTS line (24), pinned in four places that a test keeps together. |
@@ -88,7 +89,7 @@ required check (`test`) mean that static checks, unit tests and the browser smok
 
 - The workflow runs on a push to `main` and on every pull request. Third-party actions are pinned by commit.
 - `static`: the gitleaks action over the pull request's commits (pull requests only), `check`, `lint`, `format:check`,
-  `check:ts-only`, the feature registry (jan-ru/control-tower's released action, pinned by commit with its date tag, running
+  `deps`, `check:ts-only`, the feature registry (jan-ru/control-tower's released action, pinned by commit with its date tag, running
   `features.py` on Python 3.14; `untested` in `features.toml` is the ratchet on untested statements) and
   `pnpm audit --prod --audit-level high`. The outcomes of `check` and `lint` are job outputs for `metrics.json`.
 - `unit`: `pnpm run test:coverage` with the default, `github-actions` and `json` reporters.
@@ -158,6 +159,10 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/tooling-config.test.ts::the static checks::type-check with strict and noUncheckedIndexedAccess, and lint with strictTypeChecked and max-statements at 40`
 - `pnpm run format:check` runs Biome over every file except those `biome.json` leaves out; its linter is off and `.svelte` files are formatted whole.
   `src/lib/tooling-config.test.ts::the static checks::hold every file to Biome except what biome.json leaves out`
+- `pnpm run deps` runs knip with `--dependencies` and fails on a declared dependency nothing uses or a used one not
+  declared; `static` runs it. Its only exceptions, each with its reason in `knip.jsonc`, are `@jan-ru/design-tokens`
+  (read as files) and `mermaid` (loaded into Chromium by path).
+  `src/lib/tooling-config.test.ts::the static checks::fail on a declared dependency nothing uses or a used one not declared, with each exception in knip.jsonc`
 - `pnpm run test:coverage` fails when coverage of `src/lib` is below 95 statements, 85 branches, 95 functions or 95
   lines; the overview's coverage floor equals the line floor.
   `src/lib/tooling-config.test.ts::the static checks::fail coverage of src/lib below 95 statements, 85 branches, 95 functions or 95 lines, the floor the overview shows`

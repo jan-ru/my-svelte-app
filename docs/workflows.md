@@ -35,6 +35,7 @@ gitleaks git --redact --log-opts="origin/main..HEAD" .   # pull requests only: n
 pnpm run check          # svelte-check, strict
 pnpm run lint           # typescript-eslint strictTypeChecked, eslint-plugin-svelte
 pnpm run format:check   # Biome
+pnpm run deps           # knip: no unused or undeclared dependency
 pnpm run check:ts-only  # no .js, .mjs, .cjs or .jsx
 pnpm audit --prod --audit-level=high
 
