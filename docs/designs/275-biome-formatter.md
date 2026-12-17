@@ -14,7 +14,7 @@ files that are formatted today are the ones that are formatted afterwards.
 | Setting | Value | Matches today |
 |---|---|---|
 | `root`, `vcs` | `true`; git, `useIgnoreFile: true` | Prettier also skips git-ignored files |
-| `files.includes` | `**` minus `package.json`, `pnpm-lock.yaml`, `src/lib/data`, `design`, `src/lib/styles/generated`, `docs/api`, `static`, `**/*.md` | `.prettierignore`; the rest of its lines are git-ignored build output |
+| `files.includes` | `**` minus `package.json`, `pnpm-lock.yaml`, `src/lib/data/**`, `design/**`, `src/lib/styles/generated/**`, `docs/api/**`, `static/**`, `**/*.md` (a folder is written `dir/**`, so Biome also treats a path given to it alone as ignored) | `.prettierignore`; the rest of its lines are git-ignored build output |
 | `formatter` | `indentStyle: tab`, `lineWidth: 120` | `useTabs`, `printWidth` |
 | `javascript.formatter` | `quoteStyle: single`, `trailingCommas: none` | `singleQuote`, `trailingComma` |
 | `css.formatter` | `quoteStyle: single` | Prettier's `singleQuote` applies to CSS too |
@@ -65,7 +65,7 @@ YAML keeps double quotes: Biome's JS quote style doesn't apply to YAML, and none
 - ADR-019 "Biome formats the repository", theme `Code` in `ADR_THEMES` once it is accepted. ADR-007 gains a dated
   clarification that formatting is Biome's since ADR-019. Its decision (strict TypeScript) is unchanged, so it isn't
   superseded.
-- `CHANGELOG.md`, under Unreleased.
+- `CHANGELOG.md` is curated at release time (`RELEASING.md`), so this pull request leaves it alone.
 - `docs/overview.md`'s 2026-11-01 history line stays: it is history.
 
 ## Out of scope
