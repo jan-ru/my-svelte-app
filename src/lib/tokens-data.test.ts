@@ -2,16 +2,14 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildAll, flattenTokens, themeDeclarations, type TokenTree } from './tokens-build';
+import { tokenFile } from './tokens-source';
 import { ADOPTED, ALIASES, GROUPS, THEMES } from './tokens-tables';
 
 const root = path.join(import.meta.dirname, '../..');
 const readdirRecursive = (dir: string): string[] =>
 	readdirSync(dir, { recursive: true, encoding: 'utf8' }).map((f) => path.join(dir, f));
 const sources: Record<string, TokenTree> = Object.fromEntries(
-	THEMES.map((theme) => [
-		theme.slug,
-		JSON.parse(readFileSync(path.join(root, 'design/horizon', `${theme.slug}.tokens.json`), 'utf8')) as TokenTree
-	])
+	THEMES.map((theme) => [theme.slug, JSON.parse(readFileSync(tokenFile(theme.slug), 'utf8')) as TokenTree])
 );
 const names = (slug: string): readonly string[] =>
 	themeDeclarations(flattenTokens(sources[slug] ?? {}), GROUPS).map(([name]) => name);

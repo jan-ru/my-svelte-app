@@ -54,6 +54,9 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.15.0)
+      '@jan-ru/design-tokens':
+        specifier: github:jan-ru/design-tokens#v0.1.1
+        version: https://codeload.github.com/jan-ru/design-tokens/tar.gz/cd350a7afed558a4820a67b6d2e05ac3300aa401
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -321,6 +324,10 @@ packages:
 
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
+
+  '@jan-ru/design-tokens@https://codeload.github.com/jan-ru/design-tokens/tar.gz/cd350a7afed558a4820a67b6d2e05ac3300aa401':
+    resolution: {tarball: https://codeload.github.com/jan-ru/design-tokens/tar.gz/cd350a7afed558a4820a67b6d2e05ac3300aa401}
+    version: 0.1.1
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -2530,6 +2537,8 @@ snapshots:
       import-meta-resolve: 4.2.0
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
+
+  '@jan-ru/design-tokens@https://codeload.github.com/jan-ru/design-tokens/tar.gz/cd350a7afed558a4820a67b6d2e05ac3300aa401': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
