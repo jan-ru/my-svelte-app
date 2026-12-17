@@ -129,6 +129,29 @@ describe('the static checks', () => {
 		}
 	});
 
+	it('fail on a declared dependency nothing uses or a used one not declared, with each exception in knip.jsonc', () => {
+		expect(pkg.scripts.deps).toBe('knip --dependencies --no-progress');
+		expect(job('static')).toMatch(/^\s+- run: pnpm run deps$/m);
+		// The exceptions are pinned: a new one is a decision, made here and explained in knip.jsonc.
+		const knip = JSON.parse(read('knip.jsonc').replace(/^\s*\/\/.*$/gm, '')) as { ignoreDependencies: string[] };
+		expect(knip.ignoreDependencies).toEqual(['@jan-ru/design-tokens', 'mermaid']);
+		// The same command over a scratch package that declares one dependency it never imports and imports one it
+		// never declares fails, naming both.
+		dir = mkdtempSync(path.join(tmpdir(), 'knip-'));
+		writeFileSync(
+			path.join(dir, 'package.json'),
+			JSON.stringify({ name: 'scratch', type: 'module', main: 'index.ts', dependencies: { 'left-pad': '1.3.0' } })
+		);
+		writeFileSync(path.join(dir, 'index.ts'), "import { marked } from 'marked';\nexport const html = marked('x');\n");
+		const result = spawnSync(path.join(root, 'node_modules/.bin/knip'), ['--dependencies', '--no-progress'], {
+			cwd: dir,
+			encoding: 'utf8'
+		});
+		expect(result.status).toBe(1);
+		expect(result.stdout).toMatch(/Unused dependencies \(1\)\s+left-pad/);
+		expect(result.stdout).toMatch(/Unlisted dependencies \(1\)\s+marked/);
+	}, 60_000);
+
 	it('fail coverage of src/lib below 95 statements, 85 branches, 95 functions or 95 lines, the floor the overview shows', () => {
 		const coverage = config.test?.coverage as { include?: string[]; thresholds?: Record<string, number> } | undefined;
 		expect(coverage?.include).toEqual(['src/lib/**/*.ts']);

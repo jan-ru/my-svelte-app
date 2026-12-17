@@ -1,0 +1,14 @@
+{
+	// `pnpm run deps` (CI: the `static` job): a declared dependency nothing uses, or a used one that is not declared,
+	// fails it (#273). Only dependencies are checked (--dependencies); unused files and exports are not this check's
+	// concern. Every exception below says why.
+	"$schema": "https://unpkg.com/knip@6/schema.json",
+	"ignoreDependencies": [
+		// Read as files, never imported: src/lib/tokens-source.ts resolves the package's directory with createRequire
+		// and scripts/build-tokens.ts reads its token JSON from there (ADR-020).
+		"@jan-ru/design-tokens",
+		// Loaded into Chromium by path: scripts/build-overview.ts adds node_modules/mermaid/dist/mermaid.min.js as a
+		// script tag to draw the overview's diagrams.
+		"mermaid"
+	]
+}
