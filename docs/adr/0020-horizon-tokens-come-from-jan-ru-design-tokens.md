@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-17
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-020: The Horizon token files come from jan-ru/design-tokens, pinned by git tag
 
 - **Proposed:** 2026-12-17, for finance-tools #2213 (step 4; its ADR-140 moved finance-tools' TUI themes the same way).
+- **Accepted:** 2026-12-17, by the owner, after the merge of #278.
 - **Component:** `package.json` (`@jan-ru/design-tokens`), `src/lib/tokens-source.ts`, `scripts/build-tokens.ts`,
   `src/lib/styles/generated/`, `NOTICE`
 

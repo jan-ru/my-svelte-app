@@ -34,4 +34,4 @@ The ADRs 001 to 009 were written on 2026-11-01 from the code, `CLAUDE.md`, the d
 | ADR-017 | Client files: a client's valuation settings saved inside its own KvK extract | Accepted | [0017-client-files.md](0017-client-files.md) |
 | ADR-018 | A production probe before a log destination | Accepted | [0018-production-probe.md](0018-production-probe.md) |
 | ADR-019 | Biome formats the repository, Svelte files through its experimental full support | Accepted | [0019-biome-formats-the-repository.md](0019-biome-formats-the-repository.md) |
-| ADR-020 | The Horizon token files come from jan-ru/design-tokens, pinned by git tag | Proposed | [0020-horizon-tokens-come-from-jan-ru-design-tokens.md](0020-horizon-tokens-come-from-jan-ru-design-tokens.md) |
+| ADR-020 | The Horizon token files come from jan-ru/design-tokens, pinned by git tag | Accepted | [0020-horizon-tokens-come-from-jan-ru-design-tokens.md](0020-horizon-tokens-come-from-jan-ru-design-tokens.md) |
