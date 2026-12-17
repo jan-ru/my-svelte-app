@@ -132,7 +132,7 @@ id = "design-tokens"
 spec = "docs/specs/design-tokens.md"
 name = "The Horizon theme's tokens and grid, from the Figma exports"
 code = [
-  "design/horizon/**", "src/lib/styles/**", "src/lib/tokens-*.ts", "src/lib/grid-css.test.ts", "scripts/build-tokens.ts",
+  "src/lib/styles/**", "src/lib/tokens-*.ts", "src/lib/grid-css.test.ts", "scripts/build-tokens.ts",
 ]
 
 [[feature]]
