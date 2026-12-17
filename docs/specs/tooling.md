@@ -54,7 +54,7 @@ required check (`test`) mean that static checks, unit tests and the browser smok
 - Biome (`biome.json`, ADR-019): tabs, single quotes in JS and CSS, no trailing commas, width 120. `.svelte` files are
   formatted whole through `html.experimentalFullSupportEnabled` (experimental), with `<script>` and `<style>`
   indented and void elements self-closed. The linter and assists are off. `biome.json` leaves out `package.json`, the
-  lockfile, generated data and styles, `design/`, `static/`, `docs/api/` and all Markdown, and Biome skips git-ignored
+  lockfile, generated data and styles, `static/`, `docs/api/` and all Markdown, and Biome skips git-ignored
   files. Biome is pinned to an exact version. `.gitattributes` keeps text files LF.
 
 ## Unit tests (`vitest.config.ts`)

@@ -1,0 +1,11 @@
+The stylesheets in src/lib/styles/generated/ are derived from the design-token export of the Figma Community file
+"SAP Fiori for Web UI Kit" by SAP Design System, (c) SAP SE, licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/).
+
+Source: https://www.figma.com/community/file/1494295794601744471/sap-fiori-for-web-ui-kit
+Received through jan-ru/design-tokens (https://github.com/jan-ru/design-tokens), which ships the unmodified exports.
+
+Changes: the token values were converted to CSS custom properties by scripts/build-tokens.ts; aliases were resolved to
+their values, and shadow atoms were composed into box-shadow values.
+
+The rest of this repository is MIT licensed (see LICENSE).

@@ -32,7 +32,7 @@ The dev server runs at <http://localhost:5173>.
 | `pnpm run format` / `format:check`             | Biome: rewrite the files, or only check them                                      |
 | `pnpm run check:ts-only`                       | Fail if the repository contains JavaScript source                                 |
 | `pnpm run build:crosswalk` / `build:companies` | Regenerate the data files (see `docs/crosswalk.md`)                               |
-| `pnpm run build:tokens`                        | Regenerate the Horizon CSS from the Figma exports (see `docs/horizon-tokens.md`)  |
+| `pnpm run build:tokens`                        | Regenerate the Horizon CSS from design-tokens (see `docs/horizon-tokens.md`)      |
 | `pnpm run build:gdp`                           | Regenerate `gdp.json` and `macro.json` from the World Bank (see `docs/size.md`)   |
 | `pnpm run check:data`                          | Fetch the real NYU files and confirm every multiple still resolves                |
 | `pnpm run docs`                                | Build the TypeDoc reference of `src/lib` into `docs/api` (git-ignored)            |
@@ -65,7 +65,7 @@ src/
     valuation/          Valuation page: valuation.ts (calculation), figures, nav (URL state), template, company, format
     football-field.ts   Model of the football-field chart
     insight.ts          Eulerpool's fair value and quality score: types and formatting
-    tokens-build.ts     Turns the Figma exports into CSS (pure); tokens-tables.ts holds its data tables
+    tokens-build.ts     Turns the Figma exports into CSS (pure); tokens-tables.ts holds its data tables, tokens-source.ts finds the exports
     styles/             Global CSS and the grid helper; generated/ holds the Horizon tokens
     data/               Generated crosswalk.json, companies.json, gdp.json and macro.json
     components/         Charts, tables, menus (SideMenu, SideLayout), Icon and the login prompt
@@ -88,7 +88,6 @@ src/
     about/              About page with an "On this page" menu
     +layout.*           Menubar with Log in / Log out, passes the interactive flag
 e2e/                    Playwright browser tests
-design/horizon/         Figma token exports (Morning, Evening, two high-contrast themes)
 scripts/                Builds the generated data (crosswalk, companies, GDP) and the Horizon CSS
 docs/                   Overview, pages, configuration, development, workflows, design decisions (adr/), quality review, crosswalk, size, financials and token notes, specs and plans
 ```
@@ -100,7 +99,7 @@ docs/                   Overview, pages, configuration, development, workflows, 
 - [Vitest](https://vitest.dev) for tests
 - [`@sveltejs/adapter-vercel`](https://svelte.dev/docs/kit/adapter-vercel) for deployment
 - [Playwright](https://playwright.dev) for the browser tests (`pnpm run test:e2e`, with axe accessibility checks), [ESLint](https://eslint.org) with typescript-eslint and [Biome](https://biomejs.dev) for lint and format, [TypeDoc](https://typedoc.org) for the API reference (`pnpm run docs`)
-- SAP Horizon design tokens, exported from Figma (see [pages.md](pages.md#look-and-navigation))
+- SAP Horizon design tokens, exported from Figma and released by jan-ru/design-tokens (see [pages.md](pages.md#look-and-navigation))
 - SheetJS `xlsx` 0.20.3, installed from `https://cdn.sheetjs.com` (the npm registry copy is unmaintained). Dependabot cannot update it; check for new releases now and then.
 
 ## Conventions and checks

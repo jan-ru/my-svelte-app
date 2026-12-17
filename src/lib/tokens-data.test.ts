@@ -62,7 +62,7 @@ describe('the Figma exports', () => {
 });
 
 describe('the generated stylesheets', () => {
-	it('are exactly what the script writes from the committed exports', () => {
+	it('are exactly what the script writes from the installed exports', () => {
 		const built = buildAll(sources);
 		expect(Object.keys(built).sort()).toEqual([
 			'aliases.css',
