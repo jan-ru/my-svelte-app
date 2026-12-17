@@ -1,11 +1,12 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-12-17
 decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-019: Biome formats the repository, Svelte files through its experimental full support
 
 - **Proposed:** 2026-12-17, in #275.
+- **Accepted:** 2026-12-17, by the owner's merge of the pull request for #275.
 - **Component:** `biome.json`, the `format` and `format:check` scripts, the format step of `.github/workflows/ci.yml`
 
 ## Context
