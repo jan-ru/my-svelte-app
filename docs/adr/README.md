@@ -33,3 +33,4 @@ The ADRs 001 to 009 were written on 2026-11-01 from the code, `CLAUDE.md`, the d
 | ADR-016 | Extend Effect to the NYU workbook source | Accepted | [0016-effect-in-the-nyu-source.md](0016-effect-in-the-nyu-source.md) |
 | ADR-017 | Client files: a client's valuation settings saved inside its own KvK extract | Accepted | [0017-client-files.md](0017-client-files.md) |
 | ADR-018 | A production probe before a log destination | Accepted | [0018-production-probe.md](0018-production-probe.md) |
+| ADR-019 | Biome formats the repository, Svelte files through its experimental full support | Proposed | [0019-biome-formats-the-repository.md](0019-biome-formats-the-repository.md) |
