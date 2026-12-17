@@ -9,14 +9,16 @@ type Env = Record<
 	| 'FMP_API_KEY',
 	string | undefined
 >;
-const env = vi.hoisted((): Env => ({
-	GOOGLE_CLIENT_ID: 'id',
-	GOOGLE_CLIENT_SECRET: 'cs',
-	ALLOWED_EMAILS: 'person@example.test',
-	SESSION_SECRET: 's'.repeat(32),
-	ISR_BYPASS_TOKEN: 't'.repeat(40),
-	FMP_API_KEY: undefined
-}));
+const env = vi.hoisted(
+	(): Env => ({
+		GOOGLE_CLIENT_ID: 'id',
+		GOOGLE_CLIENT_SECRET: 'cs',
+		ALLOWED_EMAILS: 'person@example.test',
+		SESSION_SECRET: 's'.repeat(32),
+		ISR_BYPASS_TOKEN: 't'.repeat(40),
+		FMP_API_KEY: undefined
+	})
+);
 vi.mock('$app/env/private', () => env);
 
 import { BYPASS_COOKIE, LEGACY_COOKIE_PATH } from '#lib/server/access';

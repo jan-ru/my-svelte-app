@@ -151,10 +151,12 @@ export function shadowDeclarations(tokens: readonly Token[]): readonly Declarati
 		if (value === null) throw new Error(`Shadow${level}: no ${part}_${layer} atom`);
 		return value;
 	};
-	return SHADOW_LEVELS.map((level): Declaration => [
-		`--sapContent_Shadow${level}`,
-		[1, 2].map((layer) => SHADOW_PARTS.map((part) => atom(level, part, layer)).join(' ')).join(', ')
-	]);
+	return SHADOW_LEVELS.map(
+		(level): Declaration => [
+			`--sapContent_Shadow${level}`,
+			[1, 2].map((layer) => SHADOW_PARTS.map((part) => atom(level, part, layer)).join(' ')).join(', ')
+		]
+	);
 }
 
 /**

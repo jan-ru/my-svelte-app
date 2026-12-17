@@ -64,9 +64,9 @@
 						: ''}
 				</title>
 				{#if bar.value === null}
-					<text class="na" x={barX(ci, si) + barW / 2} y={y(0) - 4} text-anchor="middle"
-						>{bar.error ? 'unavailable' : 'n/a'}</text
-					>
+					<text class="na" x={barX(ci, si) + barW / 2} y={y(0) - 4} text-anchor="middle">
+						{bar.error ? 'unavailable' : 'n/a'}
+					</text>
 				{:else}
 					<rect
 						x={barX(ci, si)}

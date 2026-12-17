@@ -34,7 +34,7 @@ The gate runs as three jobs side by side (#215), and the same commands work loca
 gitleaks git --redact --log-opts="origin/main..HEAD" .   # pull requests only: no secret in the commits it adds
 pnpm run check          # svelte-check, strict
 pnpm run lint           # typescript-eslint strictTypeChecked, eslint-plugin-svelte
-pnpm run format:check   # Prettier
+pnpm run format:check   # Biome
 pnpm run check:ts-only  # no .js, .mjs, .cjs or .jsx
 pnpm audit --prod --audit-level=high
 

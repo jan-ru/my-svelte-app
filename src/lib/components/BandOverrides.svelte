@@ -16,7 +16,8 @@
 		<div class="band">
 			<span class="name">{label(b.multiple)}</span>
 			<label
-				>Low <input
+				>Low
+				<input
 					type="number"
 					name="lo.{b.multiple}"
 					step="any"
@@ -27,7 +28,8 @@
 				/></label
 			>
 			<label
-				>High <input
+				>High
+				<input
 					type="number"
 					name="hi.{b.multiple}"
 					step="any"
@@ -37,7 +39,9 @@
 					placeholder={hint(b.p75)}
 				/></label
 			>
-			{#if overrides[b.multiple]}<span class="hint">manual</span>{/if}
+			{#if overrides[b.multiple]}
+				<span class="hint">manual</span>
+			{/if}
 		</div>
 	{/each}
 </fieldset>

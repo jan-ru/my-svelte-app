@@ -13,16 +13,18 @@
 <footer>
 	<p class="sources">
 		Data:
-		{#each sources as s, i (s.href)}<a href={s.href} rel="noreferrer">{s.label}</a>{i < sources.length - 1
-				? ' · '
-				: ''}{/each}
+		{#each sources as s, i (s.href)}
+			<a href={s.href} rel="noreferrer">{s.label}</a>{i < sources.length - 1 ? ' · ' : ''}
+		{/each}
 	</p>
 	<p class="links">
 		<a href="/about">About</a> · <a href="https://github.com/jan-ru/my-svelte-app" rel="noreferrer">GitHub</a>
 	</p>
 	<p class="notice">
 		For information only, not investment advice.
-		{#if page.url.pathname === '/financials'}Yahoo Finance data is unofficial and may be delayed.{/if}
+		{#if page.url.pathname === '/financials'}
+			Yahoo Finance data is unofficial and may be delayed.
+		{/if}
 	</p>
 </footer>
 

@@ -7,20 +7,28 @@
 	let { items, message, source }: { items: NewsItem[]; message: string | null; source: Source } = $props();
 </script>
 
-{#if source === 'yahoo'}<p class="meta">Matched by company name, so some headlines may be only loosely related.</p>{/if}
+{#if source === 'yahoo'}
+	<p class="meta">Matched by company name, so some headlines may be only loosely related.</p>
+{/if}
 {#if items.length > 0}
 	<ul class="news">
 		{#each items as item, i (i)}
 			<li>
 				<h2>
-					{#if item.url}<a href={item.url} target="_blank" rel="noopener noreferrer"
+					{#if item.url}
+						<a href={item.url} target="_blank" rel="noopener noreferrer"
 							>{item.title}<Icon name="external" label="(opens in a new tab)" /></a
-						>{:else}{item.title}{/if}
+						>
+					{:else}
+						{item.title}
+					{/if}
 				</h2>
 				{#if item.publisher || item.date}
 					<p class="meta">{[item.publisher, formatNewsDate(item.date)].filter(Boolean).join(' · ')}</p>
 				{/if}
-				{#if item.text}<p>{item.text}</p>{/if}
+				{#if item.text}
+					<p>{item.text}</p>
+				{/if}
 			</li>
 		{/each}
 	</ul>

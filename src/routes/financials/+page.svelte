@@ -64,8 +64,12 @@
 					<input type="hidden" name="tab" value={nav.tab} />
 					<input type="hidden" name="statement" value={nav.statement} />
 					<input type="hidden" name="period" value={period} />
-					{#if nav.detail}<input type="hidden" name="detail" value={nav.detail} />{/if}
-					{#if nav.source}<input type="hidden" name="source" value={nav.source} />{/if}
+					{#if nav.detail}
+						<input type="hidden" name="detail" value={nav.detail} />
+					{/if}
+					{#if nav.source}
+						<input type="hidden" name="source" value={nav.source} />
+					{/if}
 					<label for="symbol">Ticker</label>
 					<input
 						id="symbol"
@@ -89,7 +93,9 @@
 				{:else}
 					<p class="source-note">Source: {sourceLabel(source)}</p>
 				{/if}
-				{#if source === 'yahoo'}<p class="meta">Yahoo Finance data is unofficial and may be delayed.</p>{/if}
+				{#if source === 'yahoo'}
+					<p class="meta">Yahoo Finance data is unofficial and may be delayed.</p>
+				{/if}
 				{#if source === 'eulerpool'}
 					<p class="meta">
 						Data by <a href="https://eulerpool.com" rel="noopener noreferrer">Eulerpool</a>. Annual statements only;
@@ -105,7 +111,8 @@
 					{#each STATEMENTS as s (s.id)}
 						<a
 							href={navHref({ ...nav, period, statement: s.id }, data.symbol)}
-							aria-current={nav.statement === s.id ? 'page' : undefined}>{s.label}</a
+							aria-current={nav.statement === s.id ? 'page' : undefined}
+							>{s.label}</a
 						>
 					{/each}
 				</nav>

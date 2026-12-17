@@ -11,15 +11,16 @@ export interface Segment {
 
 /** Annual or trailing twelve months; a period the source cannot serve is disabled, with the reason. */
 export function periodSegments(nav: Nav, period: Period, source: Source, symbol: string): readonly Segment[] {
-	return PERIODS.map((p): Segment =>
-		periodAvailable(source, p.id)
-			? { label: p.label, href: navHref({ ...nav, period: p.id }, symbol), current: period === p.id }
-			: {
-					label: p.label,
-					href: null,
-					current: false,
-					title: `Trailing twelve months is not available from ${sourceLabel(source)}. Choose Yahoo.`
-				}
+	return PERIODS.map(
+		(p): Segment =>
+			periodAvailable(source, p.id)
+				? { label: p.label, href: navHref({ ...nav, period: p.id }, symbol), current: period === p.id }
+				: {
+						label: p.label,
+						href: null,
+						current: false,
+						title: `Trailing twelve months is not available from ${sourceLabel(source)}. Choose Yahoo.`
+					}
 	);
 }
 

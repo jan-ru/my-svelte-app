@@ -173,7 +173,9 @@
 
 <SideLayout>
 	{#snippet menu()}
-		{#if shownMenu}<ClientMenuPanel view={shownMenu} />{/if}
+		{#if shownMenu}
+			<ClientMenuPanel view={shownMenu} />
+		{/if}
 	{/snippet}
 	<main>
 		<h1>{client ? client.name : 'Client'}</h1>
@@ -217,7 +219,8 @@
 			{#if form?.message}
 				<Callout variant="negative"
 					>{form.message}{#if freshHref}
-						<a href={freshHref}>Start fresh from the extract</a>{/if}</Callout
+						<a href={freshHref}>Start fresh from the extract</a>
+					{/if}</Callout
 				>
 			{/if}
 
@@ -241,9 +244,11 @@
 					</dd>
 					<dt>Damodaran industry</dt>
 					<dd>
-						{data.savedIndustry ? `${data.savedIndustry}${industryNote}` : 'None chosen'}{#if data.from}, {INDUSTRY_FROM_LABEL[
-								data.from
-							]}{/if}{#if nav.why}. Reason: {nav.why}{/if}
+						{data.savedIndustry ? `${data.savedIndustry}${industryNote}` : 'None chosen'}{#if data.from}
+							, {INDUSTRY_FROM_LABEL[data.from]}
+						{/if}{#if nav.why}
+							. Reason: {nav.why}
+						{/if}
 					</dd>
 					<dt>Figures</dt>
 					<dd>{nav.company ? `${nav.company.name} (${nav.company.currency})` : 'None uploaded'}</dd>
@@ -273,11 +278,13 @@
 					{/if}
 					<button type="submit" disabled={saving || !hydrated} aria-describedby="save-hint">Save client</button>
 					<span class="hint" id="save-hint"
-						>{haveOpened ? 'Saves into the PDF you opened. ' : ''}Downloads {clientPdfName(client.name)} with these settings
-						inside. Needs JavaScript; the PDF does not leave your browser.</span
+						>{haveOpened ? 'Saves into the PDF you opened. ' : ''}Downloads {clientPdfName(client.name)} with these
+						settings inside. Needs JavaScript; the PDF does not leave your browser.</span
 					>
 				</form>
-				{#if saveMessage}<Callout variant="negative">{saveMessage}</Callout>{/if}
+				{#if saveMessage}
+					<Callout variant="negative">{saveMessage}</Callout>
+				{/if}
 			{/if}
 		{/if}
 	</main>

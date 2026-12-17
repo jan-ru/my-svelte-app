@@ -13,7 +13,7 @@ What keeps the code healthy, what CI enforces and what to watch. The block marke
 |---|---|:---:|---|
 | Types | Strict svelte-check with `noUncheckedIndexedAccess`; no casts on outside data, no `!` in source | 🟢 | `pnpm run check` in CI |
 | Lint | typescript-eslint `strictTypeChecked` and eslint-plugin-svelte, 0 errors; no function over 40 statements (`max-statements`) | 🟢 | `pnpm run lint` in CI |
-| Formatting | Prettier on code; Markdown, `package.json` and generated files are left alone | 🟢 | `pnpm run format:check` in CI |
+| Formatting | Biome on code; Markdown, `package.json` and generated files are left alone | 🟢 | `pnpm run format:check` in CI |
 | TypeScript only | No `.js`, `.mjs`, `.cjs` or `.jsx` files | 🟢 | `pnpm run check:ts-only` in CI |
 | Tests | Coverage floor on `src/lib`: 95% statements, lines and functions, 85% branches | 🟢 | `pnpm run test:coverage` in CI |
 | Dependencies | No high or critical advisories in runtime dependencies | 🟢 | `pnpm audit --prod --audit-level=high` in CI |
@@ -37,7 +37,7 @@ A six-point review of the TypeScript, done in #81 and #82 and recorded as [ADR-0
 1. **Type guards instead of casts.** FMP, Yahoo and URL data are narrowed with `isRecord` and `field` (`coerce.ts`); `as Record<string, unknown>` and `as unknown as` are gone.
 2. **Typed JSON.** Each generated file has a `*.d.json.ts`, so importers need no cast; tests check the real files.
 3. **Readonly data shapes.** Rows, views and API results use `readonly` properties and arrays; constant tables use `as const`.
-4. **typescript-eslint strict and Prettier in CI.** Three rules are tuned in `eslint.config.ts`, each with its reason.
+4. **typescript-eslint strict and Biome in CI.** Three rules are tuned in `eslint.config.ts`, each with its reason.
 5. **`noUncheckedIndexedAccess`.** Indexed reads are possibly `undefined`; `at()` and `get()` (`src/lib/at.ts`) throw a `RangeError` where the data guarantees the element.
 6. **`attempt()`.** One helper replaces the same try/catch in the profile, news, price and peers loaders.
 

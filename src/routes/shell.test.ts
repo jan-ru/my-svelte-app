@@ -79,7 +79,7 @@ describe('app.html', () => {
 		expect(html).toContain('<link rel="icon" href="%sveltekit.assets%/favicon.png" />');
 		expect(html).toContain('<meta name="viewport" content="width=device-width" />');
 		expect(html).toContain('<body data-sveltekit-preload-data="hover">');
-		expect(html).toContain('<div style="display: contents">%sveltekit.body%</div>');
+		expect(html).toContain('<div style="display: contents;">%sveltekit.body%</div>');
 	});
 });
 

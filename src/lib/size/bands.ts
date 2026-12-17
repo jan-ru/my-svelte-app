@@ -37,7 +37,7 @@ export interface Banded {
 /** The bands of values sorted largest first, as [start, end) index pairs that cover every value once. */
 export function bandRanges(values: readonly number[]): readonly (readonly [number, number])[] {
 	const ranges: [number, number][] = [];
-	for (let start = 0; start < values.length;) {
+	for (let start = 0; start < values.length; ) {
 		const floor = at(values, start) / BAND_RATIO;
 		let end = start + 1;
 		while (end < values.length && end - start < BAND_MAX && at(values, end) >= floor) end++;

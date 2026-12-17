@@ -48,8 +48,12 @@
 						<tr>
 							<th scope="row">
 								<span class="email">{row.email}</span>
-								{#if row.admin}<span class="badge">Administrator</span>{/if}
-								{#if !row.canSignIn}<span class="warning">Not on ALLOWED_EMAILS, so cannot sign in</span>{/if}
+								{#if row.admin}
+									<span class="badge">Administrator</span>
+								{/if}
+								{#if !row.canSignIn}
+									<span class="warning">Not on ALLOWED_EMAILS, so cannot sign in</span>
+								{/if}
 							</th>
 							<td>
 								<input
@@ -75,7 +79,9 @@
 							{/each}
 						</tr>
 					{:else}
-						<tr><td colspan={data.pages.length + 2}>No one is on ALLOWED_EMAILS.</td></tr>
+						<tr>
+							<td colspan={data.pages.length + 2}>No one is on ALLOWED_EMAILS.</td>
+						</tr>
 					{/each}
 				</tbody>
 			</table>
@@ -89,7 +95,9 @@
 			<textarea readonly rows="3" aria-label="New PAGE_ACCESS value">{form.value}</textarea>
 			<p>
 				<button type="button" onclick={() => copy(form.value)}>Copy</button>
-				{#if copied}<span role="status">Copied.</span>{/if}
+				{#if copied}
+					<span role="status">Copied.</span>
+				{/if}
 			</p>
 			<p>
 				Set it on the host, then redeploy: on Vercel in the project's Environment Variables, on Cloudflare with

@@ -29,4 +29,6 @@
 	});
 </script>
 
-{#if view}<ClientMenuPanel {view} />{/if}
+{#if view}
+	<ClientMenuPanel {view} />
+{/if}

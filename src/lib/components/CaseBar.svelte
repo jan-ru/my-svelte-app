@@ -24,14 +24,16 @@
 <nav class="case-bar" aria-label="Case">
 	<span class="label">Case</span>
 	<ol>
-		<li><a href="#case-activities"><strong>{extract.name}</strong></a></li>
+		<li>
+			<a href="#case-activities"><strong>{extract.name}</strong></a>
+		</li>
 		<li><a href="#case-activities">KvK {extract.kvk}</a></li>
 		<li><a href="#case-activities">SBI {sbi}</a></li>
 		<li>
 			<a href="#case-sector"
-				>{industry ?? 'No sector'}{#if view.needsReason}<span class="flag">
-						(not the suggested sector{view.reasonMissing ? ', no reason given' : ''})</span
-					>{/if}</a
+				>{industry ?? 'No sector'}{#if view.needsReason}
+					<span class="flag"> (not the suggested sector{view.reasonMissing ? ', no reason given' : ''})</span>
+				{/if}</a
 			>
 		</li>
 		<li><a href="#country-set">{countrySet ?? 'Country set'}</a></li>

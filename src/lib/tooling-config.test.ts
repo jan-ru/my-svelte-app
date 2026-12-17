@@ -4,7 +4,6 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { getFileInfo } from 'prettier';
 import { afterEach, describe, expect, it } from 'vitest';
 import config from '../../vitest.config.ts';
 import { COVERAGE_FLOOR_LINES } from './overview/quality.ts';
@@ -78,18 +77,57 @@ describe('the static checks', () => {
 		expect(job('static')).not.toMatch(/continue-on-error/);
 	});
 
-	it('hold every file to Prettier except what .prettierignore names', async () => {
-		expect(pkg.scripts['format:check']).toBe('prettier --check .');
-		const ignorePath = path.join(root, '.prettierignore');
-		const ignored = async (file: string) => (await getFileInfo(path.join(root, file), { ignorePath })).ignored;
-		const named = read('.prettierignore')
-			.split('\n')
-			.filter((line) => line.trim() !== '' && !line.startsWith('#'))
-			.map((line) => (line.endsWith('/') ? `${line}x.ts` : line.replaceAll('*', 'README')));
-		expect(named.length).toBeGreaterThan(10);
-		for (const file of named) expect({ file, ignored: await ignored(file) }).toEqual({ file, ignored: true });
-		for (const file of ['src/lib/at.ts', 'src/routes/+layout.svelte', 'vercel.json', '.github/workflows/ci.yml'])
-			expect({ file, ignored: await ignored(file) }).toEqual({ file, ignored: false });
+	it('hold every file to Biome except what biome.json leaves out', () => {
+		expect(pkg.scripts['format:check']).toBe('biome format .');
+		expect(pkg.scripts.format).toBe('biome format --write .');
+		const biome = JSON.parse(read('biome.json')) as {
+			files: { includes: string[] };
+			linter: { enabled: boolean };
+			assist: { enabled: boolean };
+			html: { experimentalFullSupportEnabled: boolean; formatter: { enabled: boolean } };
+		};
+		expect(biome.linter.enabled).toBe(false);
+		expect(biome.assist.enabled).toBe(false);
+		// Without the experimental full support Biome formats only a .svelte file's script, not its markup and style.
+		expect(biome.html.experimentalFullSupportEnabled).toBe(true);
+		expect(biome.html.formatter.enabled).toBe(true);
+		// Biome answers whether it would format a path, but only for a file that exists, so each probe path is created
+		// as an empty file in a scratch directory that holds a copy of biome.json.
+		const dir = mkdtempSync(path.join(tmpdir(), 'biome-ignore-'));
+		try {
+			const { $schema: _schema, ...copy } = JSON.parse(read('biome.json')) as Record<string, unknown>;
+			copy.vcs = { enabled: false }; // the scratch directory has no .gitignore for useIgnoreFile to read
+			writeFileSync(path.join(dir, 'biome.json'), JSON.stringify(copy));
+			const ignored = (file: string): boolean => {
+				mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+				writeFileSync(path.join(dir, file), '');
+				return spawnSync(path.join(root, 'node_modules/.bin/biome'), ['format', `--stdin-file-path=${file}`], {
+					cwd: dir,
+					input: '',
+					encoding: 'utf8'
+				}).stderr.includes('is ignored');
+			};
+			const excluded = biome.files.includes
+				.filter((glob) => glob.startsWith('!'))
+				.map((glob) => glob.slice(1).replace('**/*', 'x').replace('/**', '/x.ts'));
+			expect(biome.files.includes).toEqual([
+				'**',
+				'!package.json',
+				'!pnpm-lock.yaml',
+				'!src/lib/data/**',
+				'!design/**',
+				'!src/lib/styles/generated/**',
+				'!docs/api/**',
+				'!static/**',
+				'!**/*.md'
+			]);
+			expect(excluded.length).toBeGreaterThan(7);
+			for (const file of excluded) expect({ file, ignored: ignored(file) }).toEqual({ file, ignored: true });
+			for (const file of ['src/lib/at.ts', 'src/routes/+layout.svelte', 'vercel.json', '.github/workflows/ci.yml'])
+				expect({ file, ignored: ignored(file) }).toEqual({ file, ignored: false });
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 
 	it('fail coverage of src/lib below 95 statements, 85 branches, 95 functions or 95 lines, the floor the overview shows', () => {

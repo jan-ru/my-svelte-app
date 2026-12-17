@@ -30,9 +30,9 @@
 			<line class="grid" class:zero={tick === 0} x1={x(tick)} x2={x(tick)} y1={M.top} y2={plotBottom} />
 			<text class="tick" x={x(tick)} y={plotBottom + 16} text-anchor="middle">{f(tick)}</text>
 		{/each}
-		<text class="axis" x={M.left + plotW / 2} y={H - 6} text-anchor="middle"
-			>Equity value ({model.scale.label} of {model.currency})</text
-		>
+		<text class="axis" x={M.left + plotW / 2} y={H - 6} text-anchor="middle">
+			Equity value ({model.scale.label} of {model.currency})
+		</text>
 
 		<!-- drawn before the rows so the bars and value labels sit on top of it -->
 		{#if model.average !== null}
@@ -45,9 +45,9 @@
 				<title>{describeRow(row, model)}</title>
 				<rect class="hit" x={M.left} y={y - ROW_H / 2} width={plotW} height={ROW_H} />
 				<text class="label" x={M.left - 10} y={y - 3} text-anchor="end">{row.label}</text>
-				<text class="detail" x={M.left - 10} y={y + 11} text-anchor="end"
-					>{short(row.detail, 36)}{row.manual ? ' · manual' : ''}</text
-				>
+				<text class="detail" x={M.left - 10} y={y + 11} text-anchor="end">
+					{short(row.detail, 36)}{row.manual ? ' · manual' : ''}
+				</text>
 				<rect
 					class="range"
 					x={x(row.low)}
@@ -77,9 +77,12 @@
 		>
 		<span class="key"><span class="tick-key"></span>Median (midpoint of a manual band)</span>
 		<span class="key"><span class="triangle"></span>At sector multiple</span>
-		{#if model.average !== null}<span class="key"><span class="dash"></span>Average {f(model.average)}</span>{/if}
-		{#if model.skipped.length > 0}<span class="skipped">Not shown: {model.skipped.join(', ')} (see the table).</span
-			>{/if}
+		{#if model.average !== null}
+			<span class="key"><span class="dash"></span>Average {f(model.average)}</span>
+		{/if}
+		{#if model.skipped.length > 0}
+			<span class="skipped">Not shown: {model.skipped.join(', ')} (see the table).</span>
+		{/if}
 	</figcaption>
 </figure>
 

@@ -11,9 +11,13 @@
 		{#each profileFields(profile) as f (f.label)}
 			<dt>{f.label}</dt>
 			<dd>
-				{#if f.href}<a href={f.href} target="_blank" rel="noopener noreferrer"
+				{#if f.href}
+					<a href={f.href} target="_blank" rel="noopener noreferrer"
 						>{f.value}<Icon name="external" label="(opens in a new tab)" /></a
-					>{:else}{f.value}{/if}
+					>
+				{:else}
+					{f.value}
+				{/if}
 			</dd>
 		{/each}
 	</dl>

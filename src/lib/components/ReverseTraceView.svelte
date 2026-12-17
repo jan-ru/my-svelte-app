@@ -24,8 +24,8 @@
 	{r.companies.toLocaleString('en')}
 	{plural(r.companies, 'company', 'companies')} in {r.sic.length}
 	{plural(r.sic.length, 'SIC code', 'SIC codes')}. Showing the {Math.min(r.sbi25.length, max)}
-	best of {r.sbi25.length} SBI 2025 classes. {formatShare(r.followed)} of the companies could be followed through every step;
-	the rest have SIC codes missing from one of the correspondence tables.
+	best of {r.sbi25.length} SBI 2025 classes. {formatShare(r.followed)} of the companies could be followed through every
+	step; the rest have SIC codes missing from one of the correspondence tables.
 </p>
 <DataTable rowHeader="SBI 2025" {columns} {rows} />
 <details>

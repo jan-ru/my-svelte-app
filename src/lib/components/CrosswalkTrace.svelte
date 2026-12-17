@@ -60,18 +60,20 @@
 	{#if trace.damodaran.length === 0 || !fit}
 		<p>No companies in the NYU list share these SIC codes.</p>
 	{:else}
-		<p class="fit fit-{fit.level}">
-			Best match {formatShare(fit.share)} · {fit.label}
-		</p>
+		<p class="fit fit-{fit.level}">Best match {formatShare(fit.share)} · {fit.label}</p>
 		<form method="get" action="/">
 			<ul class="bars" aria-label="Damodaran industries, companies and share">
-				{#each split.top as m, i (m.industry)}{@render row(m, i === 0)}{/each}
+				{#each split.top as m, i (m.industry)}
+					{@render row(m, i === 0)}
+				{/each}
 			</ul>
 			{#if split.rest.length > 0}
 				<details>
 					<summary>Show all <span class="count">({split.rest.length} more)</span></summary>
 					<ul class="bars">
-						{#each split.rest as m (m.industry)}{@render row(m, false)}{/each}
+						{#each split.rest as m (m.industry)}
+							{@render row(m, false)}
+						{/each}
 					</ul>
 				</details>
 			{/if}
@@ -88,12 +90,13 @@
 	{:else}
 		{@const many = trace.nace.length > 12}
 		<details class="nace" open={!many}>
-			<summary>
-				NACE Rev. 2.1 and Rev. 2 side by side <span class="count">({trace.nace.length} classes)</span>
-			</summary>
+			<summary>NACE Rev. 2.1 and Rev. 2 side by side <span class="count">({trace.nace.length} classes)</span></summary>
 			<table aria-labelledby="nace">
 				<thead>
-					<tr><th scope="col">NACE Rev. 2.1 (= SBI 2025)</th><th scope="col">NACE Rev. 2 (= SBI 2008)</th></tr>
+					<tr>
+						<th scope="col">NACE Rev. 2.1 (= SBI 2025)</th>
+						<th scope="col">NACE Rev. 2 (= SBI 2008)</th>
+					</tr>
 				</thead>
 				<tbody>
 					{#each trace.nace as pair (pair.nace21.code)}
@@ -129,9 +132,13 @@
 					<ul>
 						{#each items as item (item.code)}
 							<li>
-								{#if key === 'sic'}<a href={`/companies?sic=${item.code}`}><code>{item.code}</code></a>{:else}<code
-										>{item.code}</code
-									>{/if}{#if item.title}&nbsp;<span lang={key === 'nace2' ? 'nl' : undefined}>{item.title}</span>{/if}
+								{#if key === 'sic'}
+									<a href={`/companies?sic=${item.code}`}><code>{item.code}</code></a>
+								{:else}
+									<code>{item.code}</code>
+								{/if}{#if item.title}
+									&nbsp;<span lang={key === 'nace2' ? 'nl' : undefined}>{item.title}</span>
+								{/if}
 							</li>
 						{/each}
 					</ul>

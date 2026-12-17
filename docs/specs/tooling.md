@@ -1,7 +1,7 @@
 # Build, test, lint and CI configuration, and the browser smoke test
 
 Paths: `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.ts`,
-`playwright.config.ts`, `e2e/`, `.prettierrc`, `.prettierignore`, `.nvmrc`, `.gitattributes`, `vercel.json`,
+`playwright.config.ts`, `e2e/`, `biome.json`, `.nvmrc`, `.gitattributes`, `vercel.json`,
 `typedoc.json`, `scripts/check-no-js.ts`, `src/lib/node-pin.test.ts`, `src/lib/playwright-pin.test.ts`,
 `.github/workflows/ci.yml`, `.github/workflows/docs.yml`, `features.toml`, and the agent configs `.claude/`,
 `.opencode/`, `.pi/` and `opencode.json`.
@@ -20,7 +20,7 @@ required check (`test`) mean that static checks, unit tests and the browser smok
 |---|---|
 | Which languages | TypeScript only: `.ts` and Svelte `<script lang="ts">`. No `.js`, `.mjs`, `.cjs` or `.jsx`. Scripts run with `node scripts/<name>.ts` (Node 24 strips the types). |
 | How strict | `strict` and `noUncheckedIndexedAccess` in `tsconfig.json`; ESLint `strictTypeChecked`. Both must report 0 errors. |
-| Formatting | Prettier only; ESLint carries `eslint-config-prettier` and no style rules. |
+| Formatting | Biome only (`biome.json`); ESLint carries `eslint-config-prettier` and no style rules. |
 | Test runner | Vitest, offline, with a coverage floor on `src/lib`. |
 | Browser test | Playwright against the production build, not part of `pnpm test`. |
 | Node version | One LTS line (24), pinned in four places that a test keeps together. |
@@ -41,7 +41,8 @@ required check (`test`) mean that static checks, unit tests and the browser smok
 
 - `pnpm run check` is `svelte-kit sync` and `svelte-check` with `tsconfig.json`.
 - `eslint.config.ts` uses `js.configs.recommended`, `typescript-eslint` `strictTypeChecked`, `eslint-plugin-svelte`
-  recommended, and the two Prettier configs. It reads types through `projectService`, with `.svelte` as an extra
+  recommended, and `eslint-config-prettier` and eslint-plugin-svelte's `prettier` config, which switch off formatting
+  rules. It reads types through `projectService`, with `.svelte` as an extra
   extension.
 - `max-statements` is 40, so a longer function is split. `restrict-template-expressions` allows numbers. An unused
   name that starts with `_` is allowed. `svelte/no-navigation-without-resolve` is off, because links come from tested
@@ -50,9 +51,11 @@ required check (`test`) mean that static checks, unit tests and the browser smok
   `no-non-null-assertion` and `unbound-method`.
 - `pnpm run lint:fast` uses an ESLint content cache in `node_modules/.cache/eslint/`; it can miss an error caused by a
   change in another file, so `pnpm run lint` runs before a commit and in CI.
-- Prettier (`.prettierrc`): tabs, single quotes, no trailing commas, width 120, `prettier-plugin-svelte`; YAML uses
-  double quotes. `.prettierignore` leaves out `package.json`, the lockfile, generated data and styles, `design/`, build
-  output and all Markdown. `.gitattributes` keeps text files LF.
+- Biome (`biome.json`, ADR-019): tabs, single quotes in JS and CSS, no trailing commas, width 120. `.svelte` files are
+  formatted whole through `html.experimentalFullSupportEnabled` (experimental), with `<script>` and `<style>`
+  indented and void elements self-closed. The linter and assists are off. `biome.json` leaves out `package.json`, the
+  lockfile, generated data and styles, `design/`, `static/`, `docs/api/` and all Markdown, and Biome skips git-ignored
+  files. Biome is pinned to an exact version. `.gitattributes` keeps text files LF.
 
 ## Unit tests (`vitest.config.ts`)
 
@@ -153,8 +156,8 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - `pnpm run check` runs svelte-check with `strict` and `noUncheckedIndexedAccess`, and `pnpm run lint` runs ESLint
   `strictTypeChecked` with `max-statements` at 40; both must report 0 errors.
   `src/lib/tooling-config.test.ts::the static checks::type-check with strict and noUncheckedIndexedAccess, and lint with strictTypeChecked and max-statements at 40`
-- `pnpm run format:check` holds every file to Prettier except the files `.prettierignore` names.
-  `src/lib/tooling-config.test.ts::the static checks::hold every file to Prettier except what .prettierignore names`
+- `pnpm run format:check` runs Biome over every file except those `biome.json` leaves out; its linter is off and `.svelte` files are formatted whole.
+  `src/lib/tooling-config.test.ts::the static checks::hold every file to Biome except what biome.json leaves out`
 - `pnpm run test:coverage` fails when coverage of `src/lib` is below 95 statements, 85 branches, 95 functions or 95
   lines; the overview's coverage floor equals the line floor.
   `src/lib/tooling-config.test.ts::the static checks::fail coverage of src/lib below 95 statements, 85 branches, 95 functions or 95 lines, the floor the overview shows`

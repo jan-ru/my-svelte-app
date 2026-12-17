@@ -16,9 +16,13 @@
 			<li class:searchable={SEARCHABLE.has(step.id)}>
 				<span class="box">
 					<strong>{step.name}</strong>
-					{#if step.same.length > 0}<span class="same">= {step.same.join(' = ')}</span>{/if}
+					{#if step.same.length > 0}
+						<span class="same">= {step.same.join(' = ')}</span>
+					{/if}
 					<span class="where">{step.where}</span>
-					{#if SEARCHABLE.has(step.id)}<span class="tag">Searchable</span>{/if}
+					{#if SEARCHABLE.has(step.id)}
+						<span class="tag">Searchable</span>
+					{/if}
 				</span>
 				{#if step.hop}
 					<span class="hop"><span aria-hidden="true">→</span> <span class="hop-text">{step.hop}</span></span>

@@ -1,5 +1,5 @@
 # Text files are LF in the repository and in every working copy, Windows included, whatever core.autocrlf says.
-# Several tests read committed files (the CHANGELOG, the ADRs, the generated stylesheets) and Prettier expects LF.
+# Several tests read committed files (the CHANGELOG, the ADRs, the generated stylesheets) and Biome writes LF.
 * text=auto eol=lf
 
 # Windows scripts keep CRLF

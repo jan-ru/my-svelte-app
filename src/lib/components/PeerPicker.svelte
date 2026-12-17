@@ -16,7 +16,8 @@
 				<label class="chip picked">
 					<input type="checkbox" name="peer" value={p.symbol} checked />
 					{p.symbol}{#if p.name !== p.symbol}
-						<span class="name">{p.name}</span>{/if}
+						<span class="name">{p.name}</span>
+					{/if}
 				</label>
 			{/each}
 		</div>
@@ -30,7 +31,8 @@
 				<label class="chip suggestion">
 					<input type="checkbox" name="peer" value={s.symbol} disabled={full} />
 					{s.symbol}{#if s.name}
-						<span class="name">{s.name}</span>{/if}
+						<span class="name">{s.name}</span>
+					{/if}
 				</label>
 			{/each}
 		</div>

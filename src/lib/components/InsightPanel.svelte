@@ -20,7 +20,9 @@
 		Eulerpool's own estimates, shown for comparison. They do not feed the valuation below and the method is not
 		published. Data by <a href="https://eulerpool.com" rel="noopener noreferrer">Eulerpool</a>.
 	</p>
-	{#if insight.message}<Callout variant="negative">{insight.message}</Callout>{/if}
+	{#if insight.message}
+		<Callout variant="negative">{insight.message}</Callout>
+	{/if}
 	<div class="panels">
 		{#if fair}
 			<div class="card">
@@ -30,12 +32,20 @@
 					<span class="upside">{describeUpside(fair.upside)}</span>
 				</p>
 				<table>
-					<caption class="sr-only">Fair value by method, against the last price</caption>
+					<caption class="sr-only">
+						Fair value by method, against the last price
+					</caption>
 					<tbody>
 						{#each FAIR_ROWS as [label, key] (key)}
-							<tr><th scope="row">{label}</th><td class="num">{formatPrice(fair[key], fair.currency)}</td></tr>
+							<tr>
+								<th scope="row">{label}</th>
+								<td class="num">{formatPrice(fair[key], fair.currency)}</td>
+							</tr>
 						{/each}
-						<tr><th scope="row">Last price</th><td class="num">{formatPrice(fair.lastPrice, fair.currency)}</td></tr>
+						<tr>
+							<th scope="row">Last price</th>
+							<td class="num">{formatPrice(fair.lastPrice, fair.currency)}</td>
+						</tr>
 					</tbody>
 				</table>
 			</div>
@@ -45,10 +55,15 @@
 				<h3>Quality score (AAQS)</h3>
 				<p class="headline"><span class="big">{quality.score}</span> <span class="upside">out of 10</span></p>
 				<table>
-					<caption class="sr-only">The figures behind the quality score</caption>
+					<caption class="sr-only">
+						The figures behind the quality score
+					</caption>
 					<tbody>
 						{#each qualityRows(quality) as row (row.label)}
-							<tr><th scope="row">{row.label}</th><td class="num">{row.value}</td></tr>
+							<tr>
+								<th scope="row">{row.label}</th>
+								<td class="num">{row.value}</td>
+							</tr>
 						{/each}
 					</tbody>
 				</table>

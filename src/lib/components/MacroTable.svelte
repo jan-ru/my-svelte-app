@@ -5,16 +5,26 @@
 </script>
 
 {#snippet latest(s: RateSummary | null)}
-	{#if s}{formatRate(s.latest.value)} <span class="year">({s.latest.year})</span>{:else}n/a{/if}
+	{#if s}
+		{formatRate(s.latest.value)} <span class="year">({s.latest.year})</span>
+	{:else}
+		n/a
+	{/if}
 {/snippet}
 {#snippet average(s: RateSummary | null)}
-	{#if s && s.average !== null}{formatRate(s.average)}
-		<span class="year">({s.from}–{s.latest.year})</span>{:else}n/a{/if}
+	{#if s && s.average !== null}
+		{formatRate(s.average)}
+		<span class="year">({s.from}–{s.latest.year})</span>
+	{:else}
+		n/a
+	{/if}
 {/snippet}
 
 <div class="scroll">
 	<table>
-		<caption class="sr-only">Inflation and real GDP growth of the selected countries</caption>
+		<caption class="sr-only">
+			Inflation and real GDP growth of the selected countries
+		</caption>
 		<thead>
 			<tr>
 				<th scope="col" rowspan="2">Country</th>

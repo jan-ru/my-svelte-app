@@ -15,18 +15,27 @@
 <section>
 	<h2>
 		{title}{#if table?.currency}
-			<small>(millions of {table.currency}; per-share figures as reported)</small>{/if}
+			<small>(millions of {table.currency}; per-share figures as reported)</small>
+		{/if}
 	</h2>
 	{#if target}
 		<dl class="facts">
-			{#if target.consensus !== null}<dt>Price target, consensus</dt>
-				<dd>{formatPrice(target.consensus)}</dd>{/if}
-			{#if target.median !== null}<dt>Median</dt>
-				<dd>{formatPrice(target.median)}</dd>{/if}
-			{#if target.high !== null}<dt>High</dt>
-				<dd>{formatPrice(target.high)}</dd>{/if}
-			{#if target.low !== null}<dt>Low</dt>
-				<dd>{formatPrice(target.low)}</dd>{/if}
+			{#if target.consensus !== null}
+				<dt>Price target, consensus</dt>
+				<dd>{formatPrice(target.consensus)}</dd>
+			{/if}
+			{#if target.median !== null}
+				<dt>Median</dt>
+				<dd>{formatPrice(target.median)}</dd>
+			{/if}
+			{#if target.high !== null}
+				<dt>High</dt>
+				<dd>{formatPrice(target.high)}</dd>
+			{/if}
+			{#if target.low !== null}
+				<dt>Low</dt>
+				<dd>{formatPrice(target.low)}</dd>
+			{/if}
 		</dl>
 	{/if}
 	{#if table}

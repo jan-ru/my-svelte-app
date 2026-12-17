@@ -73,8 +73,11 @@
 	<h1>Valuation multiples</h1>
 	<p class="source">
 		Source:
-		<a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/data.html" rel="noreferrer">NYU Stern</a
-		>{#if updatedLabel}, data updated {updatedLabel}{/if}.
+		<a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/data.html" rel="noreferrer"
+			>NYU Stern</a
+		>{#if updatedLabel}
+			, data updated {updatedLabel}
+		{/if}.
 	</p>
 
 	{#if data.interactive}
@@ -113,7 +116,9 @@
 				</div>
 			</details>
 
-			{#if display === 'table'}<input type="hidden" name={DISPLAY_PARAM} value="table" />{/if}
+			{#if display === 'table'}
+				<input type="hidden" name={DISPLAY_PARAM} value="table" />
+			{/if}
 			<noscript><button type="submit">Update</button></noscript>
 		</form>
 	{:else}
@@ -143,16 +148,21 @@
 
 		<p class="peers">
 			Companies in
-			{#each selection.industries as name, i (name)}{i > 0 ? ', ' : ''}{#if data.interactive}<a
-						href={`/companies?industry=${encodeURIComponent(name)}`}>{name}</a
-					>{:else}{name}{/if}{/each}
+			{#each selection.industries as name, i (name)}
+				{i > 0 ? ', ' : ''}{#if data.interactive}
+					<a href={`/companies?industry=${encodeURIComponent(name)}`}>{name}</a>
+				{:else}
+					{name}
+				{/if}
+			{/each}
 		</p>
 
 		<PanelGrid panels={data.model.panels} colors={PALETTE} {display} />
 
 		{#if hasLowFirms}
 			<p class="footnote">
-				{display === 'table' ? 'Values marked * are' : 'Hatched bars are'} based on fewer than {LOW_FIRMS_THRESHOLD} firms.
+				{display === 'table' ? 'Values marked * are' : 'Hatched bars are'} based on fewer than
+				{LOW_FIRMS_THRESHOLD} firms.
 			</p>
 		{/if}
 		{#if errors.length > 0}
