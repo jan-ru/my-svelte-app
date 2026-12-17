@@ -75,7 +75,9 @@
 			</li>
 		{/each}
 	</ul>
-	{#each view.included.filter((c) => !view.activities.some( (a) => a.candidates.some((x) => x.code === c.code) )) as c (c.code)}
+	{#each view.included.filter(
+		(c) => !view.activities.some((a) => a.candidates.some((x) => x.code === c.code))
+	) as c (c.code)}
 		<label class="added"
 			><input type="checkbox" name="sbi" value={c.code} checked /> <code>{c.code}</code> {c.title} (added)</label
 		>
@@ -99,9 +101,11 @@
 		<ul class="matches" aria-label="Damodaran sectors, companies and share">
 			{#each top as m (m.industry)}
 				<li>
-					{#if m.industry === industry}<strong>{m.industry}</strong> (chosen){:else}<a href={useHref(m.industry)}
-							>{m.industry}</a
-						>{/if}
+					{#if m.industry === industry}
+						<strong>{m.industry}</strong> (chosen)
+					{:else}
+						<a href={useHref(m.industry)}>{m.industry}</a>
+					{/if}
 					<span class="value">{formatCompanies(m.companies)} · {formatShare(m.share)}</span>
 				</li>
 			{/each}

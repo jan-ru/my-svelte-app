@@ -41,25 +41,30 @@
 				<a
 					class={['segment', { on: m.id === nav.measure }]}
 					href={measureHref(m.id)}
-					aria-current={m.id === nav.measure ? 'true' : undefined}>{m.label}</a
+					aria-current={m.id === nav.measure ? 'true' : undefined}
+					>{m.label}</a
 				>
 			{/each}
 		</div>
-		{#if nav.measure === 'gdp'}<span class="hint">No industry split for GDP.</span>{/if}
+		{#if nav.measure === 'gdp'}
+			<span class="hint">No industry split for GDP.</span>
+		{/if}
 	</div>
 {/if}
 
 <details class="filters">
 	<summary>Choose from a list{picked > 0 ? ` (${picked} selected)` : ''}</summary>
 	<form method="GET" {action}>
-		{#if showMeasure}<input type="hidden" name="measure" value={nav.measure} />{/if}
+		{#if showMeasure}
+			<input type="hidden" name="measure" value={nav.measure} />
+		{/if}
 		{#if countries.length > 0}
 			<div class="field">
 				<label for="country">Countries</label>
 				<select id="country" name="country" multiple size="6">
-					{#each countryOptions as name (name)}<option value={name} selected={nav.countries.includes(name)}
-							>{name}</option
-						>{/each}
+					{#each countryOptions as name (name)}
+						<option value={name} selected={nav.countries.includes(name)}>{name}</option>
+					{/each}
 				</select>
 			</div>
 		{/if}
@@ -67,9 +72,9 @@
 			<div class="field">
 				<label for="industry">Industries</label>
 				<select id="industry" name="industry" multiple size="6">
-					{#each industryOptions as name (name)}<option value={name} selected={nav.industries.includes(name)}
-							>{name}</option
-						>{/each}
+					{#each industryOptions as name (name)}
+						<option value={name} selected={nav.industries.includes(name)}>{name}</option>
+					{/each}
 				</select>
 			</div>
 		{/if}
@@ -77,15 +82,17 @@
 			<div class="field">
 				<label for="sector">Sectors</label>
 				<select id="sector" name="sector" multiple size="6">
-					{#each sectorOptions as name (name)}<option value={name} selected={nav.sectors.includes(name)}>{name}</option
-						>{/each}
+					{#each sectorOptions as name (name)}
+						<option value={name} selected={nav.sectors.includes(name)}>{name}</option>
+					{/each}
 				</select>
 			</div>
 		{/if}
 		<button type="submit">Show</button>
 		<a
 			class="button"
-			href={sizeHref(action, { measure: nav.measure, countries: [], industries: [], sectors: [], band: 1 })}>Clear</a
+			href={sizeHref(action, { measure: nav.measure, countries: [], industries: [], sectors: [], band: 1 })}
+			>Clear</a
 		>
 		<p class="hint block">
 			Hold Ctrl or Cmd to pick several. Nothing selected shows everything. You can also click tiles in the map.

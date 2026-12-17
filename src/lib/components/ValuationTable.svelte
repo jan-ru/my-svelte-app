@@ -17,21 +17,22 @@
 		{ label: 'At sector', numeric: true }
 	];
 	const rows: readonly Row[] = $derived([
-		...result.methods.map((m): Row =>
-			m.ok
-				? {
-						key: m.multiple,
-						label: m.label,
-						cells: [
-							`${METRIC_LABELS[m.metric]} ${m.fiscalYear}`,
-							`${formatMultiple(m.band.low)} to ${formatMultiple(m.band.high)}${m.bandSource === 'manual' ? ' (manual)' : ''}`,
-							formatAmount(m.low, scale),
-							formatAmount(m.mid, scale),
-							formatAmount(m.high, scale),
-							formatAmount(m.sector, scale)
-						]
-					}
-				: { key: m.multiple, label: m.label, cells: [], note: REASON_TEXT[m.reason] }
+		...result.methods.map(
+			(m): Row =>
+				m.ok
+					? {
+							key: m.multiple,
+							label: m.label,
+							cells: [
+								`${METRIC_LABELS[m.metric]} ${m.fiscalYear}`,
+								`${formatMultiple(m.band.low)} to ${formatMultiple(m.band.high)}${m.bandSource === 'manual' ? ' (manual)' : ''}`,
+								formatAmount(m.low, scale),
+								formatAmount(m.mid, scale),
+								formatAmount(m.high, scale),
+								formatAmount(m.sector, scale)
+							]
+						}
+					: { key: m.multiple, label: m.label, cells: [], note: REASON_TEXT[m.reason] }
 		),
 		{
 			key: 'average',

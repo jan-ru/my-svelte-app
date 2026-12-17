@@ -13,7 +13,9 @@
 	<thead>
 		<tr>
 			<th scope="col"></th>
-			{#each panel.series as name (name)}<th scope="col">{name}</th>{/each}
+			{#each panel.series as name (name)}
+				<th scope="col">{name}</th>
+			{/each}
 		</tr>
 	</thead>
 	<tbody>
@@ -25,8 +27,12 @@
 						{#if bar.error}
 							unavailable
 						{:else}
-							{formatMultiple(bar.value)}{#if low(bar)}<span class="low">*</span>{/if}
-							{#if bar.firms !== null}<small>{bar.firms} firms</small>{/if}
+							{formatMultiple(bar.value)}{#if low(bar)}
+								<span class="low">*</span>
+							{/if}
+							{#if bar.firms !== null}
+								<small>{bar.firms} firms</small>
+							{/if}
 						{/if}
 					</td>
 				{/each}

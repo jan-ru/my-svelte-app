@@ -8,7 +8,9 @@
 		{#if group.items.length > 0}
 			<div class="group">
 				<dt>{group.label}</dt>
-				{#each group.items as item (item)}<dd>{item}</dd>{/each}
+				{#each group.items as item (item)}
+					<dd>{item}</dd>
+				{/each}
 			</div>
 		{/if}
 	{/each}

@@ -35,8 +35,8 @@
 </script>
 
 <p class="test" role="note">
-	<strong>Test.</strong> This tab is an experiment to see whether Eulerpool's supply chain data is useful. It may change or
-	be removed.
+	<strong>Test.</strong> This tab is an experiment to see whether Eulerpool's supply chain data is useful. It may change
+	or be removed.
 </p>
 {#if chain}
 	<p class="summary">{describeSupplyChain(chain)}</p>

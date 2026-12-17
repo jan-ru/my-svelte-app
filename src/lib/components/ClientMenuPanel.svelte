@@ -8,7 +8,9 @@
 
 <section class="client-menu">
 	<p class="heading">{view.heading}</p>
-	{#if view.unsaved}<p class="unsaved">Not saved yet</p>{/if}
+	{#if view.unsaved}
+		<p class="unsaved">Not saved yet</p>
+	{/if}
 	<SideMenu label="Client" items={view.items} />
 </section>
 

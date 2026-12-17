@@ -20,7 +20,9 @@
 {:else if error === 'failed'}
 	<Callout variant="negative">Signing in did not work. Try again.</Callout>
 {/if}
-{#if from}<p class="note"><a href={from}>Back without logging in</a></p>{/if}
+{#if from}
+	<p class="note"><a href={from}>Back without logging in</a></p>
+{/if}
 
 <style>
 	.note {

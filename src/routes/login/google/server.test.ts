@@ -5,13 +5,15 @@ type Env = Record<
 	'GOOGLE_CLIENT_ID' | 'GOOGLE_CLIENT_SECRET' | 'ALLOWED_EMAILS' | 'SESSION_SECRET' | 'ISR_BYPASS_TOKEN',
 	string | undefined
 >;
-const env = vi.hoisted((): Env => ({
-	GOOGLE_CLIENT_ID: 'id',
-	GOOGLE_CLIENT_SECRET: 'cs',
-	ALLOWED_EMAILS: 'person@example.test',
-	SESSION_SECRET: 's'.repeat(32),
-	ISR_BYPASS_TOKEN: 't'.repeat(40)
-}));
+const env = vi.hoisted(
+	(): Env => ({
+		GOOGLE_CLIENT_ID: 'id',
+		GOOGLE_CLIENT_SECRET: 'cs',
+		ALLOWED_EMAILS: 'person@example.test',
+		SESSION_SECRET: 's'.repeat(32),
+		ISR_BYPASS_TOKEN: 't'.repeat(40)
+	})
+);
 vi.mock('$app/env/private', () => env);
 const finish = vi.hoisted(() => vi.fn());
 vi.mock('#lib/server/google', async (actual) => ({

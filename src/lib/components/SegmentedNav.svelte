@@ -6,7 +6,9 @@
 </script>
 
 <div class="wrap">
-	{#if caption}<span class="caption">{caption}</span>{/if}
+	{#if caption}
+		<span class="caption">{caption}</span>
+	{/if}
 	<nav class="segmented" aria-label={label}>
 		{#each items as item (item.label)}
 			{#if item.href !== null}

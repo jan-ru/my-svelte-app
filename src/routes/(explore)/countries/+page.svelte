@@ -75,9 +75,7 @@
 
 <main>
 	<h1>Countries</h1>
-	<p class="note">
-		Each country's share of the global total, by <strong>{measureTitle}</strong>.
-	</p>
+	<p class="note">Each country's share of the global total, by <strong>{measureTitle}</strong>.</p>
 
 	<details class="explain">
 		<summary>What does this measure mean?</summary>
@@ -101,18 +99,20 @@
 		<LoginPrompt from="/countries">to choose countries, industries and the measure.</LoginPrompt>
 	{/if}
 
-	{#if data.interactive}<SelectionBar {chips} {clearHref} />{/if}
+	{#if data.interactive}
+		<SelectionBar {chips} {clearHref} />
+	{/if}
 
-	<h2>
-		{band.count > 1 ? `Countries ranked ${band.first} to ${band.last}` : 'All countries'} by {measureTitle}
-	</h2>
+	<h2>{band.count > 1 ? `Countries ranked ${band.first} to ${band.last}` : 'All countries'} by {measureTitle}</h2>
 	<p class="note coverage">
 		Area shows {measureTitle}.
 		{#if gdp}
-			Percentages are of world GDP ({formatUsd(view.total)}, World Bank); the {view.coverage.count} countries shown add up
-			to {formatPercent(view.coverage.percent)} of it, the rest is countries with no companies in the NYU list. {USD_COMPACT_NOTE}
+			Percentages are of world GDP ({formatUsd(view.total)}, World Bank); the {view.coverage.count} countries shown add
+			up to {formatPercent(view.coverage.percent)} of it, the rest is countries with no companies in the NYU list.
+			{USD_COMPACT_NOTE}
 		{:else}
-			Percentages are of all {formatCount(view.total)} companies in the NYU Stern list, in {view.coverage.count} countries.
+			Percentages are of all {formatCount(view.total)} companies in the NYU Stern list, in
+			{view.coverage.count} countries.
 		{/if}
 	</p>
 	<div class="map-bar">
@@ -144,20 +144,22 @@
 			{view.measureLabel}, {formatPercent(summary.percent)} of the global total{data.nav.industries.length > 0 && !gdp
 				? `, counting only ${data.nav.industries.join(' and ')}`
 				: ''}.
-			{#if breakdown}The industries of these countries are shown further down.{/if}
+			{#if breakdown}
+				The industries of these countries are shown further down.
+			{/if}
 		</p>
 	{/if}
 
 	{#if view.stale.length > 0}
 		<p class="note">
-			A year after a name is the year of its latest World Bank value, shown when it is {STALE_YEARS} or more years older than
-			the newest: {view.stale.map((s) => `${s.country} ${String(s.year)}`).join(', ')}.
+			A year after a name is the year of its latest World Bank value, shown when it is {STALE_YEARS} or more years older
+			than the newest: {view.stale.map((s) => `${s.country} ${String(s.year)}`).join(', ')}.
 		</p>
 	{/if}
 
 	<h2>
-		{data.nav.countries.length > 0 ? 'Selected countries' : `Largest ${String(view.shares.items.length)} countries`} versus
-		global
+		{data.nav.countries.length > 0 ? 'Selected countries' : `Largest ${String(view.shares.items.length)} countries`}
+		versus global
 	</h2>
 	<ShareBars shares={view.shares} {format} measureLabel={view.measureLabel} />
 
@@ -198,12 +200,16 @@
 	{/if}
 
 	<p class="note">
-		Companies: <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/data.html" rel="noreferrer"
+		Companies:
+		<a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/data.html" rel="noreferrer"
 			>NYU Stern (Damodaran) data</a
 		>, file built on {data.generated}.
-		{#if view.gdpNote}{view.gdpNote}{:else}GDP ({data.interactive
-				? 'choose the measure above'
-				: 'switch the measure after logging in'}): World Bank, current US$, CC BY 4.0.{/if}
+		{#if view.gdpNote}
+			{view.gdpNote}
+		{:else}
+			GDP ({data.interactive ? 'choose the measure above' : 'switch the measure after logging in'}): World Bank, current
+			US$, CC BY 4.0.
+		{/if}
 	</p>
 </main>
 

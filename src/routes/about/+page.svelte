@@ -174,10 +174,16 @@
 			{#each sources as s (s.name)}
 				<li>
 					<span class="source-name">
-						{#if s.href}<a href={s.href} rel="noreferrer">{s.name}</a>{:else}{s.name}{/if}
+						{#if s.href}
+							<a href={s.href} rel="noreferrer">{s.name}</a>
+						{:else}
+							{s.name}
+						{/if}
 					</span>
 					<span>{s.text}</span>
-					{#if s.logo}<img class="logo" src={s.logo} alt="" />{/if}
+					{#if s.logo}
+						<img class="logo" src={s.logo} alt="" />
+					{/if}
 				</li>
 			{/each}
 		</ul>

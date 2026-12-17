@@ -117,10 +117,14 @@
 					countrySet={set?.label ?? null}
 					leaveHref={leaveCaseHref}
 				/>
-				{#if backToClient}<p class="client-link"><a href={backToClient}>Back to the client</a></p>{/if}
+				{#if backToClient}
+					<p class="client-link"><a href={backToClient}>Back to the client</a></p>
+				{/if}
 			{/if}
 			<form method="GET" class="controls">
-				{#if nav.source}<input type="hidden" name="source" value={nav.source} />{/if}
+				{#if nav.source}
+					<input type="hidden" name="source" value={nav.source} />
+				{/if}
 				<div class="row">
 					{#if nav.company}
 						<input type="hidden" name="co" value={encodeCompany(nav.company)} />
@@ -141,13 +145,16 @@
 					{/if}
 					<label for="region">Damodaran region</label>
 					<select id="region" name="region">
-						{#each REGIONS as r (r.id)}<option value={r.id} selected={r.id === nav.region}>{r.label}</option>{/each}
+						{#each REGIONS as r (r.id)}
+							<option value={r.id} selected={r.id === nav.region}>{r.label}</option>
+						{/each}
 					</select>
 					<label for="industry">Sector</label>
 					<select id="industry" name="industry">
 						<option value="">None</option>
-						{#each data.industries as name (name)}<option value={name} selected={name === nav.industry}>{name}</option
-							>{/each}
+						{#each data.industries as name (name)}
+							<option value={name} selected={name === nav.industry}>{name}</option>
+						{/each}
 					</select>
 				</div>
 				{#if nav.case && data.caseView}
@@ -168,7 +175,9 @@
 					<div class="row">
 						<label for="cs">Countries</label>
 						<select id="cs" name="cs" multiple size="6">
-							{#each data.countries as c (c)}<option value={c} selected={nav.countries.includes(c)}>{c}</option>{/each}
+							{#each data.countries as c (c)}
+								<option value={c} selected={nav.countries.includes(c)}>{c}</option>
+							{/each}
 						</select>
 						<label for="csname">Name</label>
 						<input
@@ -178,7 +187,9 @@
 							placeholder="e.g. Branch countries"
 							maxlength={MAX_SET_NAME}
 						/>
-						{#if nav.countries.length > 0}<a href={regionOnlyHref}>Use the region instead</a>{/if}
+						{#if nav.countries.length > 0}
+							<a href={regionOnlyHref}>Use the region instead</a>
+						{/if}
 					</div>
 				</details>
 				<fieldset class="multiples">
@@ -201,7 +212,9 @@
 				{#if view.state === 'ready'}
 					<PeerPicker picked={view.peers} suggestions={view.suggestions} max={MAX_PEERS} />
 				{:else}
-					{#each nav.peers as p (p)}<input type="hidden" name="peer" value={p} />{/each}
+					{#each nav.peers as p (p)}
+						<input type="hidden" name="peer" value={p} />
+					{/each}
 				{/if}
 				{#if view.state === 'ready' && view.result}
 					<BandOverrides benchmarks={view.result.benchmarks} overrides={nav.overrides} />
@@ -233,7 +246,9 @@
 					in this tab's storage while a client is open); names of owners and directors are not read.</span
 				>
 			</form>
-			{#if form?.message}<Callout variant="negative">{form.message}</Callout>{/if}
+			{#if form?.message}
+				<Callout variant="negative">{form.message}</Callout>
+			{/if}
 
 			{#if view.state === 'invalid'}
 				<Callout variant="negative">
@@ -246,23 +261,33 @@
 				{@render setAndScreen('The company')}
 			{:else}
 				<p class="meta">
-					{#if view.source === 'manual'}Company figures from your upload.{:else}Source for {view.symbol}: {sourceLabel(
-							view.source
-						)}.{/if}
+					{#if view.source === 'manual'}
+						Company figures from your upload.
+					{:else}
+						Source for {view.symbol}: {sourceLabel(view.source)}.
+					{/if}
 					Peers with a dot in the ticker come from Yahoo Finance.
 				</p>
 				{@render setAndScreen(view.symbol || 'The company')}
-				{#if view.sectorMessage}<Callout variant="negative">{view.sectorMessage}</Callout>{/if}
+				{#if view.sectorMessage}
+					<Callout variant="negative">{view.sectorMessage}</Callout>
+				{/if}
 				{#if view.message}
 					<Callout variant="negative">{view.message}</Callout>
 				{/if}
-				{#if view.company}<CompanyFigures figures={view.company} />{/if}
-				{#if view.insight}<InsightPanel insight={view.insight} symbol={view.symbol} />{/if}
+				{#if view.company}
+					<CompanyFigures figures={view.company} />
+				{/if}
+				{#if view.insight}
+					<InsightPanel insight={view.insight} symbol={view.symbol} />
+				{/if}
 				{#if view.result}
 					{#if view.peers.length > 0 || sectorLabel}
 						<MultiplesTable peers={view.peers} benchmarks={view.result.benchmarks} {sectorLabel} />
 					{/if}
-					{#if field}<FootballField model={field} />{/if}
+					{#if field}
+						<FootballField model={field} />
+					{/if}
 					<ValuationTable result={view.result} />
 				{/if}
 			{/if}
@@ -275,22 +300,29 @@
 		<p class="country-set">
 			<strong>Country set:</strong>
 			{set.label}{set.custom ? ` (${set.countries.join(', ')})` : ''}.
-			{#if set.company}{who} is in {set.company.country}, Damodaran region {regionLabel(set.company.region)}.{/if}
-			{#if nav.industry}{nav.industry}: {set.counts.inSet.toLocaleString('en')}
+			{#if set.company}
+				{who} is in {set.company.country}, Damodaran region {regionLabel(set.company.region)}.
+			{/if}
+			{#if nav.industry}
+				{nav.industry}: {set.counts.inSet.toLocaleString('en')}
 				{plural(set.counts.inSet, 'company', 'companies')} in this set{set.custom
 					? `, ${set.counts.inRegion.toLocaleString('en')} in ${regionLabel(nav.region)}`
-					: ''}.{:else}{set.counts.inSet.toLocaleString('en')}
-				{plural(set.counts.inSet, 'company', 'companies')} in this set.{/if}
+					: ''}.
+			{:else}
+				{set.counts.inSet.toLocaleString('en')}
+				{plural(set.counts.inSet, 'company', 'companies')} in this set.
+			{/if}
 		</p>
 		{#if set.custom}
 			<p class="meta">
-				Damodaran publishes multiples per region only, so the sector row stays Damodaran's published {regionLabel(
-					nav.region
-				)} figure. The custom set is counted, not turned into a multiple.
+				Damodaran publishes multiples per region only, so the sector row stays Damodaran's published
+				{regionLabel(nav.region)} figure. The custom set is counted, not turned into a multiple.
 			</p>
 		{/if}
 	{/if}
-	{#if set && data.peerScreen}<PeerScreen screen={data.peerScreen} setLabel={set.label} />{/if}
+	{#if set && data.peerScreen}
+		<PeerScreen screen={data.peerScreen} setLabel={set.label} />
+	{/if}
 {/snippet}
 
 <style>

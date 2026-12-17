@@ -25,7 +25,8 @@
 						class="disabled"
 						aria-disabled="true"
 						aria-current={item.current ? 'page' : undefined}
-						title={item.disabled}>{item.label}<span class="sr-only">: {item.disabled}</span></span
+						title={item.disabled}
+						>{item.label}<span class="sr-only">: {item.disabled}</span></span
 					>
 				{/if}
 			</li>

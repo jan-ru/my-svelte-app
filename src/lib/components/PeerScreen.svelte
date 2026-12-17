@@ -23,9 +23,9 @@
 <section aria-labelledby="peer-screen-title">
 	<h2 id="peer-screen-title">Peer group</h2>
 	<p class="meta">
-		Companies in the NYU company list by sector and by country of the set ({setLabel}). {screen.industry} comes first; the
-		sectors under it overlap it most in SIC codes: the share of its companies' codes that they also hold. Tick sectors and
-		countries to size a peer group.
+		Companies in the NYU company list by sector and by country of the set ({setLabel}). {screen.industry} comes first;
+		the sectors under it overlap it most in SIC codes: the share of its companies' codes that they also hold. Tick
+		sectors and countries to size a peer group.
 	</p>
 	<div class="scroll">
 		<table>
@@ -59,14 +59,18 @@
 								/>
 								{row.industry}
 							</label>
-							{#if row.overlap !== null}<small>{formatShare(row.overlap)} overlap in SIC codes</small>{/if}
+							{#if row.overlap !== null}
+								<small>{formatShare(row.overlap)} overlap in SIC codes</small>
+							{/if}
 						</th>
 						{#each row.cells as n, c (c)}
 							<td
 								class="num"
 								class:small={isSmall(n)}
-								class:core={row.core && (screen.columns[c]?.core === true || !ownColumn)}>{count(n)}</td
+								class:core={row.core && (screen.columns[c]?.core === true || !ownColumn)}
 							>
+								{count(n)}
+							</td>
 						{/each}
 						<td class="num">{count(row.total)}</td>
 					</tr>
@@ -82,8 +86,8 @@
 	</p>
 	{#if total < SMALL_SAMPLE}
 		<Callout variant="critical">
-			Fewer than {SMALL_SAMPLE} companies is a small sample for a peer group. Tick a neighbouring sector, or widen the country
-			set.
+			Fewer than {SMALL_SAMPLE} companies is a small sample for a peer group. Tick a neighbouring sector, or widen the
+			country set.
 		</Callout>
 	{/if}
 	<p class="meta">
@@ -92,7 +96,8 @@
 			: ''}.{#if screen.emptyCountries > 0}
 			{screen.emptyCountries}
 			{plural(screen.emptyCountries, 'country', 'countries')} of the set {plural(screen.emptyCountries, 'has', 'have')}
-			no company in these sectors.{/if}
+			no company in these sectors.
+		{/if}
 	</p>
 </section>
 

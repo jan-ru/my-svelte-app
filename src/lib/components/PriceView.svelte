@@ -22,7 +22,8 @@
 				<dd>
 					<Status trend={trendOf(s.change)}>
 						{formatSigned(s.change)}{#if s.changePct !== null}
-							({formatSigned(s.changePct)}%){/if}
+							({formatSigned(s.changePct)}%)
+						{/if}
 					</Status>
 				</dd>
 			</div>
@@ -35,10 +36,12 @@
 			<dt>52-week low</dt>
 			<dd>{formatPrice(s.low)}</dd>
 		</div>
-		{#if s.volume !== null}<div>
+		{#if s.volume !== null}
+			<div>
 				<dt>Volume</dt>
 				<dd>{formatVolume(s.volume)}</dd>
-			</div>{/if}
+			</div>
+		{/if}
 	</dl>
 	<LineChart {points} />
 	<details>

@@ -50,7 +50,8 @@
 			href="/settings"
 			aria-label="Settings"
 			title="Settings"
-			aria-current={pathname === '/settings' ? 'page' : undefined}><Icon name="settings" /></a
+			aria-current={pathname === '/settings' ? 'page' : undefined}
+			><Icon name="settings" /></a
 		>
 	{/if}
 	{#if interactive}

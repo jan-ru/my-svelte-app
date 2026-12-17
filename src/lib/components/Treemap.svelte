@@ -124,11 +124,9 @@
 		{#if r.w > 6 && r.h > 6}
 			<rect class="edge" x={r.x + 1.5} y={r.y + 1.5} width={r.w - 3} height={r.h - 3} fill="none" />
 		{/if}
-		<title
-			>{item.label}{groupLabel(item.id) ? ` (${groupLabel(item.id)})` : ''}: {format(item.value)} ({percent(
-				item.value
-			)})</title
-		>
+		<title>
+			{item.label}{groupLabel(item.id) ? ` (${groupLabel(item.id)})` : ''}: {format(item.value)} ({percent(item.value)})
+		</title>
 		{#each lines as line, i (i)}
 			<text x={r.x + 5} y={r.y + 5 + LINE * (i + 1) - 2} class="label" font-size="11" font-weight="600">{line}</text>
 		{/each}
@@ -180,13 +178,14 @@
 					class="tile"
 					onmouseover={() => (active = r.id)}
 					onpointerdown={() => (active = r.id)}
-					onfocus={() => (active = r.id)}>{@render tile(r, item)}</a
+					onfocus={() => (active = r.id)}
+					>{@render tile(r, item)}</a
 				>
 			{:else}
 				<!-- svelte-ignore a11y_no_static_element_interactions, a11y_mouse_events_have_key_events -->
-				<g class="tile" onmouseover={() => (active = r.id)} onpointerdown={() => (active = r.id)}
-					>{@render tile(r, item)}</g
-				>
+				<g class="tile" onmouseover={() => (active = r.id)} onpointerdown={() => (active = r.id)}>
+					{@render tile(r, item)}
+				</g>
 			{/if}
 		{/each}
 	</svg>

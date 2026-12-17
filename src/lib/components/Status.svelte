@@ -8,7 +8,9 @@
 </script>
 
 <span class="status {trend}">
-	{#if trend !== 'flat'}<Icon name={trend} />{/if}{@render children()}
+	{#if trend !== 'flat'}
+		<Icon name={trend} />
+	{/if}{@render children()}
 </span>
 
 <style>

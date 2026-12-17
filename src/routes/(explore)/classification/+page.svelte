@@ -31,9 +31,9 @@
 		<abbr title="Nomenclature statistique des activités économiques dans la Communauté européenne">NACE</abbr>,
 		<abbr title="International Standard Industrial Classification">ISIC</abbr>,
 		<abbr title="North American Industry Classification System">NAICS</abbr> and
-		<abbr title="Standard Industrial Classification">SIC</abbr> to the industries in the NYU Stern (Damodaran) data. Outside
-		the Netherlands, start from a NACE code: Rev. 2.1 codes are the same as SBI 2025's first four digits, and Rev. 2 codes
-		are found too.
+		<abbr title="Standard Industrial Classification">SIC</abbr> to the industries in the NYU Stern (Damodaran) data.
+		Outside the Netherlands, start from a NACE code: Rev. 2.1 codes are the same as SBI 2025's first four digits, and
+		Rev. 2 codes are found too.
 	</p>
 	<ClassificationChain />
 	<ClassificationGlossary />
@@ -74,7 +74,8 @@
 					<li class="level-{r.level}">
 						<a
 							href={`/classification?code=${encodeURIComponent(r.code)}&q=${encodeURIComponent(data.q)}#start`}
-							aria-current={r.code === data.code ? 'true' : undefined}><code>{r.code}</code> {r.title}</a
+							aria-current={r.code === data.code ? 'true' : undefined}
+							><code>{r.code}</code> {r.title}</a
 						>
 						<span class="level">{SBI_LEVELS[r.level] ?? ''}</span>
 					</li>
@@ -100,21 +101,21 @@
 			</ul>
 		{/if}
 
-		{#if data.trace}<CrosswalkTrace trace={data.trace} />{/if}
+		{#if data.trace}
+			<CrosswalkTrace trace={data.trace} />
+		{/if}
 
 		<details id="how-forward" class="how">
 			<summary>How it works</summary>
 			<p>
 				The code is followed through NACE, ISIC, NAICS and SIC, and every step can map one code to several. The last
-				step counts how the {data.companies.toLocaleString('en')} listed companies in the NYU Stern company list, each with
-				a SIC code and an industry, are spread over the SIC codes reached.
+				step counts how the {data.companies.toLocaleString('en')} listed companies in the NYU Stern company list, each
+				with a SIC code and an industry, are spread over the SIC codes reached.
 			</p>
 		</details>
 	{:else}
 		<h2 id="reverse">From a Damodaran industry to SBI 2025</h2>
-		<p class="note">
-			Which SBI 2025 classes an industry most likely sits in. <a href="#how-reverse">How it works</a>
-		</p>
+		<p class="note">Which SBI 2025 classes an industry most likely sits in. <a href="#how-reverse">How it works</a></p>
 		{#if data.interactive}
 			<form method="get" aria-labelledby="reverse">
 				<label for="industry">Industry</label>
@@ -132,7 +133,9 @@
 					}}
 				/>
 				<datalist id="industry-list">
-					{#each data.industries as name (name)}<option value={name}></option>{/each}
+					{#each data.industries as name (name)}
+						<option value={name}></option>
+					{/each}
 				</datalist>
 				<button type="submit">Show SBI codes</button>
 			</form>
@@ -161,8 +164,10 @@
 		<li>
 			<a
 				href="https://www.cbs.nl/nl-nl/onze-diensten/methoden/classificaties/activiteiten/standaard-bedrijfsindeling--sbi--"
-				rel="noreferrer">CBS: Standaard Bedrijfsindeling 2025</a
-			> (structure and conversion table to SBI 2008)
+				rel="noreferrer"
+				>CBS: Standaard Bedrijfsindeling 2025</a
+			>
+			(structure and conversion table to SBI 2008)
 		</li>
 		<li>
 			<a href="https://unstats.un.org/unsd/classifications/Econ" rel="noreferrer"

@@ -10,15 +10,17 @@ type Env = Record<
 	| 'EULERPOOL_API_KEY',
 	string | undefined
 >;
-const env = vi.hoisted((): Env => ({
-	GOOGLE_CLIENT_ID: 'id',
-	GOOGLE_CLIENT_SECRET: 'cs',
-	ALLOWED_EMAILS: 'person@example.test',
-	SESSION_SECRET: 's'.repeat(32),
-	ISR_BYPASS_TOKEN: undefined,
-	FMP_API_KEY: 'KEY',
-	EULERPOOL_API_KEY: 'EKEY'
-}));
+const env = vi.hoisted(
+	(): Env => ({
+		GOOGLE_CLIENT_ID: 'id',
+		GOOGLE_CLIENT_SECRET: 'cs',
+		ALLOWED_EMAILS: 'person@example.test',
+		SESSION_SECRET: 's'.repeat(32),
+		ISR_BYPASS_TOKEN: undefined,
+		FMP_API_KEY: 'KEY',
+		EULERPOOL_API_KEY: 'EKEY'
+	})
+);
 vi.mock('$app/env/private', () => env);
 vi.mock('#lib/server/valuation', () => ({ loadValuation: vi.fn(async () => ({ state: 'stub' })) }));
 vi.mock('#lib/server/compare', () => ({ getIndustries: vi.fn(async () => ['Semiconductor']) }));

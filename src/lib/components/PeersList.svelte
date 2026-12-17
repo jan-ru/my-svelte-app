@@ -12,8 +12,12 @@
 		{#each peers as peer (peer.symbol)}
 			<li>
 				<a href={hrefFor(peer.symbol)}>{peer.symbol}</a>
-				{#if peer.name}<span>{peer.name}</span>{/if}
-				{#if peer.price !== null}<span class="meta">{formatPrice(peer.price)}</span>{/if}
+				{#if peer.name}
+					<span>{peer.name}</span>
+				{/if}
+				{#if peer.price !== null}
+					<span class="meta">{formatPrice(peer.price)}</span>
+				{/if}
 			</li>
 		{/each}
 	</ul>

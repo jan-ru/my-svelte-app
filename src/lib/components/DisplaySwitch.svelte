@@ -17,7 +17,8 @@
 			href={displayHref(search, option.id)}
 			aria-current={display === option.id ? 'true' : undefined}
 			data-sveltekit-replacestate
-			data-sveltekit-noscroll>{option.label}</a
+			data-sveltekit-noscroll
+			>{option.label}</a
 		>
 	{/each}
 </nav>

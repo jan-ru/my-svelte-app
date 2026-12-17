@@ -26,25 +26,35 @@
 
 <div class="scroll" class:tall>
 	<table>
-		{#if caption}<caption class="sr-only">{caption}</caption>{/if}
+		{#if caption}
+			<caption class="sr-only">
+				{caption}
+			</caption>
+		{/if}
 		<thead>
 			<tr>
 				<th scope="col">{rowHeader}</th>
 				{#each columns as c, i (i)}
-					<th scope="col" class:num={c.numeric} class:forecast={c.forecast}
-						>{c.label}{#if c.sub}<br /><small>{c.sub}</small>{/if}</th
-					>
+					<th scope="col" class:num={c.numeric} class:forecast={c.forecast}>
+						{c.label}{#if c.sub}
+							<br /><small>{c.sub}</small>
+						{/if}
+					</th>
 				{/each}
 			</tr>
 		</thead>
 		<tbody>
 			{#each rows as row (row.key)}
 				<tr class:summary={row.summary}>
-					<th scope="row"
-						>{#if row.href}<a href={row.href}>{row.label}</a>{:else}{row.label}{/if}{#if row.sub}<small class="sub"
-								>{` ${row.sub}`}</small
-							>{/if}</th
-					>
+					<th scope="row">
+						{#if row.href}
+							<a href={row.href}>{row.label}</a>
+						{:else}
+							{row.label}
+						{/if}{#if row.sub}
+							<small class="sub">{` ${row.sub}`}</small>
+						{/if}
+					</th>
 					{#if row.note}
 						<td colspan={columns.length} class="note">{row.note}</td>
 					{:else}
@@ -52,8 +62,10 @@
 							<td
 								class:num={columns[i]?.numeric}
 								class:negative={columns[i]?.numeric && isNegative(cell)}
-								class:forecast={columns[i]?.forecast}>{cell}</td
+								class:forecast={columns[i]?.forecast}
 							>
+								{cell}
+							</td>
 						{/each}
 					{/if}
 				</tr>

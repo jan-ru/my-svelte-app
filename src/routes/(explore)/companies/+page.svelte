@@ -19,7 +19,11 @@
 </svelte:head>
 
 {#snippet cell(key: string, value: string)}
-	{#if data.interactive}<a href={narrowHref(data.filters, key, value)}>{value}</a>{:else}{value}{/if}
+	{#if data.interactive}
+		<a href={narrowHref(data.filters, key, value)}>{value}</a>
+	{:else}
+		{value}
+	{/if}
 {/snippet}
 
 <main>
@@ -66,9 +70,13 @@
 			<label for="q">Name or ticker</label>
 			<input id="q" name="q" type="search" value={data.filters.q} maxlength="100" />
 
-			{#if data.filters.sic}<input type="hidden" name="sic" value={data.filters.sic} />{/if}
+			{#if data.filters.sic}
+				<input type="hidden" name="sic" value={data.filters.sic} />
+			{/if}
 			<button type="submit">Show</button>
-			{#if filtered}<a class="button" href="/companies">Reset filters</a>{/if}
+			{#if filtered}
+				<a class="button" href="/companies">Reset filters</a>
+			{/if}
 		</form>
 	{:else}
 		<LoginPrompt from="/companies">to filter and page through all companies.</LoginPrompt>
@@ -91,18 +99,30 @@
 				{countOf(data.result.distinct.sectors, 'sector', 'sectors')},
 				{countOf(data.result.distinct.regions, 'region', 'regions')},
 				{countOf(data.result.distinct.subGroups, 'sub group', 'sub groups')} and
-				{countOf(data.result.distinct.exchanges, 'exchange', 'exchanges')}{/if}.
-			{#if data.result.pages > 1}Page {data.result.page} of {data.result.pages}.{/if}
+				{countOf(data.result.distinct.exchanges, 'exchange', 'exchanges')}
+			{/if}.
+			{#if data.result.pages > 1}
+				Page {data.result.page} of {data.result.pages}.
+			{/if}
 		</p>
-		{#if data.preview}<p class="note">Showing the first {PREVIEW_ROWS} companies.</p>{/if}
+		{#if data.preview}
+			<p class="note">Showing the first {PREVIEW_ROWS} companies.</p>
+		{/if}
 
 		{#if data.result.rows.length > 0}
 			<table>
 				<thead>
 					<tr>
-						<th scope="col">Company</th><th scope="col">Ticker</th><th scope="col">SIC</th>
-						<th scope="col">Industry</th><th scope="col">Sector</th><th scope="col">Region</th>
-						<th scope="col">Country</th>{#if data.interactive}<th scope="col">Financials</th>{/if}
+						<th scope="col">Company</th>
+						<th scope="col">Ticker</th>
+						<th scope="col">SIC</th>
+						<th scope="col">Industry</th>
+						<th scope="col">Sector</th>
+						<th scope="col">Region</th>
+						<th scope="col">Country</th>
+						{#if data.interactive}
+							<th scope="col">Financials</th>
+						{/if}
 					</tr>
 				</thead>
 				<tbody>
@@ -120,13 +140,19 @@
 										title={`${q.source === 'YF' ? 'Yahoo' : 'Google'} Finance${q.search ? ' search' : ''}`}
 										>{q.source}{q.search ? ' search' : ''}</small
 									>
-								{:else}{c.ticker}{/if}
+								{:else}
+									{c.ticker}
+								{/if}
 							</td>
-							<td
-								>{#if c.sic}{#if data.interactive}<a href={narrowHref(data.filters, 'sic', c.sic)}
-											><code>{c.sic}</code></a
-										>{:else}<code>{c.sic}</code>{/if}{/if}</td
-							>
+							<td>
+								{#if c.sic}
+									{#if data.interactive}
+										<a href={narrowHref(data.filters, 'sic', c.sic)}><code>{c.sic}</code></a>
+									{:else}
+										<code>{c.sic}</code>
+									{/if}
+								{/if}
+							</td>
 							<td>
 								{@render cell('industry', c.industry)}
 								{#if data.interactive}
@@ -134,7 +160,8 @@
 										class="src"
 										href={`/?i=${encodeURIComponent(c.industry)}`}
 										aria-label={`Multiples for ${c.industry}`}
-										title="Valuation multiples for this industry">multiples</a
+										title="Valuation multiples for this industry"
+										>multiples</a
 									>
 								{/if}
 							</td>
@@ -156,18 +183,21 @@
 
 			{#if data.result.pages > 1}
 				<nav class="pager" aria-label="Pages">
-					{#if data.result.page > 1}<a href={pageHref(data.filters, data.result.page - 1)} rel="prev">Previous</a>{/if}
+					{#if data.result.page > 1}
+						<a href={pageHref(data.filters, data.result.page - 1)} rel="prev">Previous</a>
+					{/if}
 					<span class="note">Page {data.result.page} of {data.result.pages}</span>
-					{#if data.result.page < data.result.pages}<a href={pageHref(data.filters, data.result.page + 1)} rel="next"
-							>Next</a
-						>{/if}
+					{#if data.result.page < data.result.pages}
+						<a href={pageHref(data.filters, data.result.page + 1)} rel="next">Next</a>
+					{/if}
 				</nav>
 			{/if}
 		{/if}
 	{/if}
 
 	<p class="note">
-		Source: <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/data.html" rel="noreferrer"
+		Source:
+		<a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/data.html" rel="noreferrer"
 			>NYU Stern (Damodaran) data</a
 		>, file built on {data.generated}. The industry shown is the one NYU assigns, not one derived here.
 	</p>

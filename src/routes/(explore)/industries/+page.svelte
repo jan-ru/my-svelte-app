@@ -92,9 +92,10 @@
 <main>
 	<h1>Industries</h1>
 	<p class="note">
-		NYU Stern sorts the listed companies into {industryCount} industries, and each industry belongs mostly to one of {sectorCount}
-		sectors, for example Banks (Regional) to Financials. Each coloured block below is a sector and the tiles inside it are
-		its industries. Area shows the number of companies (there is no value per industry in dollars).
+		NYU Stern sorts the listed companies into {industryCount} industries, and each industry belongs mostly to one of
+		{sectorCount}
+		sectors, for example Banks (Regional) to Financials. Each coloured block below is a sector and the tiles inside it
+		are its industries. Area shows the number of companies (there is no value per industry in dollars).
 	</p>
 
 	<details class="explain">
@@ -118,7 +119,9 @@
 		<LoginPrompt from="/industries">to choose industries, sectors and countries.</LoginPrompt>
 	{/if}
 
-	{#if data.interactive}<SelectionBar {chips} {clearHref} />{/if}
+	{#if data.interactive}
+		<SelectionBar {chips} {clearHref} />
+	{/if}
 	{#if useForClient}
 		{@const use = useForClient}
 		<p class="use-for-client">
@@ -126,16 +129,16 @@
 				href={use.href}
 				onclick={() => {
 					storeClient(use.next);
-				}}>Use {use.industry} for {use.name}</a
+				}}
+				>Use {use.industry} for {use.name}</a
 			>
 		</p>
 	{/if}
 	{#if data.interactive && data.nav.sectors.length > 0}
 		<p class="note">
-			Showing only the companies of {data.nav.sectors.join(' and ')}. Slivers of other sectors are companies of {data
-				.nav.sectors.length > 1
-				? 'these sectors'
-				: 'this sector'} whose industry is mainly placed under another sector.
+			Showing only the companies of {data.nav.sectors.join(' and ')}. Slivers of other sectors are companies of
+			{data.nav.sectors.length > 1 ? 'these sectors' : 'this sector'} whose industry is mainly placed under another
+			sector.
 		</p>
 	{/if}
 
@@ -155,9 +158,9 @@
 			</li>
 		{/each}
 	</ul>
-	{#if data.interactive}<p class="note">
-			Click a sector, in the legend or on its header, to keep only the companies of that sector.
-		</p>{/if}
+	{#if data.interactive}
+		<p class="note">Click a sector, in the legend or on its header, to keep only the companies of that sector.</p>
+	{/if}
 	<BandNav {band} total={view.tiles.length} noun="industries" href={bandHref} />
 	<Treemap
 		items={tiles}
@@ -199,7 +202,8 @@
 	{/if}
 
 	<p class="note">
-		Source: <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/data.html" rel="noreferrer"
+		Source:
+		<a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/data.html" rel="noreferrer"
 			>NYU Stern (Damodaran) data</a
 		>, file built on {data.generated}. The industry shown for a company is the one NYU assigns, not one derived here.
 	</p>
