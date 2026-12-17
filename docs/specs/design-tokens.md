@@ -1,9 +1,11 @@
 # The Horizon theme's tokens and grid, from the Figma exports
 
-Paths: `design/horizon/`, `scripts/build-tokens.ts`, `src/lib/tokens-build.ts`, `src/lib/tokens-tables.ts`,
-`src/lib/styles/` (with `generated/`), `src/lib/grid-css.test.ts`
+Paths: `scripts/build-tokens.ts`, `src/lib/tokens-source.ts`, `src/lib/tokens-build.ts`, `src/lib/tokens-tables.ts`,
+`src/lib/styles/` (with `generated/`), `src/lib/grid-css.test.ts`, `NOTICE`; the exports come from the dev dependency
+`@jan-ru/design-tokens`
 
-- **Decision records:** none. How to regenerate: `docs/horizon-tokens.md`.
+- **Decision records:** ADR-020 (Proposed), the exports come from jan-ru/design-tokens. How to regenerate:
+  `docs/horizon-tokens.md`.
 
 ## Goal
 
@@ -15,9 +17,9 @@ pages a column grid from Horizon's layout guides.
 
 | Question | Decision |
 |---|---|
-| Source of truth | The four files in `design/horizon/` (`morning`, `evening`, `high-contrast-white`, `high-contrast-black`, each `<slug>.tokens.json`), copied from Figma's "Export modes". |
+| Source of truth | The four files that jan-ru/design-tokens releases in `design_tokens/horizon/` (`morning`, `evening`, `high-contrast-white`, `high-contrast-black`, each `<slug>.tokens.json`), Figma's "Export modes" unmodified. This app installs a tagged release as the dev dependency `@jan-ru/design-tokens` and keeps no copy. |
 | How they become CSS | `pnpm run build:tokens` (`node scripts/build-tokens.ts`, no network) writes `src/lib/styles/generated/*.css`. The script only reads and writes files; the logic is pure in `src/lib/tokens-build.ts`. |
-| Generated files | Never edited by hand. `tokens-data.test.ts` fails if a file differs from what the script writes. `design/` and `generated/` are left out of `biome.json`. |
+| Generated files | Never edited by hand. `tokens-data.test.ts` fails if a file differs from what the script writes. `generated/` is left out of `biome.json`. `NOTICE` credits SAP (CC BY 4.0) for them. |
 | Which tokens | Only the top-level groups in `GROUPS` (`tokens-tables.ts`). String tokens (Figma font-style labels) are skipped. |
 | Names | A key starting with `sap` becomes `--<key>`; any other token becomes `--hz-<path>`. Figma's `codeSyntax` is not used, because some values are corrupt. |
 | Which themes are loaded | Only Morning, `aliases.css` and `grid.css` (imported in `src/routes/+layout.svelte`). Evening and the two high-contrast files are generated but not imported. |
@@ -25,15 +27,23 @@ pages a column grid from Horizon's layout guides.
 | Layout grid | Not in the exports. `GRID` in `tokens-tables.ts` was read by hand from the Grid page of the Figma kit. |
 | Grid helper | `src/lib/styles/grid.css` is hand-written; `generated/grid.css` is generated. |
 
-## The exports (`design/horizon/`)
+## The exports (`@jan-ru/design-tokens`)
+
+- The package is pinned by git tag in `package.json` (`github:jan-ru/design-tokens#v0.1.1`), the commit fixed in
+  `pnpm-lock.yaml`. Only `build:tokens` and the tests read it; the served CSS is the committed generated files.
+- `tokenFile(slug)` (`tokens-source.ts`) is the one place that finds a theme's file: it resolves the installed
+  package's `package.json` and joins `design_tokens/horizon/<slug>.tokens.json`. `scripts/build-tokens.ts` and
+  `tokens-data.test.ts` both read through it.
+- `pinnedTag` reads the tag from the specifier and refuses one without `#tag`; the tag must be `v` plus the installed
+  package's `version`, so a tag bumped without `pnpm install`, or the reverse, fails the tests.
 
 - Each file is a W3C design-tokens file with 1141 tokens (colour, number and string). The same 1141 are in all four.
 - A colour is an object with `hex` and `alpha`; a number has no unit; an alias is a string holding a dotted path such as
   `{Shadow.sapContent_ShadowColor}`.
 - `THEMES` (`tokens-tables.ts`) lists the four themes with their file slug, their name and the CSS selector: `:root` for Morning,
   `:root[data-theme='<slug>']` for the others.
-- The files are plain JSON, so the TypeScript-only rule is not affected. They are not in the public snapshot
-  (ADR-010), so `build:tokens` cannot run there.
+- The files are plain JSON in `node_modules`, so the TypeScript-only rule is not affected, and `pnpm install` fetches
+  them in any clone, so `build:tokens` runs anywhere.
 
 ## The build (`tokens-build.ts`, `scripts/build-tokens.ts`)
 
@@ -107,6 +117,8 @@ pages a column grid from Horizon's layout guides.
 ## Testing
 
 - `src/lib/tokens-build.test.ts`: the pure functions on small fixtures, as above.
+- `src/lib/tokens-source.test.ts`: every theme's file is found inside the installed package, and the pinned tag equals
+  the installed version.
 - `src/lib/tokens-data.test.ts`: the real exports (1141 tokens, the same names in every theme), that every aliased or
   adopted token exists, that no such name is in `tokens.css`, that every `var(--...)` the styles and components read is
   defined, and that the generated files equal what `buildAll` returns.
@@ -128,6 +140,12 @@ pages a column grid from Horizon's layout guides.
 
 Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-0016), as `file::describe::test`.
 
+- Every theme's export is read from the installed `@jan-ru/design-tokens` package, and the git tag pinned in
+  `package.json` equals the installed version, which a specifier without a tag cannot satisfy.
+  `src/lib/tokens-source.test.ts::tokenFile::finds every theme in the installed design-tokens package`
+  `src/lib/tokens-source.test.ts::the pinned design-tokens release::is the version installed, so the tag and the lockfile cannot move apart`
+  `src/lib/tokens-source.test.ts::pinnedTag::reads the tag from a git specifier`
+  `src/lib/tokens-source.test.ts::pinnedTag::refuses a specifier that pins no tag`
 - All four exports hold the same 1141 tokens and write the same custom property names, so a theme switch would change
   values and never names.
   `src/lib/tokens-data.test.ts::the Figma exports::hold the same 1141 tokens in all four themes`
@@ -173,9 +191,9 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/tokens-build.test.ts::buildThemeCss::writes a header and one rule with a declaration per token, the composed shadows last`
   `src/lib/tokens-build.test.ts::buildThemeCss::uses the theme selector`
   `src/lib/tokens-data.test.ts::the Morning stylesheet::writes Horizon spacing in rem, so it follows the browser font size, and breakpoints in px`
-- The files in `src/lib/styles/generated/` are exactly what the script writes from the committed exports, and
+- The files in `src/lib/styles/generated/` are exactly what the script writes from the installed exports, and
   `buildAll` throws when a theme's export is missing.
-  `src/lib/tokens-data.test.ts::the generated stylesheets::are exactly what the script writes from the committed exports`
+  `src/lib/tokens-data.test.ts::the generated stylesheets::are exactly what the script writes from the installed exports`
   `src/lib/tokens-build.test.ts::buildAll::throws when a theme file is missing`
 - An alias is written as a `var()` only while Horizon Morning still has the value the name had; a changed value or a
   token that is not written fails the build.

@@ -30,6 +30,7 @@
     "@axe-core/playwright": "^4.14.0",
     "@biomejs/biome": "2.6.11",
     "@eslint/js": "^10.0.1",
+    "@jan-ru/design-tokens": "github:jan-ru/design-tokens#v0.1.1",
     "@playwright/test": "1.65.1",
     "@sveltejs/adapter-vercel": "^7.0.1",
     "@sveltejs/kit": "^3.5.0",

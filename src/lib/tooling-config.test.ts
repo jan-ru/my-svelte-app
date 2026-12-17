@@ -115,13 +115,12 @@ describe('the static checks', () => {
 				'!package.json',
 				'!pnpm-lock.yaml',
 				'!src/lib/data/**',
-				'!design/**',
 				'!src/lib/styles/generated/**',
 				'!docs/api/**',
 				'!static/**',
 				'!**/*.md'
 			]);
-			expect(excluded.length).toBeGreaterThan(7);
+			expect(excluded).toHaveLength(7);
 			for (const file of excluded) expect({ file, ignored: ignored(file) }).toEqual({ file, ignored: true });
 			for (const file of ['src/lib/at.ts', 'src/routes/+layout.svelte', 'vercel.json', '.github/workflows/ci.yml'])
 				expect({ file, ignored: ignored(file) }).toEqual({ file, ignored: false });

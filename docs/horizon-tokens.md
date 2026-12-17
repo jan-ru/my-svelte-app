@@ -4,9 +4,13 @@ The design tokens come from the SAP Horizon theme in Figma ("SAP Fiori for Web U
 
 ## Regenerating after a Figma change
 
-1. In Figma, open the Horizon variables, choose **Export modes**, and download `Horizon.zip` (four files: Morning Horizon, Evening Horizon, High Contrast White, High Contrast Black).
-2. Unzip into a new empty folder and copy the four files over `design/horizon/` under the names `morning.tokens.json`, `evening.tokens.json`, `high-contrast-white.tokens.json`, `high-contrast-black.tokens.json`.
-3. Run `pnpm run build:tokens`, then `pnpm test`. Commit the changed JSON and `src/lib/styles/generated/*.css` together. Never edit the CSS by hand; the sync test in `src/lib/tokens-data.test.ts` fails if it differs from what the script writes.
+The exports are not kept in this repository. They live in [jan-ru/design-tokens](https://github.com/jan-ru/design-tokens), which releases them by git tag, and this app installs a tagged release as the dev dependency `@jan-ru/design-tokens` (ADR-020). `tokenFile(slug)` in `src/lib/tokens-source.ts` finds a theme's file, `design_tokens/horizon/<slug>.tokens.json`, in the installed package.
+
+1. In design-tokens: in Figma, open the Horizon variables, choose **Export modes**, download `Horizon.zip` (four files: Morning Horizon, Evening Horizon, High Contrast White, High Contrast Black), replace its four `design_tokens/horizon/*.tokens.json` files, and release a new tag there, as its README says.
+2. Here: change the tag in `package.json` (`"@jan-ru/design-tokens": "github:jan-ru/design-tokens#vX.Y.Z"`) and run `pnpm install`. `tokens-source.test.ts` fails while the tag and the installed version disagree.
+3. Run `pnpm run build:tokens`, then `pnpm test`. Commit `package.json`, `pnpm-lock.yaml` and `src/lib/styles/generated/*.css` together. Never edit the CSS by hand; the sync test in `src/lib/tokens-data.test.ts` fails if it differs from what the script writes.
+
+The generated CSS is derived from SAP's tokens under CC BY 4.0; `NOTICE` at the root gives the credit.
 
 If the build says `--surface-card was #ffffff, but --sapGroup_ContentBackground is now …`, Figma changed a value that an existing name relies on. Decide whether the page should follow Figma (update `was` in `ALIASES`, in `src/lib/tokens-tables.ts`) or keep its colour (remove the alias and put the old value back in `tokens.css`).
 
