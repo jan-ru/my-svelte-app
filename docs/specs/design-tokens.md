@@ -17,7 +17,7 @@ pages a column grid from Horizon's layout guides.
 |---|---|
 | Source of truth | The four files in `design/horizon/` (`morning`, `evening`, `high-contrast-white`, `high-contrast-black`, each `<slug>.tokens.json`), copied from Figma's "Export modes". |
 | How they become CSS | `pnpm run build:tokens` (`node scripts/build-tokens.ts`, no network) writes `src/lib/styles/generated/*.css`. The script only reads and writes files; the logic is pure in `src/lib/tokens-build.ts`. |
-| Generated files | Never edited by hand. `tokens-data.test.ts` fails if a file differs from what the script writes. `design/` and `generated/` are in `.prettierignore`. |
+| Generated files | Never edited by hand. `tokens-data.test.ts` fails if a file differs from what the script writes. `design/` and `generated/` are left out of `biome.json`. |
 | Which tokens | Only the top-level groups in `GROUPS` (`tokens-tables.ts`). String tokens (Figma font-style labels) are skipped. |
 | Names | A key starting with `sap` becomes `--<key>`; any other token becomes `--hz-<path>`. Figma's `codeSyntax` is not used, because some values are corrupt. |
 | Which themes are loaded | Only Morning, `aliases.css` and `grid.css` (imported in `src/routes/+layout.svelte`). Evening and the two high-contrast files are generated but not imported. |

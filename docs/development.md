@@ -29,7 +29,7 @@ The dev server runs at <http://localhost:5173>.
 | `pnpm run check`                               | Type-check the code with svelte-check (strict)                                    |
 | `pnpm run lint`                                | ESLint (typescript-eslint strict, eslint-plugin-svelte)                           |
 | `pnpm run lint:fast`                           | ESLint, rechecking only changed files; may miss cross-file type errors            |
-| `pnpm run format` / `format:check`             | Prettier: rewrite the files, or only check them                                   |
+| `pnpm run format` / `format:check`             | Biome: rewrite the files, or only check them                                      |
 | `pnpm run check:ts-only`                       | Fail if the repository contains JavaScript source                                 |
 | `pnpm run build:crosswalk` / `build:companies` | Regenerate the data files (see `docs/crosswalk.md`)                               |
 | `pnpm run build:tokens`                        | Regenerate the Horizon CSS from the Figma exports (see `docs/horizon-tokens.md`)  |
@@ -99,7 +99,7 @@ docs/                   Overview, pages, configuration, development, workflows, 
 - [Vite](https://vite.dev) 8 and TypeScript 6
 - [Vitest](https://vitest.dev) for tests
 - [`@sveltejs/adapter-vercel`](https://svelte.dev/docs/kit/adapter-vercel) for deployment
-- [Playwright](https://playwright.dev) for the browser tests (`pnpm run test:e2e`, with axe accessibility checks), [ESLint](https://eslint.org) with typescript-eslint and [Prettier](https://prettier.io) for lint and format, [TypeDoc](https://typedoc.org) for the API reference (`pnpm run docs`)
+- [Playwright](https://playwright.dev) for the browser tests (`pnpm run test:e2e`, with axe accessibility checks), [ESLint](https://eslint.org) with typescript-eslint and [Biome](https://biomejs.dev) for lint and format, [TypeDoc](https://typedoc.org) for the API reference (`pnpm run docs`)
 - SAP Horizon design tokens, exported from Figma (see [pages.md](pages.md#look-and-navigation))
 - SheetJS `xlsx` 0.20.3, installed from `https://cdn.sheetjs.com` (the npm registry copy is unmaintained). Dependabot cannot update it; check for new releases now and then.
 

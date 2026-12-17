@@ -7,6 +7,7 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 
 - **Accepted:** TypeScript only on 2026-10-25 (#20); the six-point review on 2026-11-01 (#81, #82).
 - **Component:** `tsconfig.json`, `eslint.config.ts`, `.prettierrc`, `scripts/check-no-js.ts`, `.github/workflows/ci.yml`
+- **Clarified 2026-12-17:** formatting is Biome's since ADR-019 (`biome.json` in place of `.prettierrc`); this ADR's decision, strict TypeScript, is unchanged.
 
 ## Context
 

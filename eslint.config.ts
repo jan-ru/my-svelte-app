@@ -1,5 +1,5 @@
 // eslint.config.ts
-// typescript-eslint's strict, type-aware rules for .ts and Svelte files; formatting is left to Prettier.
+// typescript-eslint's strict, type-aware rules for .ts and Svelte files; formatting is left to Biome.
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import { defineConfig } from 'eslint/config';
