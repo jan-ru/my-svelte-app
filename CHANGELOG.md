@@ -4,6 +4,10 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+- Each release also carries jan-ru/control-tower's shared release overview, `my-svelte-app-release-overview-<tag>.pdf`,
+  curated in `docs/overview.toml`, beside this repository's own overview PDF, which stays (control-tower ADR-0040 and
+  ADR-0042). A pull request previews both.
+
 ## [2026.12.09] — 2026-12-09
 
 4 merged PRs (#255 to #258). The through-line is **finding your way and keeping watch**: the open client gets its own place in the top bar and a menu on every page, production is probed every day, and every file in the repository now belongs to a feature.

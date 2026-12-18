@@ -67,13 +67,20 @@ describe('release-assets.yml', { timeout: 60_000 }, () => {
 		expect(workflow).toMatch(/on:\n {2}push:\n {4}tags:\n {6}- "20\[0-9\]\[0-9\]\.\[0-9\]\[0-9\]\.\[0-9\]\[0-9\]"/);
 	});
 
-	it('builds the assets at the tag even when a check or test fails, and releases them only after build succeeds', () => {
+	it('builds the assets, both overview PDFs among them, at the tag even when a check or test fails, and releases them only after build succeeds', () => {
 		for (const id of ['check', 'lint', 'unit', 'e2e', 'lighthouse'])
 			expect(step('build', id), id).toMatch(/continue-on-error: true/);
 		expect(step('build', 'metrics.json')).toMatch(/node scripts\/build-metrics.ts reports > assets\/metrics.json/);
 		expect(step('build', 'lighthouse.json')).toMatch(/--out assets\/lighthouse.json/);
 		expect(step('build', 'sbom.cdx.json')).toMatch(/mv "\$RUNNER_TEMP\/sbom.cdx.json" assets\/sbom.cdx.json/);
 		expect(step('build', 'The overview PDF')).toMatch(/--out "assets\/my-svelte-app-overview-\$TAG.pdf"/);
+		// the shared overview of jan-ru/control-tower beside it, pinned by commit, into the same assets
+		expect(step('build', 'The shared release overview')).toMatch(
+			/uses: jan-ru\/control-tower\/overview@[0-9a-f]{40} [\s\S]*preview: \$\{\{ env.TAG == '' \}\}/
+		);
+		expect(step('build', 'Attach the shared release overview')).toMatch(
+			/assets\/my-svelte-app-release-overview-\$\{TAG:-preview\}.pdf/
+		);
 		expect(job('build')).toMatch(/name: release-assets\n\s+path: assets\//);
 		const release = job('release');
 		expect(release).toMatch(/needs: \[plan, build\]/);
@@ -92,7 +99,8 @@ describe('release-assets.yml', { timeout: 60_000 }, () => {
 		const check = run.indexOf(`jq -e '.bomFormat == "CycloneDX" and (.components | length) > 0'`);
 		expect(check).toBeGreaterThan(-1);
 		expect(check).toBeLessThan(run.indexOf('mv "$RUNNER_TEMP/sbom.cdx.json" assets/sbom.cdx.json'));
-		// the PDF and the upload do not depend on it
+		// the PDFs and the upload do not depend on it: the shared overview takes it only when it was written
 		expect(step('build', 'The overview PDF')).not.toMatch(/sbom/);
+		expect(script(step('build', 'shared'))).toMatch(/if \[ -f assets\/sbom.cdx.json \]; then echo "sbom=/);
 	});
 });
