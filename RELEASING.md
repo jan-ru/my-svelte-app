@@ -19,6 +19,8 @@ git log "$prev"..HEAD --oneline
 
 Read [docs/overview.md](docs/overview.md) against what changed. It holds only the curated parts of the PDF: §1, the opening paragraph of each page, the history from before the first release and the roadmap's *Later*. When a new ADR is accepted, give it a theme in `ADR_THEMES` (`src/lib/overview/adr.ts`); `pnpm test` fails until it has one. Give every open issue and every PR merged since the last tag a `lane:*` label (a PR also takes the lane of a labelled issue it closes); one without shows under *Unsorted* and the build warns.
 
+Read [docs/overview.toml](docs/overview.toml) too: it curates the shared release overview of jan-ru/control-tower that the release carries beside this one (`my-svelte-app-release-overview-<tag>.pdf`). It repeats the history, the lanes, the *Later* items and the ADR themes: a new accepted ADR also goes into one of its `[[themes]]`.
+
 ### 3. PR it
 
 Commit on a branch named `release/YYYY.0M.0D`, open a PR and merge it once CI is green. The PR runs `release-assets.yml`, which builds a preview of the PDF (quality "not measured") as the `release-assets` artifact: read it before merging. `main` requires a PR and a passing `test` check on a branch that is up to date with `main`.

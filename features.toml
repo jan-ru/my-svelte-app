@@ -142,7 +142,7 @@ name = "Releases: the overview PDF, release notes, metrics and Lighthouse"
 code = [
   "src/lib/overview/**", "scripts/build-overview.ts", "scripts/release-notes.ts", "scripts/build-metrics.ts",
   "scripts/release-lighthouse.ts", "scripts/lighthouse-report.ts", "src/lib/metrics*.ts", "src/lib/lighthouse*.ts",
-  "lighthouserc.json", ".github/workflows/release-assets.yml",
+  "lighthouserc.json", ".github/workflows/release-assets.yml", "docs/overview.toml",
 ]
 
 [[feature]]

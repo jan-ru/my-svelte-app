@@ -16,6 +16,9 @@ name: Release assets (deploy)
 # that tag, which is also how to roll back. A tag cut before this workflow existed cannot be rebuilt: its checkout
 # has no build-overview.ts.
 #
+# Beside its own overview, `build` prints jan-ru/control-tower's shared release overview, curated in docs/overview.toml
+# (control-tower ADR-0040; ADR-0042 keeps the own one): a release carries both PDFs, and a pull request previews both.
+#
 # `scorecard` runs OpenSSF Scorecard against the repository (no checkout) and `build` adds its result to metrics.json.
 # `build` also counts the secrets gitleaks finds in the tag's files, as security.secrets_found, and writes the tag's
 # CycloneDX SBOM, sbom.cdx.json, for jan-ru/control-tower's advisory lookup (its ADR-0008).
@@ -30,6 +33,7 @@ on:
     paths:
       - CHANGELOG.md
       - docs/overview.md
+      - docs/overview.toml
       - docs/adr/**
       - docs/quality/README.md
       - src/lib/overview/**
@@ -301,6 +305,23 @@ jobs:
           else
             node scripts/build-overview.ts --out assets/my-svelte-app-overview-preview.pdf
           fi
+      # The shared release overview (jan-ru/control-tower ADR-0040), beside the own one above (its ADR-0042), from
+      # docs/overview.toml. At the tag with metrics.json and the SBOM when they were written; on a pull request, a preview.
+      - name: The shared overview's inputs
+        id: shared
+        run: |
+          if [ -n "$TAG" ] && [ -f assets/metrics.json ]; then echo "metrics=assets/metrics.json" >> "$GITHUB_OUTPUT"; fi
+          if [ -f assets/sbom.cdx.json ]; then echo "sbom=assets/sbom.cdx.json" >> "$GITHUB_OUTPUT"; fi
+      - name: The shared release overview
+        uses: jan-ru/control-tower/overview@58095211223f1019190ea11d4b3f96ec66e74237 # main, 2026-12-18
+        with:
+          tag: ${{ env.TAG }}
+          preview: ${{ env.TAG == '' }}
+          out: ${{ runner.temp }}/release-overview
+          metrics: ${{ steps.shared.outputs.metrics }}
+          sbom: ${{ steps.shared.outputs.sbom }}
+      - name: Attach the shared release overview
+        run: cp "$RUNNER_TEMP/release-overview/overview-release.pdf" "assets/my-svelte-app-release-overview-${TAG:-preview}.pdf"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-assets
