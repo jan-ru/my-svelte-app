@@ -179,7 +179,10 @@ Only the fetch and its failures; the workbook's contents and the comparison are 
 - `pnpm run check:data` fetches the real NYU files; it is outside the unit tests.
 - `pnpm run check:sources` (`providers/providers.live.ts`) calls the real FMP, Yahoo and Eulerpool with each model's fetcher
   and sorts each result with `checkModel` (`providers/contract.ts`); `check-sources.yml` runs it every Monday at 06:00 UTC.
-  A source whose key is not set is skipped.
+  A source whose key is not set is skipped. `RECORD_FIXTURES=1 pnpm run check:sources` also writes
+  `providers/fixtures/<provider>/<model>.json` for each model that came back `ok`: its structure with the data removed
+  (every number 1, every text `x`, a list cut to two items), because the repository is public and the data is the
+  providers'. `fixtures.test.ts` runs each through the model's check.
 
 ## Out of scope
 
@@ -339,3 +342,9 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - The check writes only the source, the model and the outcome (to the job summary and the test names): never a key, a
   URL, upstream text or a response.
   `src/lib/server/providers/providers.live.ts::live source contracts::every configured source returns every model in its shape`
+- A recorded fixture has the structure of its model and none of the provider's data, and every model a provider serves
+  has one (Eulerpool's are still to record).
+  `src/lib/server/providers/fixture.test.ts::scrub::keeps the structure and removes the data`
+  `src/lib/server/providers/fixture.test.ts::scrub::keeps the field names of a statement: its lines, and the keys of its values`
+  `src/lib/server/providers/fixtures.test.ts::the recorded fixtures::every recorded model has a fixture in its shape that holds no data`
+  `src/lib/server/providers/fixtures.test.ts::the recorded fixtures::no fixture is left over for a model its provider no longer serves`

@@ -1,0 +1,80 @@
+{
+	"lines": [
+		"revenueLow",
+		"revenueHigh",
+		"revenueAvg",
+		"ebitdaLow",
+		"ebitdaHigh",
+		"ebitdaAvg",
+		"ebitLow",
+		"ebitHigh",
+		"ebitAvg",
+		"netIncomeLow",
+		"netIncomeHigh",
+		"netIncomeAvg",
+		"sgaExpenseLow",
+		"sgaExpenseHigh",
+		"sgaExpenseAvg",
+		"epsAvg",
+		"epsHigh",
+		"epsLow",
+		"numAnalystsRevenue",
+		"numAnalystsEps"
+	],
+	"years": [
+		{
+			"fiscalYear": "x",
+			"date": "2000-01-01",
+			"currency": null,
+			"values": {
+				"revenueLow": 1,
+				"revenueHigh": 1,
+				"revenueAvg": 1,
+				"ebitdaLow": 1,
+				"ebitdaHigh": 1,
+				"ebitdaAvg": 1,
+				"ebitLow": 1,
+				"ebitHigh": 1,
+				"ebitAvg": 1,
+				"netIncomeLow": 1,
+				"netIncomeHigh": 1,
+				"netIncomeAvg": 1,
+				"sgaExpenseLow": 1,
+				"sgaExpenseHigh": 1,
+				"sgaExpenseAvg": 1,
+				"epsAvg": 1,
+				"epsHigh": 1,
+				"epsLow": 1,
+				"numAnalystsRevenue": 1,
+				"numAnalystsEps": 1
+			}
+		},
+		{
+			"fiscalYear": "x",
+			"date": "2000-01-01",
+			"currency": null,
+			"values": {
+				"revenueLow": 1,
+				"revenueHigh": 1,
+				"revenueAvg": 1,
+				"ebitdaLow": 1,
+				"ebitdaHigh": 1,
+				"ebitdaAvg": 1,
+				"ebitLow": 1,
+				"ebitHigh": 1,
+				"ebitAvg": 1,
+				"netIncomeLow": 1,
+				"netIncomeHigh": 1,
+				"netIncomeAvg": 1,
+				"sgaExpenseLow": 1,
+				"sgaExpenseHigh": 1,
+				"sgaExpenseAvg": 1,
+				"epsAvg": 1,
+				"epsHigh": 1,
+				"epsLow": 1,
+				"numAnalystsRevenue": 1,
+				"numAnalystsEps": 1
+			}
+		}
+	]
+}

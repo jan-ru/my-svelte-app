@@ -1,0 +1,29 @@
+{
+	"lines": ["epsActual", "epsEstimated", "revenueActual", "revenueEstimated"],
+	"years": [
+		{
+			"fiscalYear": "2000-01-01",
+			"date": "2000-01-01",
+			"currency": null,
+			"values": {
+				"epsActual": null,
+				"epsEstimated": 1,
+				"revenueActual": null,
+				"revenueEstimated": 1,
+				"lastUpdated": null
+			}
+		},
+		{
+			"fiscalYear": "2000-01-01",
+			"date": "2000-01-01",
+			"currency": null,
+			"values": {
+				"epsActual": 1,
+				"epsEstimated": 1,
+				"revenueActual": 1,
+				"revenueEstimated": 1,
+				"lastUpdated": null
+			}
+		}
+	]
+}
