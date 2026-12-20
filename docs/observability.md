@@ -34,6 +34,23 @@ A test reads the file (`src/lib/probe/config.test.ts`), so a broken setting fail
 - GitHub disables a schedule after 60 days without activity in the repository; re-enable it under Actions.
 - Pages behind the login are not probed: that would need a test account's session as a secret.
 
+## Source contract check
+
+`.github/workflows/check-sources.yml` runs every Monday at 06:00 UTC (and by hand: Actions → Source contract check → Run workflow), and `pnpm run check:sources` runs it locally. For FMP, Yahoo Finance and Eulerpool it calls each model's fetcher (`src/lib/server/providers/`) for AAPL and checks the answer against the model's shape (`MODEL_CHECKS`). It sorts each answer (`contract.ts`):
+
+| Outcome | Means | Run |
+|---|---|---|
+| `ok` | The expected shape, with rows where a company must have them | passes |
+| `drift` | A shape the parser refuses, an empty statement or price list, or "Unexpected response" | **fails** |
+| `credentials` | The provider rejected the key | **fails** |
+| `unavailable` | A rate limit, a plan without the model, a timeout or a 5xx | passes, listed in the job summary |
+
+A failed run emails the owner. The job summary lists every model's outcome; it and the test names carry only the source, the model and the outcome, never a key, URL, upstream text or response. A source whose key is not set is skipped, so a missing secret passes silently: check the summary.
+
+Secrets: add `FMP_API_KEY` and `EULERPOOL_API_KEY` as GitHub Actions secrets (Settings → Secrets and variables → Actions), with the same values as in Vercel. Yahoo needs none.
+
+When it fails: `drift` means the provider changed a response. Run `pnpm run check:sources` with the keys to see which model, fix the parser in `fmp.ts`, `fmp-info.ts`, `yahoo-parse.ts` or `eulerpool-parse.ts`, and add a test with the new shape. `credentials` means the key was revoked or rotated: update the secret and the Vercel variable. The same model `unavailable` for several weeks is a plan change: check the provider's plan.
+
 ## When an alert arrives
 
 The email says the *Production probe* run failed.

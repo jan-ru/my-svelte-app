@@ -35,9 +35,12 @@ The dev server runs at <http://localhost:5173>.
 | `pnpm run build:tokens`                        | Regenerate the Horizon CSS from design-tokens (see `docs/horizon-tokens.md`)      |
 | `pnpm run build:gdp`                           | Regenerate `gdp.json` and `macro.json` from the World Bank (see `docs/size.md`)   |
 | `pnpm run check:data`                          | Fetch the real NYU files and confirm every multiple still resolves                |
+| `pnpm run check:sources`                       | Call the real FMP, Yahoo and Eulerpool and check each model's shape               |
 | `pnpm run docs`                                | Build the TypeDoc reference of `src/lib` into `docs/api` (git-ignored)            |
 
 `pnpm run check:data` also runs monthly in GitHub Actions (`.github/workflows/check-data.yml`); a failed run emails the repo owner. Run it by hand after NYU publishes new data (each January). If NYU renames a column, update the matching entry in `src/lib/catalog.ts`.
+
+`pnpm run check:sources` calls the real FMP, Yahoo and Eulerpool and checks each model's answer; it needs `FMP_API_KEY` and `EULERPOOL_API_KEY` in the environment (a source without its key is skipped) and also runs weekly in GitHub Actions (`check-sources.yml`). See [observability.md](observability.md#source-contract-check).
 
 ## Project structure
 

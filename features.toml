@@ -69,7 +69,7 @@ spec = "docs/specs/data-sources.md"
 name = "FMP, Yahoo, Eulerpool and NYU fetchers, behind the Effect and source boundaries"
 code = [
   "src/lib/server/fmp*.ts", "src/lib/server/fmp-info*.ts", "src/lib/server/yahoo*.ts", "src/lib/server/yahoo-parse*.ts", "src/lib/server/eulerpool*.ts", "src/lib/server/eulerpool-parse*.ts", "src/lib/server/http*.ts", "src/lib/server/coerce*.ts", "src/lib/server/source-call*.ts", "src/lib/server/source-error*.ts", "src/lib/server/cache*.ts", "src/lib/server/insight*.ts",
-  "src/lib/server/effect-boundary.test.ts", "src/lib/server/source-boundary.test.ts", "src/lib/server/nyu-effect.test.ts", "src/lib/server/providers/**",
+  "src/lib/server/effect-boundary.test.ts", "src/lib/server/source-boundary.test.ts", "src/lib/server/nyu-effect.test.ts", "src/lib/server/providers/**", ".github/workflows/check-sources.yml",
   "src/lib/yahoo*.ts", "src/lib/safe-url*.ts", "src/lib/insight*.ts",
 ]
 

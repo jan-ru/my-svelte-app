@@ -1,6 +1,6 @@
 # Workflows
 
-What runs automatically, grouped by the stage it belongs to. Each GitHub workflow carries its stage in its name: **CI (merge gate)**, **API docs (deploy)**, **Release assets (deploy)**, **NYU data check (scheduled)** and **Production probe (scheduled)**. This page is read from `.github/workflows/`, `.github/dependabot.yml`, `vercel.json` and the repository rulesets; Vercel's dashboard settings are not covered.
+What runs automatically, grouped by the stage it belongs to. Each GitHub workflow carries its stage in its name: **CI (merge gate)**, **API docs (deploy)**, **Release assets (deploy)**, **NYU data check (scheduled)**, **Source contract check (scheduled)** and **Production probe (scheduled)**. This page is read from `.github/workflows/`, `.github/dependabot.yml`, `vercel.json` and the repository rulesets; Vercel's dashboard settings are not covered.
 
 ## The four stages
 
@@ -17,6 +17,7 @@ What runs automatically, grouped by the stage it belongs to. Each GitHub workflo
 | | Overview PDF preview | `release-assets.yml`, `build` job | PR that touches the overview's inputs | No |
 | | `metrics.json` for jan-ru/control-tower | `ci.yml`, `metrics` job | Every push to `main`, after `test` and `lighthouse` | n/a |
 | **Scheduled** (runs on a clock, not on a change) | NYU data check | `check-data.yml` | Monthly on the 1st at 06:00 UTC, or by hand | n/a |
+| | Source contract check: each model of FMP, Yahoo and Eulerpool is fetched live and checked against its shape; a changed response or a rejected key fails the run ([observability.md](observability.md#source-contract-check)) | `check-sources.yml` | Weekly on Monday at 06:00 UTC, or by hand | n/a |
 | | SheetJS check: a newer release or an advisory opens an issue ([quality](quality/README.md#what-to-watch)) | `check-sheetjs.yml` | Monthly on the 1st at 06:30 UTC, or by hand | n/a |
 | | Production probe: the pages in `probe.config.json`, status and response time; a lasting failure fails the run ([observability.md](observability.md)) | `probe.yml` | Daily at 07:00 UTC, or by hand | n/a |
 | | Dependency updates (npm and GitHub Actions) | `dependabot.yml` | 1st and 15th, 05:00 UTC; security updates independently | n/a |
