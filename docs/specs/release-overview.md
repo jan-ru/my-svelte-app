@@ -2,18 +2,19 @@
 
 `.github/workflows/release-assets.yml`, `scripts/build-overview.ts`, `scripts/release-notes.ts`, `scripts/build-metrics.ts`,
 `scripts/lighthouse-report.ts`, `scripts/release-lighthouse.ts`, `src/lib/overview/`, `src/lib/metrics.ts`,
-`src/lib/lighthouse.ts`, `lighthouserc.json`
+`src/lib/lighthouse.ts`, `lighthouserc.json`, `docs/overview.toml`
 
 Decision records: none of its own. jan-ru/.github ADR-0001 (releases from one shared workflow) and ADR-0002 (shared
 Scorecard and gitleaks actions); jan-ru/control-tower ADR-0003 (the `metrics.json` schema), ADR-0005 and ADR-0009
-(Scorecard), ADR-0008 (SBOM) and ADR-0011 (secrets). ADR-018 gives the probe a theme in `ADR_THEMES`.
+(Scorecard), ADR-0008 (SBOM) and ADR-0011 (secrets); ADR-0040 (one shared release overview) and ADR-0042 (an own
+overview may stay beside it). ADR-018 gives the probe a theme in `ADR_THEMES`.
 
 The probe that feeds `extra.production_*` is in [probe](probe.md).
 
 ## Goal
 
 A release tag produces everything a release carries, with no manual step after the push: the full GitHub release with
-its notes, an A4 overview PDF, `metrics.json` for jan-ru/control-tower, `lighthouse.json`, `sbom.cdx.json`, and then
+its notes, two A4 overview PDFs (this repository's own and jan-ru/control-tower's shared one), `metrics.json` for jan-ru/control-tower, `lighthouse.json`, `sbom.cdx.json`, and then
 the production deploy and the API reference. The checks run at the tag, and a red check shows in the figures instead of
 stopping the assets. How to cut a release by hand is in `RELEASING.md`; which workflows run when is in
 `docs/workflows.md`.
@@ -30,6 +31,7 @@ stopping the assets. How to cut a release by hand is in `RELEASING.md`; which wo
 | Not measured | A field that was not measured is left out of `metrics.json`, never written as 0 or null (control-tower's rule). The PDF says "not measured". |
 | PDF engine | HTML from `src/lib/overview/`, printed by Playwright's Chromium. Mermaid is drawn from `node_modules`, no CDN. |
 | Curated or generated | Prose is curated in `docs/overview.md` and found by heading; everything else is generated from files, git and `gh`. |
+| Two overviews | This repository's own PDF (`build-overview.ts`, from `docs/overview.md`) stays, as it shows more: the diagrams, merged PRs by lane, judged figures, Lighthouse per page, the probe and the health table. Beside it, control-tower's shared release overview, the same in every repository, from `docs/overview.toml` (control-tower ADR-0040 and ADR-0042). |
 | Lighthouse | Measured and compared, never a gate. A release's `lighthouse.json` is what the next one is compared with. |
 | SBOM | The CycloneDX file of the tag's lockfile, attached for control-tower's OSV lookup. A failure leaves it out. |
 
@@ -51,11 +53,24 @@ grouped per tag and never cancels.
 `build` runs, in order: the gitleaks count (tag only), Node 24 with Corepack and `pnpm install --frozen-lockfile`,
 Playwright's Chromium, then at a tag `pnpm run check`, `pnpm run lint`, `pnpm run test:coverage` (Vitest JSON report),
 `pnpm run build` and `pnpm run test:e2e` (Playwright JSON report), `lhci collect`, the probe summary, `metrics.json`,
-`lighthouse.json`, `sbom.cdx.json`, the Scorecard and secrets additions to `metrics.json`, and the PDF. Everything
+`lighthouse.json`, `sbom.cdx.json`, the Scorecard and secrets additions to `metrics.json`, the PDF, and the shared
+overview (below). Everything
 ends in `assets/`, uploaded as the artifact `release-assets` for 14 days.
 
 On a pull request there is no tag: none of the measuring steps runs, and `build-overview.ts` builds
 `my-svelte-app-overview-preview.pdf` from `HEAD`. A release PR shows its PDF this way before the tag.
+
+### The shared release overview
+
+After the own PDF, `build` runs jan-ru/control-tower's `overview` action, pinned by commit, with
+`docs/overview.toml` as its curation: at a tag, with `metrics.json` and the SBOM when they were written; on a pull
+request, as a preview (`preview: true`). The PDF is copied into `assets/` as
+`my-svelte-app-release-overview-<tag>.pdf` (or `-preview.pdf`). Its pages, and what it reads, are control-tower's
+spec (`docs/specs/release-overview.md` there). A failure of the action fails `build`, so the release waits for it, as
+it does for the own PDF.
+
+`docs/overview.toml` repeats some of `docs/overview.md`: the history before the first release, the lanes and the
+*Later* items, and the ADR themes of `ADR_THEMES`. A change to one is made in the other.
 
 A manual run uses the tag's own scripts and lockfile. A tag from before the workflow existed has no
 `build-overview.ts`, so it cannot be rebuilt. A tag that has a release is never moved; an unreleased bad tag is deleted
@@ -319,9 +334,10 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
 - A tag push publishes, a pull request builds a preview only, a manual run publishes only with `dry_run` off, and a tag
   that is not `YYYY.0M.0D` fails.
   `src/lib/overview/release-workflow.test.ts::release-assets.yml::publishes a tag push, previews a pull request, publishes a manual run only with dry_run off, and fails a tag that is not YYYY.0M.0D`
-- The workflow builds the PDF, `metrics.json`, `lighthouse.json` and `sbom.cdx.json` at the tag even when a check or
-  test is red, and the shared `release` workflow attaches them to a full release only after `build` succeeds.
-  `src/lib/overview/release-workflow.test.ts::release-assets.yml::builds the assets at the tag even when a check or test fails, and releases them only after build succeeds`
+- The workflow builds both overview PDFs (its own and control-tower's shared one, pinned by commit, a preview on a pull
+  request), `metrics.json`, `lighthouse.json` and `sbom.cdx.json` at the tag even when a check or test is red, and
+  the shared `release` workflow attaches them to a full release only after `build` succeeds.
+  `src/lib/overview/release-workflow.test.ts::release-assets.yml::builds the assets, both overview PDFs among them, at the tag even when a check or test fails, and releases them only after build succeeds`
 - The SBOM covers every dependency, is kept only when it is a CycloneDX document with components, and a failure leaves
   it out without stopping the release.
   `src/lib/overview/release-workflow.test.ts::release-assets.yml::keeps the SBOM of every dependency only when it is a CycloneDX document with components, and goes on without it`

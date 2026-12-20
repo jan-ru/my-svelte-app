@@ -1,0 +1,115 @@
+# The curation of the shared release overview, `my-svelte-app-release-overview-<tag>.pdf`, which
+# jan-ru/control-tower's overview action builds at each release (its ADR-0040; the schema is its
+# docs/specs/release-overview.md). This repository's own, fuller overview, `my-svelte-app-overview-<tag>.pdf`, is
+# built beside it by scripts/build-overview.ts from docs/overview.md (control-tower ADR-0042). Keep the two in step:
+# the history, the lanes and the Later items are in both.
+
+[project]
+name = "my-svelte-app"
+summary = "A SvelteKit app comparing valuation multiples from the NYU Stern (Damodaran) industry datasets: public multiples pages and a private valuation tool."
+
+[[audiences]]
+id = "release"
+title = "my-svelte-app release overview"
+reader = "For the maintainer and the readers of a release: what the app is, where it sits in the system and what it has decided."
+
+[intros]
+decisions = "Four ideas recur: effects at the edge, the URL as the state, cheap in public and private where it costs, and refuse rather than mix."
+releases = "In under three weeks a starter app became a comparison tool with a private valuation page, on a design system; the releases since are weekly at most."
+quality = "Types, lint, formatting, the TypeScript-only rule, the coverage floor and the dependency audit all fail CI; Lighthouse and the live NYU check run but do not block a merge. Lighthouse per page, the production probe and the health table are in my-svelte-app-overview-<tag>.pdf."
+roadmap = "Open issues by their `lane:*` label. *Later* items are ideas, not commitments."
+
+# The themes of docs/overview.md's decisions page (src/lib/overview/adr.ts, ADR_THEMES), in its order.
+[[themes]]
+title = "Data"
+adrs = [1, 5, 6]
+
+[[themes]]
+title = "Pages"
+adrs = [2]
+
+[[themes]]
+title = "Access"
+adrs = [3, 4, 14, 15]
+
+[[themes]]
+title = "Valuation"
+adrs = [8, 17]
+
+[[themes]]
+title = "Code"
+adrs = [7, 9, 13, 16, 19, 20]
+
+[[themes]]
+title = "Delivery"
+adrs = [11, 18]
+
+# The lanes of src/lib/overview/roadmap.ts (LANES), in its order.
+[[lanes]]
+title = "Valuation"
+labels = ["lane:valuation"]
+
+[[lanes]]
+title = "Financials"
+labels = ["lane:financials"]
+
+[[lanes]]
+title = "Reference pages"
+labels = ["lane:reference"]
+
+[[lanes]]
+title = "Design system"
+labels = ["lane:design-system"]
+
+[[lanes]]
+title = "Releases"
+labels = ["lane:releases"]
+
+[[later]]
+title = "DCF valuation as its own page"
+lane = "Valuation"
+
+# Before the first release, 2026.11.12 (docs/overview.md §3).
+[[history]]
+date = "2024-11 to 2026-07"
+text = "Starter SvelteKit app; dependency updates only"
+
+[[history]]
+date = "2026-10-24"
+text = "Rebuilt on SvelteKit 3: the multiples home page, NYU workbooks read live, CI"
+
+[[history]]
+date = "2026-10-25"
+text = "Find industry and Companies pages; TypeScript only; security headers; the password-protected Financials page"
+
+[[history]]
+date = "2026-10-26 to 27"
+text = "Financials tabs, TTM, profile, news, prices; Yahoo as a second source; the design system; the public static site"
+
+[[history]]
+date = "2026-10-28"
+text = "Countries and Industries pages; Node LTS pin; the Explore menu and footer"
+
+[[history]]
+date = "2026-10-30"
+text = "Ratios, Estimates, Earnings and Peers tabs; one loader registry and one component per view; TypeDoc"
+
+[[history]]
+date = "2026-10-31"
+text = "The valuation page, its football-field chart and the private company template"
+
+[[history]]
+date = "2026-11-01"
+text = "The six-point TypeScript review; lint and Prettier in CI; the second review round; one login page; inflation and real growth on Countries"
+
+[[history]]
+date = "2026-11-02 to 04"
+text = "The design at a glance as diagrams; one shared source-failure message; Dependabot updates"
+
+[[history]]
+date = "2026-11-08"
+text = "Eulerpool as a third source, with its fair value and quality score and the Supply chain tab"
+
+[[history]]
+date = "2026-11-11"
+text = "The Horizon design system: tokens, grid, focus and shell, and shared components; the About and Company side menus; the condensed balance sheet; refactors; AGENTS.md"

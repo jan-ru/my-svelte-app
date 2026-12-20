@@ -4,6 +4,29 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+## [2026.12.18] — 2026-12-18
+
+16 merged PRs (#260 to #281). The through-line is **written down and shared**: every feature has a spec that cites its tests, formatting, tokens and the release overview now come from shared sources, and CI refuses dependencies nobody uses.
+
+### Financials
+
+- FMP's own plan message no longer reaches visitors (#272, closes #264): a plan failure reads "<source> does not provide this for <symbol> on your plan", for FMP, Yahoo and Eulerpool alike.
+
+### Design system
+
+- **The Horizon tokens come from jan-ru/design-tokens** v0.1.1, pinned by git tag, instead of a copy in `design/horizon/` (#278, #279; ADR-020). finance-tools' TUIs take their theme from the same release, so the two can no longer drift.
+
+### Releases
+
+- **A second overview PDF**: each release also carries jan-ru/control-tower's shared release overview, `my-svelte-app-release-overview-<tag>.pdf`, curated in `docs/overview.toml`, beside this repository's own overview, which stays (#281; control-tower ADR-0040 and ADR-0042). A pull request previews both.
+
+### Development and operations
+
+- **Specs for every feature**, written after the fact, in `docs/specs/<feature>.md`; 50 of the 51 statements that had no test now cite one (#261, #266, #268, closes #265). Stale docs were brought in line with the code (#262, #267), and the Node pin rule shortened (#260).
+- **Biome formats the repository** instead of Prettier, Svelte files included (#276, #277, closes #275; ADR-019). `git blame` skips the one-time reformat.
+- **CI fails on unused or undeclared dependencies** with knip (#280, closes #273).
+- The feature registry check runs as control-tower's released action (#274). Dependency updates: the shared release workflow and Vite (#269, #270).
+
 ## [2026.12.09] — 2026-12-09
 
 4 merged PRs (#255 to #258). The through-line is **finding your way and keeping watch**: the open client gets its own place in the top bar and a menu on every page, production is probed every day, and every file in the repository now belongs to a feature.
