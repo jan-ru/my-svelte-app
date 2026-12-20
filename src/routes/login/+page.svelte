@@ -11,13 +11,15 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<main>
-	<h1>Log in</h1>
-	<LoginForm configured={data.configured} from={data.from} error={data.error} />
+<main class="grid-page">
+	<div class="form">
+		<h1>Log in</h1>
+		<LoginForm configured={data.configured} from={data.from} error={data.error} />
+	</div>
 </main>
 
 <style>
-	main {
+	.form {
 		max-width: 32rem;
 	}
 </style>

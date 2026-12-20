@@ -23,7 +23,7 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<main>
+<main class="grid-page">
 	<h1>Settings</h1>
 	<p class="intro">
 		Choose which pages each person may use. Administrators always have every page. Saving here changes nothing yet:
@@ -110,9 +110,7 @@
 
 <style>
 	main {
-		max-width: 84rem;
-		margin: 0 auto;
-		padding: var(--space-4) var(--space-4) var(--space-8);
+		padding-block: var(--space-4) var(--space-8);
 		line-height: var(--leading-normal);
 	}
 	h1 {
