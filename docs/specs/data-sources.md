@@ -177,6 +177,9 @@ Only the fetch and its failures; the workbook's contents and the comparison are 
 - `effect-boundary.test.ts` and `source-boundary.test.ts` are the two boundary tests. `providers.test.ts` is the
   registration test.
 - `pnpm run check:data` fetches the real NYU files; it is outside the unit tests.
+- `pnpm run check:sources` (`providers/providers.live.ts`) calls the real FMP, Yahoo and Eulerpool with each model's fetcher
+  and sorts each result with `checkModel` (`providers/contract.ts`); `check-sources.yml` runs it every Monday at 06:00 UTC.
+  A source whose key is not set is skipped.
 
 ## Out of scope
 
@@ -323,3 +326,16 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/server/source-error.test.ts::sourceFailureMessage::never shows the message of a plan failure (#264)`
 - Caches are in memory per server instance, so each instance fetches again.
   `src/lib/server/cache.test.ts::cached::keeps its entries in the memory of one instance, so a fresh module load fetches again`
+- A scheduled contract check sorts each live result as `ok`, `drift` (a shape the model's check refuses, an empty
+  statement or price list, a parser's "Unexpected response", or any error that is not a `SourceError`), `credentials`
+  (a rejected key) or `unavailable` (a rate limit, a plan without the model, a timeout or a 5xx). `drift` and
+  `credentials` fail the run; `unavailable` is listed in the job summary and does not.
+  `src/lib/server/providers/contract.test.ts::outcomeOfValue::calls a value in another shape drift`
+  `src/lib/server/providers/contract.test.ts::outcomeOfValue::calls an empty statement or price list drift, since a well-known company has rows`
+  `src/lib/server/providers/contract.test.ts::outcomeOfError::sorts each kind of SourceError`
+  `src/lib/server/providers/contract.test.ts::outcomeOfError::calls a parser's own unexpected-response error drift`
+  `src/lib/server/providers/contract.test.ts::outcomeOfError::calls anything that is not a SourceError drift`
+  `src/lib/server/providers/contract.test.ts::checkModel::returns the outcome of a value or of a thrown error and never throws`
+- The check writes only the source, the model and the outcome (to the job summary and the test names): never a key, a
+  URL, upstream text or a response.
+  `src/lib/server/providers/providers.live.ts::live source contracts::every configured source returns every model in its shape`

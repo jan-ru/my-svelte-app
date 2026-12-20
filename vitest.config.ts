@@ -14,6 +14,7 @@ export default defineConfig({
 			exclude: [
 				'src/**/*.test.ts',
 				'src/lib/server/nyu.live.ts',
+				'src/lib/server/providers/providers.live.ts',
 				'src/lib/server/testing/**',
 				'src/lib/client/testing/**'
 			],
