@@ -1,7 +1,9 @@
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { PROVIDERS, type Model, type Source } from '../../source';
 import { checkModel, type Outcome } from './contract';
+import { scrub } from './fixture';
 import { BINDINGS } from './registry';
 
 // Calls the real FMP, Yahoo and Eulerpool with each model's fetcher and checks the result against the model's shape
@@ -24,6 +26,13 @@ const callOf = (source: Source, model: Model): Call => {
 		: (symbol, apiKey) => fetcher(symbol, apiKey);
 };
 
+/** Writes the structure of a live result, without its data, as the fixture of a provider's model (fixture.ts). */
+const record = (provider: string, model: Model, value: unknown): void => {
+	const dir = fileURLToPath(new URL(`./fixtures/${provider}/`, import.meta.url));
+	mkdirSync(dir, { recursive: true });
+	writeFileSync(`${dir}${model}.json`, `${JSON.stringify(scrub(value), null, '\t')}\n`);
+};
+
 const summary = (lines: readonly string[]): void => {
 	const file = process.env.GITHUB_STEP_SUMMARY;
 	if (file !== undefined && lines.length > 0) appendFileSync(file, `${lines.join('\n')}\n`);
@@ -40,7 +49,10 @@ describe('live source contracts', () => {
 			}
 			const outcomes: [Model, Outcome][] = [];
 			for (const model of provider.models) {
-				outcomes.push([model, await checkModel(model, () => callOf(provider.id, model)(SYMBOL, apiKey))]);
+				let value: unknown;
+				const outcome = await checkModel(model, async () => (value = await callOf(provider.id, model)(SYMBOL, apiKey)));
+				if (outcome === 'ok' && process.env.RECORD_FIXTURES === '1') record(provider.id, model, value);
+				outcomes.push([model, outcome]);
 			}
 			const unavailable = outcomes.filter(([, o]) => o === 'unavailable').map(([m]) => m);
 			summary([
