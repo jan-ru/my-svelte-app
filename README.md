@@ -25,7 +25,7 @@ Anonymous visitors see a cached default view of the public pages. Signing in wit
 
 ## Quick start
 
-Node.js 24.x (`nvm use` picks it from `.nvmrc`) and pnpm (`corepack enable` gives the version pinned in `packageManager`).
+Node.js 26.x (`nvm use` picks it from `.nvmrc`) and pnpm (`npm install --global corepack@0.37.0`, then `corepack enable`, gives the version pinned in `packageManager`).
 
 ```sh
 git clone https://github.com/jan-ru/my-svelte-app.git

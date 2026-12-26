@@ -96,7 +96,7 @@ check, not monitoring to the minute; and GitHub disables a schedule after 60 day
 
 - Runs on the cron `0 7 * * *` and by hand. One probe at a time (`concurrency: probe`, never cancelled). Timeout 10
   minutes; token `contents: read`; the checkout keeps no credentials.
-- Nothing is installed: it sets up Node 24 and runs `node scripts/probe.ts --out probe-result.json`.
+- Nothing is installed: it sets up Node 26 and runs `node scripts/probe.ts --out probe-result.json`.
 - When the file exists, it is uploaded as the artifact `probe-<run id>-<attempt>`, kept 90 days, even when the run
   failed: an incident is what the summary needs most.
 

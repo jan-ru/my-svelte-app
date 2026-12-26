@@ -4,6 +4,10 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+### Development and operations
+
+- Node 26, the current LTS line, instead of 24, in all four pinned places (ADR-009). The workflows install Corepack themselves, because Node no longer brings it.
+
 ## [2026.12.18] — 2026-12-18
 
 16 merged PRs (#260 to #281). The through-line is **written down and shared**: every feature has a spec that cites its tests, formatting, tokens and the release overview now come from shared sources, and CI refuses dependencies nobody uses.

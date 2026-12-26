@@ -169,10 +169,11 @@ jobs:
           scan: tree
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
-      # Corepack, bundled with Node 24, runs the pnpm that package.json's packageManager
+          node-version: 26
+      # Corepack, which Node no longer brings, runs the pnpm that package.json's packageManager
       # pins: no third-party setup action. setup-node's pnpm cache needs pnpm on PATH
       # before Corepack provides it, so it is not used.
+      - run: npm install --global --ignore-scripts corepack@0.37.0
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
@@ -370,7 +371,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
+      - run: npm install --global --ignore-scripts corepack@0.37.0
       - run: corepack enable
       - name: Deploy the tag to production
         env:

@@ -37,7 +37,7 @@
     "@sveltejs/adapter-vercel": "^7.0.1",
     "@sveltejs/kit": "^3.5.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.0.0",
     "@vitest/coverage-v8": "^5.0.5",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
@@ -68,7 +68,7 @@
   },
   "type": "module",
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   },
   "packageManager": "pnpm@10.28.0",
   "imports": {

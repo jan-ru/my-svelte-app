@@ -68,7 +68,7 @@ This is the I/O edge of the feature; the decisions stay in `sheetjs.ts`, which t
 ### The workflow (`check-sheetjs.yml`)
 
 - Runs on the 1st of each month at 06:30 UTC, and by hand (`workflow_dispatch`). Timeout 5 minutes.
-- Token: `contents: read`, and `issues: write` on the one job. Nothing is installed; Node 24 only.
+- Token: `contents: read`, and `issues: write` on the one job. Nothing is installed; Node 26 only.
 - When `needed` is `true`, a step searches open issues for one whose title equals the title exactly. If there is one it
   adds the report as a comment; otherwise it creates the issue with the label `lane:releases`. A month with nothing to
   do changes nothing.

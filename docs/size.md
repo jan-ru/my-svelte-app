@@ -32,7 +32,7 @@ The values span about five orders of magnitude (the United States' GDP is severa
 
 ## Rebuilding the GDP data
 
-`pnpm run build:gdp` (Node 24, needs network) writes `src/lib/data/gdp.json`. Rebuild it yearly, together with the other data. Never edit the JSON by hand.
+`pnpm run build:gdp` (Node 26, needs network) writes `src/lib/data/gdp.json`. Rebuild it yearly, together with the other data. Never edit the JSON by hand.
 
 The script makes two API calls:
 
