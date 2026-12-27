@@ -50,7 +50,7 @@ grouped per tag and never cancels.
 | `deploy` | after `release` | Vercel production deploy of the tag with `vercel@66.6.0`; one at a time (`vercel-production`). |
 | `api-docs` | after `release` | Calls `docs.yml` for the tag. |
 
-`build` runs, in order: the gitleaks count (tag only), Node 24 with Corepack and `pnpm install --frozen-lockfile`,
+`build` runs, in order: the gitleaks count (tag only), Node 26 with Corepack and `pnpm install --frozen-lockfile`,
 Playwright's Chromium, then at a tag `pnpm run check`, `pnpm run lint`, `pnpm run test:coverage` (Vitest JSON report),
 `pnpm run build` and `pnpm run test:e2e` (Playwright JSON report), `lhci collect`, the probe summary, `metrics.json`,
 `lighthouse.json`, `sbom.cdx.json`, the Scorecard and secrets additions to `metrics.json`, the PDF, and the shared

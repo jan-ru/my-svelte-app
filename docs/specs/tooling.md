@@ -18,13 +18,13 @@ required check (`test`) mean that static checks, unit tests and the browser smok
 
 | Question | Decision |
 |---|---|
-| Which languages | TypeScript only: `.ts` and Svelte `<script lang="ts">`. No `.js`, `.mjs`, `.cjs` or `.jsx`. Scripts run with `node scripts/<name>.ts` (Node 24 strips the types). |
+| Which languages | TypeScript only: `.ts` and Svelte `<script lang="ts">`. No `.js`, `.mjs`, `.cjs` or `.jsx`. Scripts run with `node scripts/<name>.ts` (Node 26 strips the types). |
 | How strict | `strict` and `noUncheckedIndexedAccess` in `tsconfig.json`; ESLint `strictTypeChecked`. Both must report 0 errors. |
 | Formatting | Biome only (`biome.json`); ESLint carries `eslint-config-prettier` and no style rules. |
 | Dependencies | knip (`knip.jsonc`, #273): a declared dependency nothing uses, or a used one not declared, fails `static`. Only dependencies are checked, not unused files or exports. |
 | Test runner | Vitest, offline, with a coverage floor on `src/lib`. |
 | Browser test | Playwright against the production build, not part of `pnpm test`. |
-| Node version | One LTS line (24), pinned in four places that a test keeps together. |
+| Node version | One LTS line (26), pinned in four places that a test keeps together. |
 | Required check | One job named `test`, which waits for `static`, `unit` and `e2e`. |
 | Production deploy | Only from a release tag; `vercel.json` turns off Vercel's deploys of `main`. |
 | Package manager | pnpm, as `packageManager` pins; CI runs it through Corepack. |
@@ -93,7 +93,7 @@ required check (`test`) mean that static checks, unit tests and the browser smok
   `features.py` on Python 3.14; `untested` in `features.toml` is the ratchet on untested statements) and
   `pnpm audit --prod --audit-level high`. The outcomes of `check` and `lint` are job outputs for `metrics.json`.
 - `unit`: `pnpm run test:coverage` with the default, `github-actions` and `json` reporters.
-- `e2e`: runs in `mcr.microsoft.com/playwright:v1.65.1-noble` as user 1001, sets up Node 24 over the image's Node,
+- `e2e`: runs in `mcr.microsoft.com/playwright:v1.65.1-noble` as user 1001, sets up Node 26 over the image's Node,
   builds, and runs `pnpm run test:e2e`. A failure uploads `playwright-report/` and `test-results/` for 7 days.
 - `test`: waits for the three (`if: always()`), prints their results and passes only if all three are `success`. The
   `Protect_main` ruleset requires this job name, so it is not renamed; the branch must also be up to date with `main`.
@@ -104,7 +104,7 @@ required check (`test`) mean that static checks, unit tests and the browser smok
 
 ## Node pin (`.nvmrc`, `package.json`, `src/lib/node-pin.test.ts`)
 
-- `engines.node` is `24.x`, `.nvmrc` is `24`, `@types/node` is `^24`, and every `node-version` in the workflows is 24.
+- `engines.node` is `26.x`, `.nvmrc` is `26`, `@types/node` is `^26`, and every `node-version` in the workflows is 26.
   Vercel reads `engines`.
 - `node-pin.test.ts` checks that the major is even, that the four places agree, and that `.github/dependabot.yml`
   ignores `semver-major` updates of `@types/node`.

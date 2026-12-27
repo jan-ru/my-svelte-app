@@ -4,7 +4,7 @@ Getting started, scripts, the project layout, the tech stack and the checks CI r
 
 ## Getting started
 
-Prerequisites: [Node.js](https://nodejs.org) 24.x (pinned in `package.json` under `engines`, and in `.nvmrc`, so `nvm use` picks it) and pnpm (`corepack enable` gives the version pinned in `packageManager` in `package.json`). The project stays on one Node LTS line; moving to the next one means changing `engines`, `.nvmrc`, the CI workflows and `@types/node` together (a test checks they agree).
+Prerequisites: [Node.js](https://nodejs.org) 26.x (pinned in `package.json` under `engines`, and in `.nvmrc`, so `nvm use` picks it) and pnpm (`npm install --global corepack@0.37.0`, then `corepack enable`, gives the version pinned in `packageManager` in `package.json`). The project stays on one Node LTS line; moving to the next one means changing `engines`, `.nvmrc`, the CI workflows and `@types/node` together (a test checks they agree).
 
 ```sh
 git clone https://github.com/jan-ru/my-svelte-app.git

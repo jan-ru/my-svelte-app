@@ -49,7 +49,7 @@ pnpm run test:e2e       # every page in Chromium, with and without JavaScript, a
                        # (locally, once: pnpm exec playwright install --with-deps chromium)
 ```
 
-A fourth job, `test`, waits for the three and passes only if all three passed; it is the check the ruleset requires. The `e2e` job runs in Playwright's own container image (`mcr.microsoft.com/playwright:v<version>-noble`), which already holds Chromium and the system libraries it needs, so CI installs nothing for the browser. The image brings Node 26, so the job still sets up the project's Node 24. Its tag must match the `@playwright/test` version in `pnpm-lock.yaml`: `src/lib/playwright-pin.test.ts` fails until a Dependabot bump of the package is followed by the tag in `ci.yml`.
+A fourth job, `test`, waits for the three and passes only if all three passed; it is the check the ruleset requires. The `e2e` job runs in Playwright's own container image (`mcr.microsoft.com/playwright:v<version>-noble`), which already holds Chromium and the system libraries it needs, so CI installs nothing for the browser. The image brings a Node of its own, so the job still sets up the project's Node 26. Its tag must match the `@playwright/test` version in `pnpm-lock.yaml`: `src/lib/playwright-pin.test.ts` fails until a Dependabot bump of the package is followed by the tag in `ci.yml`.
 
 A failed `e2e` run uploads the Playwright report as an artifact for 7 days.
 
