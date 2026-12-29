@@ -4,9 +4,23 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+## [2026.12.29] — 2026-12-29
+
+6 merged PRs (#283 to #290). The through-line is **a newer runtime and an earlier warning**: the app moves to Node 26, and a weekly check notices when a data provider changes its answers.
+
+### Financials
+
+- **Weekly contract check of FMP, Yahoo and Eulerpool** (#285, part of #221): every Monday a workflow calls each provider's models for one ticker and fails when an answer no longer has the shape the app reads, or a key is rejected. A provider's limit, plan or outage is listed and does not fail it. It records only source, model and outcome.
+- **Fixtures per provider and model** for FMP and Yahoo (#286, part of #221 and #230). They keep an answer's structure and none of its data. Eulerpool's are not recorded yet.
+
+### Design system
+
+- **Login and Settings** sit on the Horizon grid like the other pages (#284, closes #263). `--blue-80` stays hand-written, because no Horizon token has its role.
+
 ### Development and operations
 
-- Node 26, the current LTS line, instead of 24, in all four pinned places (ADR-009). The workflows install Corepack themselves, because Node no longer brings it.
+- **Node 26**, the current LTS line, instead of 24, in all four pinned places (#290; ADR-009). Production's functions run on it from this release. The workflows install Corepack themselves, because Node no longer brings it.
+- `AGENTS.md` starts with the rules every jan-ru repository shares (#288, closes #287), and jan-ru/control-tower's actions are pinned to its first release (#283).
 
 ## [2026.12.18] — 2026-12-18
 
