@@ -3,7 +3,7 @@
 Paths: `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.ts`,
 `playwright.config.ts`, `e2e/`, `biome.json`, `knip.jsonc`, `.nvmrc`, `.gitattributes`, `vercel.json`,
 `typedoc.json`, `scripts/check-no-js.ts`, `src/lib/node-pin.test.ts`, `src/lib/playwright-pin.test.ts`,
-`.github/workflows/ci.yml`, `.github/workflows/docs.yml`, `features.toml`, and the agent configs `.claude/`,
+`.github/workflows/ci.yml`, `.github/workflows/docs.yml`, `.github/workflows/report.yml`, `features.toml`, and the agent configs `.claude/`,
 `.opencode/`, `.pi/` and `opencode.json`.
 
 - **Decision records:** ADR-007 (TypeScript only, as strict as the tools allow), ADR-009 (one Node LTS line, pinned in
@@ -141,6 +141,12 @@ required check (`test`) mean that static checks, unit tests and the browser smok
   that it lists every public page and what it fails on; whether the pages pass is only known from the e2e run.
 - The lint rules themselves and the rest of the workflow files have no test; CI running them is the check.
 
+## Daily report (`report.yml`)
+
+Every day at 05:17 UTC, or by hand, jan-ru/control-tower's shared workflow makes this repository's report on itself: a page
+as the run's summary, and a file that goes to the app at `https://report.jrmuller.nl`, behind a login (control-tower
+ADR-0050 to ADR-0052). It may read this repository, and uses no secret.
+
 ## Out of scope
 
 - The release workflow, the overview PDF, the production probe and the scheduled data checks (`docs/workflows.md`).
@@ -191,3 +197,6 @@ Each statement cites the Vitest tests that prove it (jan-ru/control-tower ADR-00
   `src/lib/tooling-config.test.ts::deploys and docs::turn off Vercel's deploys of main`
 - `pnpm run docs` fails on any TypeDoc warning.
   `src/lib/tooling-config.test.ts::deploys and docs::fail the API docs on any TypeDoc warning`
+- The daily report comes from control-tower's shared workflow, pinned to a commit, daily and by hand, which may only read
+  and ask for a signed token.
+  `src/lib/tooling-config.test.ts::the daily report::is control-tower's shared workflow, which may only read`
