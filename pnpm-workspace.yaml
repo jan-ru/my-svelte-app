@@ -1,0 +1,7 @@
+# pnpm's settings: since version 11 it no longer reads them from package.json. Why each override is there:
+# docs/quality/README.md.
+overrides:
+  playwright-core: "$@playwright/test"
+  "@vercel/analytics>@sveltejs/kit": "$@sveltejs/kit"
+  "@vercel/speed-insights>@sveltejs/kit": "$@sveltejs/kit"
+  "@mapbox/node-pre-gyp>tar": "^8.1.2"
