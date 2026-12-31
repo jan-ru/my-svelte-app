@@ -1,6 +1,6 @@
 # Build, test, lint and CI configuration, and the browser smoke test
 
-Paths: `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.ts`,
+Paths: `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.ts`,
 `playwright.config.ts`, `e2e/`, `biome.json`, `knip.jsonc`, `.nvmrc`, `.gitattributes`, `vercel.json`,
 `typedoc.json`, `scripts/check-no-js.ts`, `src/lib/node-pin.test.ts`, `src/lib/playwright-pin.test.ts`,
 `.github/workflows/ci.yml`, `.github/workflows/docs.yml`, `.github/workflows/report.yml`, `features.toml`, and the agent configs `.claude/`,
