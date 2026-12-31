@@ -238,3 +238,30 @@ describe('deploys and docs', () => {
 		expect(read('.github/workflows/docs.yml')).toContain('run: pnpm run docs');
 	});
 });
+
+describe('the daily report', () => {
+	it("is control-tower's shared workflow, which may only read", () => {
+		const settings = read('.github/workflows/report.yml')
+			.split('\n')
+			.map((line) => line.replace(/\s*(?:^|\s)#.*$/, ''))
+			.filter((line) => line !== '');
+		// The whole file, so no secret, input, trigger or right can be added unseen.
+		expect(settings.slice(0, -1)).toEqual([
+			'name: Daily report (scheduled)',
+			'on:',
+			'  schedule:',
+			'    - cron: "17 5 * * *"',
+			'  workflow_dispatch:',
+			'permissions:',
+			'  actions: read',
+			'  contents: read',
+			'  id-token: write',
+			'  issues: read',
+			'jobs:',
+			'  report:'
+		]);
+		expect(settings.at(-1)).toMatch(
+			/^ {4}uses: jan-ru\/control-tower\/\.github\/workflows\/repository-report\.yml@[0-9a-f]{40}$/
+		);
+	});
+});
