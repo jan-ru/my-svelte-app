@@ -314,7 +314,7 @@ jobs:
           if [ -n "$TAG" ] && [ -f assets/metrics.json ]; then echo "metrics=assets/metrics.json" >> "$GITHUB_OUTPUT"; fi
           if [ -f assets/sbom.cdx.json ]; then echo "sbom=assets/sbom.cdx.json" >> "$GITHUB_OUTPUT"; fi
       - name: The shared release overview
-        uses: jan-ru/control-tower/overview@65c4bdb5f2d499a9ead6247d5328d05f77a9584c # 2026.12.18
+        uses: jan-ru/control-tower/overview@304cf47249e6e75ee581807f027c386cb8a4af8b # 2026.12.28
         with:
           tag: ${{ env.TAG }}
           preview: ${{ env.TAG == '' }}
