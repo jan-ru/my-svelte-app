@@ -53,7 +53,7 @@ jobs:
       # Every tracked file owned by a feature in features.toml, and every spec statement citing a test that exists
       # (jan-ru/control-tower ADR-0016). The check is control-tower's released action (its ADR-0038), pinned by commit
       # with the release as a comment, so every repository runs one implementation; Dependabot proposes each release.
-      - uses: jan-ru/control-tower@65c4bdb5f2d499a9ead6247d5328d05f77a9584c # 2026.12.18
+      - uses: jan-ru/control-tower@304cf47249e6e75ee581807f027c386cb8a4af8b # 2026.12.28
       # runtime dependencies only; dev tooling advisories don't ship to users
       - run: pnpm audit --prod --audit-level high
 
