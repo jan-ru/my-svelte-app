@@ -4,6 +4,17 @@ Curated highlights per release, not a per-commit list. Each release section beco
 
 ## [Unreleased]
 
+## [2027.01.01] — 2027-01-01
+
+5 merged PRs (#293 to #300). The through-line is **upkeep that runs by itself**: the repository sends a daily report on itself, and security updates of indirect dependencies work again. No page changes.
+
+### Development and operations
+
+- **Daily report** (#293): every morning jan-ru/control-tower's shared workflow makes this repository's report on itself and sends it to an app behind a login. It may only read, and is pinned to control-tower's release 2027.01.01 (#300).
+- **pnpm 12** instead of 10 (#295). With pnpm 10, Dependabot's updates of indirect dependencies failed. The version overrides moved from `package.json` to `pnpm-workspace.yaml`. `tar`, `hono`, `glob` and `minimatch` are updated along with it.
+- **Effect 4.2.0** instead of 4.1.5 (#294), as in jan-ru/infra and jan-ru/control-tower.
+- `AGENTS.md` takes over four more shared rules, on merging, committing, checking and deleting (#299, closes #298).
+
 ## [2026.12.29] — 2026-12-29
 
 6 merged PRs (#283 to #290). The through-line is **a newer runtime and an earlier warning**: the app moves to Node 26, and a weekly check notices when a data provider changes its answers.
